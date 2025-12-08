@@ -8,11 +8,16 @@ on:
         required: false
         type: boolean
         default: false
+      test_only:
+        description: 'Test mode (run all 4 test questions instead of tournament)'
+        required: false
+        type: boolean
+        default: false
       max_questions:
         description: 'Maximum questions to process'
         required: false
         type: number
-        default: 5
+        default: 10
       model:
         description: 'Model to use'
         required: false
@@ -73,8 +78,9 @@ jobs:
         run: |
           python run_minibench.py \
             --model ${{ inputs.model || 'sonnet' }} \
-            --max-questions ${{ inputs.max_questions || 5 }} \
-            ${{ inputs.dry_run && '--dry-run' || '' }}
+            --max-questions ${{ inputs.max_questions || 10 }} \
+            ${{ inputs.dry_run && '--dry-run' || '' }} \
+            ${{ inputs.test_only && '--test-only' || '' }}
         env:
           METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

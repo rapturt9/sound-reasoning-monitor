@@ -8,15 +8,14 @@ Designed to run every 20 minutes via GitHub Actions.
 Features:
 - Runs all questions in parallel for speed
 - Skips already forecasted questions (using `already_forecasted` field)
-- Falls back to test questions when no open tournament questions
 - Supports Binary, Numeric, Multiple Choice, and Discrete questions
 - Posts private comments with reasoning (required for competition)
 
 Usage:
-    python run_minibench.py                    # Run on open tournament questions
+    python run_minibench.py                    # Run on unforecasted minibench questions
     python run_minibench.py --dry-run          # Don't submit to Metaculus
     python run_minibench.py --max-questions 3  # Limit questions per run
-    python run_minibench.py --test-only        # Only run on test questions
+    python run_minibench.py --test-only        # Run on all 4 test questions (for testing)
 """
 
 import asyncio
@@ -50,12 +49,13 @@ if str(_forecasting_tools_path) not in sys.path:
 from forecasting_tools.data_models.questions import DiscreteQuestion
 
 
-# Test questions for when no open tournament questions (won't affect scores)
-# These are long-running questions that are always open for testing
+# Test questions covering all 4 question types
+# Used with --test-only flag to verify all question types work
 TEST_QUESTIONS = [
     "https://www.metaculus.com/questions/578/human-extinction-by-2100/",  # Binary
     "https://www.metaculus.com/questions/14333/age-of-oldest-human-as-of-2100/",  # Numeric
     "https://www.metaculus.com/questions/22427/number-of-new-leading-ai-labs/",  # Multiple Choice
+    "https://www.metaculus.com/questions/38880/how-many-us-labor-strikes-due-to-ai-in-2029/",  # Discrete
 ]
 
 
@@ -184,8 +184,6 @@ async def run_minibench(
     model: str = "sonnet",
     dry_run: bool = False,
     max_questions: int = 10,
-    skip_already_forecasted: bool = True,
-    use_test_fallback: bool = True,
     test_only: bool = False,
     parallel: bool = True,
 ) -> list[dict]:
@@ -197,10 +195,8 @@ async def run_minibench(
     Args:
         model: Model to use ("sonnet", "opus", "haiku")
         dry_run: If True, don't submit to Metaculus
-        max_questions: Maximum questions to process per run
-        skip_already_forecasted: Skip questions we've already submitted to
-        use_test_fallback: If no open questions, run on test questions
-        test_only: Only run on test questions (skip tournament)
+        max_questions: Maximum questions to process per run (default: 10)
+        test_only: If True, run on all 4 test questions (ignores already_forecasted)
         parallel: Run questions in parallel (default True)
 
     Returns:
@@ -210,46 +206,41 @@ async def run_minibench(
 
     questions = []
 
-    if not test_only:
-        # Fetch open questions from minibench
+    if test_only:
+        # Test mode: run ALL test questions regardless of already_forecasted
+        print("Running in TEST MODE - processing all 4 test questions")
+        print("(Binary, Numeric, Multiple Choice, Discrete)")
+        print()
+
+        for url in TEST_QUESTIONS:
+            try:
+                q = client.get_question_by_url(url)
+                q_type = get_question_type_name(q)
+                print(f"  Fetched [{q_type}]: {url}")
+                questions.append(q)
+            except Exception as e:
+                print(f"  Error fetching {url}: {e}")
+
+        print(f"\nTest questions loaded: {len(questions)}")
+
+    else:
+        # Normal mode: fetch open minibench tournament questions
         print(f"[{datetime.now()}] Fetching open minibench questions...")
         try:
             questions = client.get_tournament_questions("minibench", open_only=True)
             print(f"Found {len(questions)} open questions")
 
             # Filter out already forecasted questions
-            if skip_already_forecasted:
-                initial_count = len(questions)
-                questions = [q for q in questions if not getattr(q, 'already_forecasted', False)]
-                filtered = initial_count - len(questions)
-                if filtered > 0:
-                    print(f"Filtered out {filtered} already forecasted questions")
-                print(f"Remaining: {len(questions)} questions")
+            initial_count = len(questions)
+            questions = [q for q in questions if not getattr(q, 'already_forecasted', False)]
+            filtered = initial_count - len(questions)
+            if filtered > 0:
+                print(f"Filtered out {filtered} already forecasted questions")
+            print(f"Remaining unforecasted: {len(questions)} questions")
 
         except Exception as e:
             print(f"Error fetching tournament questions: {e}")
             questions = []
-
-    # Fallback to test questions if none available (or test_only mode)
-    if (not questions and use_test_fallback) or test_only:
-        if test_only:
-            print("Running in test-only mode")
-        else:
-            print("No open tournament questions - using test questions for verification")
-
-        questions = []
-        for url in TEST_QUESTIONS:
-            try:
-                q = client.get_question_by_url(url)
-                # Filter test questions too if requested
-                if skip_already_forecasted and getattr(q, 'already_forecasted', False):
-                    print(f"Skipping already forecasted: {url}")
-                    continue
-                questions.append(q)
-            except Exception as e:
-                print(f"Error fetching test question {url}: {e}")
-
-        print(f"Test questions to process: {len(questions)}")
 
     if not questions:
         print("No questions to process - exiting")
@@ -394,19 +385,9 @@ if __name__ == "__main__":
         help="Maximum questions to process per run (default: 10)"
     )
     parser.add_argument(
-        "--no-skip-forecasted",
-        action="store_true",
-        help="Re-forecast already submitted questions"
-    )
-    parser.add_argument(
-        "--no-test-fallback",
-        action="store_true",
-        help="Don't use test questions when no tournament questions"
-    )
-    parser.add_argument(
         "--test-only",
         action="store_true",
-        help="Only run on test questions (skip tournament)"
+        help="Run on all 4 test questions (Binary, Numeric, MC, Discrete) regardless of already_forecasted"
     )
     parser.add_argument(
         "--sequential",
@@ -422,8 +403,6 @@ if __name__ == "__main__":
     print(f"Model: {args.model}")
     print(f"Dry run: {args.dry_run}")
     print(f"Max questions: {args.max_questions}")
-    print(f"Skip already forecasted: {not args.no_skip_forecasted}")
-    print(f"Test fallback: {not args.no_test_fallback}")
     print(f"Test only: {args.test_only}")
     print(f"Parallel: {not args.sequential}")
     print()
@@ -432,8 +411,6 @@ if __name__ == "__main__":
         model=args.model,
         dry_run=args.dry_run,
         max_questions=args.max_questions,
-        skip_already_forecasted=not args.no_skip_forecasted,
-        use_test_fallback=not args.no_test_fallback,
         test_only=args.test_only,
         parallel=not args.sequential,
     ))
