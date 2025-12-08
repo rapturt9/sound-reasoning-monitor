@@ -982,15 +982,19 @@ class ForecasterAgent(BaseAgent):
                         elif isinstance(block, ToolUseBlock):
                             # Print tool call details
                             tool_input_str = json.dumps(block.input, indent=2) if isinstance(block.input, dict) else str(block.input)
-                            if len(tool_input_str) > 500:
-                                tool_input_str = tool_input_str[:500] + "..."
+                            if len(tool_input_str) > 1000:
+                                tool_input_str = tool_input_str[:1000] + "\n... (truncated)"
                             print(f"\n\n🔧 TOOL CALL: {block.name}")
                             print(f"   Input: {tool_input_str}")
                             print("-" * 60, flush=True)
                         elif isinstance(block, ToolResultBlock):
-                            # Print tool result summary
-                            result_str = str(block.content)[:300] if block.content else "(empty)"
-                            print(f"✅ TOOL RESULT ({block.tool_use_id[:8]}...): {result_str}")
+                            # Print full tool result output
+                            result_str = str(block.content) if block.content else "(empty)"
+                            # Truncate very long outputs but keep most of the content
+                            if len(result_str) > 3000:
+                                result_str = result_str[:3000] + "\n... (truncated)"
+                            print(f"\n✅ TOOL RESULT ({block.tool_use_id[:8]}...):")
+                            print(result_str)
                             print("-" * 60 + "\n", flush=True)
 
         print()  # Newline after streaming
