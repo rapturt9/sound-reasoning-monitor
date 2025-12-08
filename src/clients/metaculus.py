@@ -1,24 +1,15 @@
 """
 Metaculus API client wrapper.
 
-Thin wrapper around forecasting-tools MetaculusClient that provides
+Thin wrapper around forecasting-tools MetaculusApi that provides
 a clean interface for fetching questions and submitting forecasts.
 """
 
-import sys
-from pathlib import Path
 from typing import List, Optional, Union
 
-# Add forecasting-tools to path
-_forecasting_tools_path = Path(__file__).parent.parent.parent / "forecasting-tools"
-if str(_forecasting_tools_path) not in sys.path:
-    sys.path.insert(0, str(_forecasting_tools_path))
-
-from forecasting_tools.helpers.metaculus_client import (
-    MetaculusClient as _MetaculusClient,
+from forecasting_tools import (
+    MetaculusApi,
     ApiFilter,
-)
-from forecasting_tools.data_models.questions import (
     MetaculusQuestion,
     BinaryQuestion,
     NumericQuestion,
@@ -40,12 +31,12 @@ class MetaculusClient:
 
     # Tournament IDs for convenience
     MINIBENCH = "minibench"
-    CURRENT_AI_COMPETITION = _MetaculusClient.CURRENT_AI_COMPETITION_ID
-    CURRENT_METACULUS_CUP = _MetaculusClient.CURRENT_METACULUS_CUP_ID
+    CURRENT_AI_COMPETITION = MetaculusApi.CURRENT_AI_COMPETITION_ID
+    CURRENT_METACULUS_CUP = MetaculusApi.CURRENT_METACULUS_CUP_ID
 
     def __init__(self):
         """Initialize the Metaculus client."""
-        self._client = _MetaculusClient()
+        self._client = MetaculusApi
 
     def get_question_by_url(self, url: str) -> MetaculusQuestion:
         """

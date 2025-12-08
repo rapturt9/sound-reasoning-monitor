@@ -1,25 +1,25 @@
 name: Run MiniBench Forecaster
 
 on:
-  workflow_dispatch:  # Manual trigger
+  workflow_dispatch: # Manual trigger
     inputs:
       dry_run:
-        description: 'Dry run (no submissions)'
+        description: "Dry run (no submissions)"
         required: false
         type: boolean
         default: false
       test_only:
-        description: 'Test mode (run all 4 test questions instead of tournament)'
+        description: "Test mode (run all 4 test questions instead of tournament)"
         required: false
         type: boolean
         default: false
       max_questions:
-        description: 'Maximum questions to process'
+        description: "Maximum questions to process"
         required: false
         type: number
         default: 10
       model:
-        description: 'Model to use'
+        description: "Model to use"
         required: false
         type: choice
         options:
@@ -28,7 +28,7 @@ on:
           - haiku
         default: sonnet
   schedule:
-    - cron: "*/20 * * * *"  # Every 20 minutes (questions open 1.5hrs)
+    - cron: "*/40 * * * *" # Every 40 minutes (questions open 1.5hrs)
 
 # Prevent parallel runs - skip if already running
 concurrency:
@@ -38,7 +38,7 @@ concurrency:
 jobs:
   run_forecaster:
     runs-on: ubuntu-latest
-    timeout-minutes: 18  # Leave buffer before next run
+    timeout-minutes: 18 # Leave buffer before next run
 
     steps:
       - name: Check out repository

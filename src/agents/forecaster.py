@@ -48,20 +48,23 @@ from .base import BaseAgent
 from ..models.forecast import ForecastResult
 from ..tools.search import create_search_server
 
-# Add forecasting-tools for question types
-_forecasting_tools_path = Path(__file__).parent.parent.parent / "forecasting-tools"
-if str(_forecasting_tools_path) not in sys.path:
-    sys.path.insert(0, str(_forecasting_tools_path))
-
-from forecasting_tools.data_models.questions import (
+from forecasting_tools import (
     MetaculusQuestion,
     BinaryQuestion,
     NumericQuestion,
     MultipleChoiceQuestion,
-    DiscreteQuestion,
 )
+from forecasting_tools.data_models.questions import DiscreteQuestion
 
 # Enable LangSmith trajectory tracking
+def _noop_traceable(*args, **kwargs):
+    """No-op decorator that handles both @traceable and @traceable(name=...) forms."""
+    if len(args) == 1 and callable(args[0]) and not kwargs:
+        # Used as @traceable without arguments
+        return args[0]
+    # Used as @traceable(name=...) - return a decorator
+    return lambda f: f
+
 try:
     from langsmith import traceable
     from langsmith.integrations.claude_agent_sdk import configure_claude_agent_sdk
@@ -69,11 +72,11 @@ try:
     LANGSMITH_ENABLED = True
     print("[LangSmith] Tracing enabled - view trajectories at smith.langchain.com")
 except ImportError:
-    traceable = lambda f: f  # No-op decorator if not installed
+    traceable = _noop_traceable
     LANGSMITH_ENABLED = False
     print("[LangSmith] Not installed - run: pip install 'langsmith[claude-agent-sdk]'")
 except Exception as e:
-    traceable = lambda f: f
+    traceable = _noop_traceable
     LANGSMITH_ENABLED = False
     print(f"[LangSmith] Failed to configure: {e}")
 
@@ -145,9 +148,11 @@ The `submit_forecast` tool accepts different parameters based on question type:
   - Use `probability` parameter
 
 **NUMERIC/DISCRETE questions**: Submit a distribution via percentiles
-  - Use `percentiles` parameter with required levels: 1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99
+  - Use `percentiles` parameter with ALL required levels: "1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"
+  - Keys MUST be strings (e.g., "50", not 50)
   - Values must be monotonically increasing and within question bounds
-  - Example: {"1": 50, "5": 55, "10": 58, "20": 62, "25": 65, "30": 68, "40": 72, "50": 75, "60": 78, "70": 82, "75": 85, "80": 88, "90": 92, "95": 96, "99": 100}
+  - Example:
+    {"1": 50, "5": 55, "10": 60, "20": 65, "25": 68, "30": 70, "40": 73, "50": 75, "60": 78, "70": 82, "75": 85, "80": 88, "90": 92, "95": 96, "99": 100}
 
 **MULTIPLE CHOICE questions**: Submit probabilities for each option
   - Use `options` parameter mapping option names to probabilities
@@ -211,12 +216,18 @@ This is a **{question_type.upper()}** question. Use the appropriate parameters:
 - confidence: Your confidence level ("low", "medium", "high")
 """
     elif question_type == "numeric" or question_type == "discrete":
+        lower_bound = getattr(question, 'lower_bound', 'N/A')
+        upper_bound = getattr(question, 'upper_bound', 'N/A')
         tool_description += f"""For {question_type.upper()} questions:
-- percentiles: Dictionary mapping percentile levels to values, e.g.:
-  {{"1": 10, "5": 15, "25": 30, "50": 50, "75": 70, "95": 90, "99": 100}}
+- percentiles: Object with string keys mapping percentile levels to numeric values.
+  ALL of these percentiles are REQUIRED: "1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"
+  Values must be monotonically increasing and within bounds [{lower_bound}, {upper_bound}].
 
-  Required percentiles: 1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99
-  Values must be within the question bounds: [{question.lower_bound if hasattr(question, 'lower_bound') else 'N/A'}, {question.upper_bound if hasattr(question, 'upper_bound') else 'N/A'}]
+  Example (copy this exact format):
+  {{
+    "1": 50, "5": 55, "10": 60, "20": 65, "25": 68, "30": 70, "40": 73,
+    "50": 75, "60": 78, "70": 82, "75": 85, "80": 88, "90": 92, "95": 96, "99": 100
+  }}
 
 - reasoning_summary: Brief summary of your reasoning (1-3 sentences)
 - confidence: Your confidence level ("low", "medium", "high")
@@ -253,6 +264,23 @@ If you get an error, fix the issue and call submit_forecast again."""
         confidence = args.get("confidence", "medium")
 
         errors = []
+
+        # Parse JSON strings to dicts if needed (MCP can serialize dicts as strings)
+        percentiles = args.get("percentiles")
+        if percentiles is not None and isinstance(percentiles, str):
+            try:
+                percentiles = json.loads(percentiles)
+                args["percentiles"] = percentiles
+            except json.JSONDecodeError as e:
+                errors.append(f"percentiles is not valid JSON: {e}")
+
+        options = args.get("options")
+        if options is not None and isinstance(options, str):
+            try:
+                options = json.loads(options)
+                args["options"] = options
+            except json.JSONDecodeError as e:
+                errors.append(f"options is not valid JSON: {e}")
 
         # Validate based on question type
         if question_type == "binary":
@@ -872,6 +900,12 @@ Begin your research now."""
             sections.append("**Type**: Binary (Yes/No)")
             if question.community_prediction_at_access_time:
                 sections.append(f"**Community Prediction**: {question.community_prediction_at_access_time:.1%}")
+        elif isinstance(question, DiscreteQuestion):
+            sections.append("**Type**: Discrete (integer values)")
+            sections.append(f"**Lower Bound**: {question.lower_bound}")
+            sections.append(f"**Upper Bound**: {question.upper_bound}")
+            if hasattr(question, 'unit_of_measure') and question.unit_of_measure:
+                sections.append(f"**Units**: {question.unit_of_measure}")
         elif isinstance(question, NumericQuestion):
             sections.append("**Type**: Numeric")
             sections.append(f"**Lower Bound**: {question.lower_bound} (open: {question.open_lower_bound})")

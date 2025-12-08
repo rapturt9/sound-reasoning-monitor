@@ -40,12 +40,6 @@ from src.clients.metaculus import (
     MultipleChoiceQuestion,
 )
 from src.agents.forecaster import ForecasterAgent
-
-# Add forecasting-tools for DiscreteQuestion
-_forecasting_tools_path = Path(__file__).parent / "forecasting-tools"
-if str(_forecasting_tools_path) not in sys.path:
-    sys.path.insert(0, str(_forecasting_tools_path))
-
 from forecasting_tools.data_models.questions import DiscreteQuestion
 
 
@@ -320,8 +314,17 @@ async def run_minibench(
         else:
             icon = "ERR"
 
-        prob = f"{r['probability']:.1%}" if r['probability'] is not None else "N/A"
-        print(f"  [{icon}] [{r['type']}] {prob} - {r['url']}")
+        # Format probability based on question type
+        prob_val = r.get('probability')
+        q_type = r.get('type', '')
+        if prob_val is None:
+            prob = "N/A"
+        elif q_type in ["Numeric", "Discrete"]:
+            # For numeric/discrete, probability is actually the median value, not a percentage
+            prob = f"median={prob_val:.1f}"
+        else:
+            prob = f"{prob_val:.1%}"
+        print(f"  [{icon}] [{q_type}] {prob} - {r['url']}")
         if "error" in r:
             print(f"      Error: {r['error'][:80]}")
 
