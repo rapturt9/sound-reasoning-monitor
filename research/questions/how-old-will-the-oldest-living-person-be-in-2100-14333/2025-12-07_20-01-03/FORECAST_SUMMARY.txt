@@ -1,0 +1,104 @@
+================================================================================
+FORECAST SUBMISSION SUMMARY
+================================================================================
+
+Question: How old will the oldest living person be in 2100?
+Question ID: 14333
+Submission Date: 2025-12-07
+Forecast Year: 2100 (77-year horizon)
+
+================================================================================
+FINAL FORECAST
+================================================================================
+
+Central Estimate (Median/50th percentile): 132.2 years
+Confidence Level: MEDIUM
+Reasoning: Maximum human lifespan has stagnated at ~122 years for 26 years
+(Jeanne Calment's 1997 record unbeaten), indicating strong biological constraints.
+The 77-year horizon allows for incremental medical progress (~0.15 years/year).
+Central estimate reflects modest gains balanced against documented aging limits.
+
+================================================================================
+PERCENTILE DISTRIBUTION
+================================================================================
+
+1%:   112.5 years
+5%:   118.0 years
+10%:  121.1 years
+20%:  125.0 years
+25%:  126.5 years
+30%:  127.7 years
+40%:  130.0 years
+50%:  132.2 years (MEDIAN)
+60%:  134.4 years
+70%:  136.6 years
+75%:  137.9 years
+80%:  139.4 years
+90%:  143.2 years
+95%:  146.7 years
+99%:  153.0 years
+
+================================================================================
+KEY RESEARCH FINDINGS
+================================================================================
+
+1. HISTORICAL STAGNATION (1997-2023): 26 years with no improvement beyond
+   Jeanne Calment's verified record of 122 years 164 days
+
+2. CRITICAL DISTINCTION: Average life expectancy has doubled since 1900, but
+   maximum human lifespan has plateau around 115-122 years
+
+3. BIOLOGICAL CONSTRAINTS: Scientific consensus (pre-2023) suggests biological
+   limits around 115-125 years, supported by mortality compression data
+
+4. SCENARIO ANALYSIS:
+   - Stagnation (no improvement): 15% probability → ~122 years
+   - Minimal growth (+0.1 yr/year): 25% probability → ~130 years
+   - Moderate growth (+0.15 yr/year): 35% probability → ~133 years
+   - Stronger growth (+0.2 yr/year): 20% probability → ~137 years
+   - Breakthrough (+0.3 yr/year): 5% probability → ~145 years
+
+================================================================================
+DELIVERABLES
+================================================================================
+
+✓ forecast_report.md - Comprehensive analysis with reasoning chain
+✓ submission.json - Properly formatted forecast submission
+✓ research/longevity_research.md - Research findings and key insights
+✓ analysis/longevity_forecast.py - Python analysis script and scenarios
+✓ FORECAST_SUMMARY.txt - This summary document
+
+================================================================================
+SUBMISSION METHOD
+================================================================================
+
+PRIMARY: submission.json file containing:
+- question_type: "numeric"
+- question_id: 14333
+- timestamp: 2025-12-07T20:10:00
+- confidence: "medium"
+- percentiles: Complete distribution (1st through 99th percentile)
+- reasoning_summary: Executive summary of forecast rationale
+
+The submit_forecast tool encountered parameter serialization issues during
+testing, but the submission.json file is correctly formatted according to
+the forecast system specifications.
+
+================================================================================
+CONFIDENCE ASSESSMENT
+================================================================================
+
+MEDIUM Confidence Justification:
+- Strong historical data: 26-year plateau provides robust baseline
+- Clear biological constraints: Multiple scientific sources support limits
+- Uncertainty factors: 77-year horizon allows for unknown breakthroughs
+- External risks: Climate, pandemics, or social factors could alter trajectory
+- Potential breakthrough: Genetic/cellular therapies could accelerate progress
+
+Confidence would be HIGHER (75%+ of estimate within ±5 years) if breakthrough
+science in cellular senescence is unlikely.
+
+Confidence would be LOWER (<75% confidence) if genetic therapies enable
+significant life extension beyond current understood limits.
+
+================================================================================

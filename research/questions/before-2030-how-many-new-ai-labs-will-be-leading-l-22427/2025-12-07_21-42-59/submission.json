@@ -1,0 +1,18 @@
+{
+  "question_type": "multiple_choice",
+  "reasoning_summary": "Mistral AI's 2023 founding\u2192top 5 by April 2024 (~1 year) proves new labs can reach top 5 quickly. However, only ~5 spots exist, and incumbents (OpenAI, Anthropic) have strong moats. Of 5+ major well-funded new labs founded 2024-2025 (SSI, Thinking Machines, Periodic, Reka, World), I estimate 2-3 will reach top 5 within their 2-year windows by 2030, with SSI and Thinking Machines Lab as strongest candidates. Most startups fail despite funding; this moderates upside.",
+  "confidence": "medium",
+  "timestamp": "2025-12-07T21:46:48.651347",
+  "question_id": 22427,
+  "question_url": "https://www.metaculus.com/questions/22427",
+  "options": {
+    "0 or 1": 0.25,
+    "2 or 3": 0.35,
+    "4 or 5": 0.25,
+    "6 or 7": 0.1,
+    "8 or 9": 0.04,
+    "10 or more": 0.01
+  },
+  "probability": 0.35,
+  "most_likely_option": "2 or 3"
+}

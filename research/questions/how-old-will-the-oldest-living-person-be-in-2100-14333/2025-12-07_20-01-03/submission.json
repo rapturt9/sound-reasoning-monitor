@@ -1,0 +1,25 @@
+{
+  "question_type": "numeric",
+  "question_id": 14333,
+  "question_url": "https://www.metaculus.com/questions/14333",
+  "timestamp": "2025-12-07T20:10:00",
+  "confidence": "medium",
+  "reasoning_summary": "Maximum human lifespan has stagnated at 122 years for 26 years (Jeanne Calment's 1997 record unbeaten), indicating strong biological constraints. The 77-year forecast horizon to 2100 permits modest incremental medical progress. Central estimate of 132 years reflects continuous improvement at approximately 0.15 years per year, balanced against documented biological limits in gerontology literature.",
+  "percentiles": {
+    "1": 112.5,
+    "5": 118.0,
+    "10": 121.1,
+    "20": 125.0,
+    "25": 126.5,
+    "30": 127.7,
+    "40": 130.0,
+    "50": 132.2,
+    "60": 134.4,
+    "70": 136.6,
+    "75": 137.9,
+    "80": 139.4,
+    "90": 143.2,
+    "95": 146.7,
+    "99": 153.0
+  }
+}

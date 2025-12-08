@@ -1,4 +1,2 @@
 .env
-/research/questions
 *.pyc
-/venv

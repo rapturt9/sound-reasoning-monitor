@@ -88,3 +88,10 @@ jobs:
           ASKNEWS_SECRET: ${{ secrets.ASKNEWS_SECRET }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+          # LangSmith tracing
+          LANGCHAIN_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
+          LANGCHAIN_TRACING_V2: ${{ secrets.LANGSMITH_TRACING }}
+          LANGCHAIN_PROJECT: ${{ secrets.LANGSMITH_PROJECT }}
+          LANGCHAIN_ENDPOINT: ${{ secrets.LANGSMITH_ENDPOINT }}
+          # OpenAI (for forecasting-tools agent tracing)
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

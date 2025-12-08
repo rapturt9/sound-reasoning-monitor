@@ -1,0 +1,44 @@
+## AskNews Search Results for: Anthropic founded 2021 when leading lab OpenAI spinoff
+
+*Date cutoff: 2024-05-17*
+
+### 1. Anthropic Hires Instagram Co-Founder Mike Krieger as Head of Product Development
+**Published**: May 16, 2024
+**Source**: [24 Канал](https://24tv.ua/ru/kto-konkurent-openai-chto-izvestno-o-anthropic-chto-mozhet-chat-bota-claude-biznes-24_n2556482)
+**Summary**: Anthropic, a startup in the field of artificial intelligence, has hired Mike Krieger, co-founder of Instagram, as the head of product development. Krieger will oversee the development, management, and design of Anthropic's products, including its chatbot Claude. The company aims to expand its corporate applications and present Claude to a wider audience. Anthropic was founded in 2021 by former OpenAI employees and has become a major competitor to ChatGPT. The company focuses on responsible AI development and is working to monetize its technology by selling Claude to companies. Mike Krieger's experience will be invaluable to Anthropic, as the company creates a new way for people to interact with Claude.
+
+### 2. OpenAI Rival Anthropic Taps Instagram Co-Founder as Product Head
+**Published**: May 15, 2024
+**Source**: [Bloomberg](https://www.bloomberg.com/news/articles/2024-05-15/openai-rival-anthropic-taps-instagram-co-founder-as-product-head)
+**Summary**: Artificial intelligence startup Anthropic has hired Mike Krieger, co-founder of Instagram, as its new product chief. Krieger will oversee product engineering, product management, and design functions, aiming to expand Anthropic's enterprise applications and bring its AI service, Claude, to a wider audience.
+
+### 3. Anthropic Launches Claude 3 AI Model in Europe
+**Published**: May 14, 2024
+**Source**: [24 heures](https://www.24heures.ch/ia-anthropic-lance-claude-concurrent-de-chatgpt-en-france-et-en-europe-664886857656)
+**Summary**: Anthropic, a competitor of OpenAI, has announced the launch of its new AI model, Claude 3, in Europe. The model is already available in the US and allows users to access the web version of the AI assistant, the mobile app, and the 'Claude Team' plan for businesses, which provides secure access to the capabilities of different models for €28 per month per employee. Claude 3 includes three models of varying power, Haiku, Sonnet, and Opus, with Opus being the most intelligent and capable of performing complex tasks. The model is designed to provide users with control and the ability to create, reproduce, and enrich their ideas, both at work and in daily life.
+
+### 4. New AI model Claude 3 by Anthropic surpasses Google and OpenAI
+**Published**: March 05, 2024
+**Source**: [3DNews](https://3dnews.ru/1101209)
+**Summary**: Anthropic, founded by former OpenAI employees, has launched its third-generation AI model, Claude 3. These models are the result of meticulous work in the field of machine learning and represent a significant progress compared to their predecessors and current competitors, including OpenAI and Google. Claude 3 is multimodal - capable of understanding and processing both textual and visual data. This expansion of the AI model's functionality makes it not only more flexible in application but also opens up new horizons for its use in various fields, from education to medicine.
+
+### 5. OpenAI challenger Anthropic launches Claude 3 chatbot suite
+**Published**: March 04, 2024
+**Source**: [Silicon Republic](https://www.siliconrepublic.com/machines/claude-ai-anthropic-claude-opus-haiku-sonnet)
+**Summary**: Anthropic, an AI start-up backed by Google's parent company Alphabet, has launched a new suite of tools called Claude 3, which includes Opus, Haiku, and Sonnet. The company claims that Claude 3 sets new industry benchmarks across a wide range of cognitive tasks. Opus and Sonnet are now available in 159 countries, while Haiku will be available soon. Claude 3 Opus, the most intelligent model, reportedly outperformed rival models on basic mathematics tasks and reasoning tasks. Its potential uses include task automation, research and development, and strategy forecasting. Claude 3 Sonnet is intended for enterprise teams and can perform functions such as data processing, quality control, forecasting, and product recommendations. Claude 3 Haiku will answer queries quickly and catch potential content moderation flaws when it becomes available. The suite was tested with Asana and Airtable and is faster and more intelligent than previous versions of Claude chatbots. Haiku, Sonnet, and Opus are Anthropic's first multimodal tools, meaning users can get answers from the unstructured data they upload.
+
+### 6. OpenAI rival Anthropic launches its fastest and most powerful chatbot Claude 3
+**Published**: March 04, 2024
+**Source**: [Euronews](https://www.euronews.com/next/2024/03/04/openai-rival-anthropic-launches-its-fastest-and-most-powerful-chatbot-claude-3)
+**Summary**: Anthropic, an AI company founded by former OpenAI members, has launched its fastest and most powerful chatbot, Claude 3. The new model family includes three models - Claude 3 Haiku, Claude 3 Sonnet, and Claude 3 Opus - with Opus being the most capable, outperforming OpenAI's GPT-4 and Google's Gemini Ultra in tests for reasoning, basic maths, and undergraduate and graduate-level knowledge. Claude 3 Opus and Sonnet are now available for use in claude.ai and the Claude API, with the more compact models, Sonnet and Haiku, to be released soon. The new chatbot can summarize approximately 200,000 words and also allows the upload of images and documents. The company was formed in 2021 by Dario and Daniela Amodei, who left OpenAI due to safety concerns. Anthropic has dedicated teams to mitigate risks such as misinformation, biological misuse, and election interference, and claims that Claude 3 shows fewer biases than previous models. The company is a public-benefit corporation and has been A/B tested by companies like Airtable and Asana. The initial tests show a 42% improvement in time-to-first-token and a 200% improvement in tokens/second, with improved prompt following and output quality. Published: March 04, 2024 15:42 Source
+
+### 7. OpenAI rival, Anthropic promises not to destroy humanity; understand the boom of the startup
+**Published**: February 22, 2024
+**Source**: [Olhar Digital](https://olhardigital.com.br/2024/02/22/pro/rival-da-openai-anthropic-promete-nao-destruir-a-humanidade-entenda-boom-da-startup)
+**Summary**: Anthropic, a startup in the race for AI development, has received $7.3 billion (R$36.03 billion in direct conversion) in funding with the promise not to destroy humanity. The company, founded in 2021 by brothers Dario and Daniela Amodei, was previously part of OpenAI and helped in the creation of ChatGPT. Anthropic promises that its AI will not destroy the world. The company was founded in 2021 by the Amodei brothers, who previously worked at OpenAI and helped in the creation of ChatGPT. The new startup attracted attention in the AI race. Large companies want their names associated with innovation, and the trend of investments shows that everyone wants to be involved in AI. Read more: In less than a year, Anthropic received $7.3 billion (R$36.03 billion in direct conversion) in funding with the promise not to destroy humanity. Understand what that means and what motivated the amounts. Anthropic promises: its AI will not destroy the world. The company was founded in 2021 by the Amodei brothers, who previously worked at OpenAI and helped in the creation of ChatGPT. With the AI boom, small companies usually receive investments when their work proves to be successful, but in the case of AI developers, an investment trend shows that everyone wants to be involved in AI. Less than a
+
+### 8. Anthropic to raise $750 mln in Menlo Ventures-led funding round- The Information
+**Published**: December 21, 2023
+**Source**: [Nasdaq](https://www.nasdaq.com/articles/anthropic-to-raise-$750-mln-in-menlo-ventures-led-funding-round-the-information)
+**Summary**: Artificial intelligence startup Anthropic is reportedly in talks to raise $750 million in a funding round led by Menlo Ventures, which could value the company at $15 billion. The final valuation could potentially go above $18 billion. The company, co-founded by siblings and former executives at Microsoft-backed rival OpenAI Dario and Daniela Amodei, has been securing resources and backers to compete with OpenAI and be a leader in the technology sector. Anthropic's Claude AI models have competed with OpenAI's GPT series. The startup has already received investments from Google and Amazon, with the companies agreeing to invest up to $2 billion and $4 billion, respectively, in the last few months. In November, OpenAI's board of directors had approached Anthropic CEO Dario Amodei about replacing chief Sam Altman and potentially merging the two AI startups.
+

@@ -1,0 +1,9 @@
+{
+  "question_type": "binary",
+  "reasoning_summary": "While multiple catastrophic risks exist (AI misalignment ~5%, engineered pandemics ~2%, nuclear war ~3%), complete human extinction is a much more extreme outcome than civilizational collapse. Human geographic distribution, biological resilience, and the strict resolution criteria (zero humans anywhere in observable universe) make total extinction substantially less likely. The 2008 expert survey of 19% likely reflects selection bias and conflates extinction with catastrophe. Estimate: 1.2% (range 0.8-2.0%).",
+  "confidence": "medium",
+  "timestamp": "2025-12-07T20:04:07.592880",
+  "question_id": 578,
+  "question_url": "https://www.metaculus.com/questions/578",
+  "probability": 0.012
+}
