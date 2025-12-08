@@ -2,10 +2,11 @@
 """
 MiniBench Tournament Runner.
 
-Fetches open questions from minibench, runs forecasts, and submits to Metaculus.
+Fetches open questions from minibench, runs forecasts IN PARALLEL, and submits to Metaculus.
 Designed to run every 20 minutes via GitHub Actions.
 
 Features:
+- Runs all questions in parallel for speed
 - Skips already forecasted questions (using `already_forecasted` field)
 - Falls back to test questions when no open tournament questions
 - Supports Binary, Numeric, Multiple Choice, and Discrete questions
@@ -24,6 +25,7 @@ import sys
 import traceback
 from pathlib import Path
 from datetime import datetime
+from typing import Optional
 from dotenv import load_dotenv
 
 # Load environment variables from .env
@@ -54,8 +56,6 @@ TEST_QUESTIONS = [
     "https://www.metaculus.com/questions/578/human-extinction-by-2100/",  # Binary
     "https://www.metaculus.com/questions/14333/age-of-oldest-human-as-of-2100/",  # Numeric
     "https://www.metaculus.com/questions/22427/number-of-new-leading-ai-labs/",  # Multiple Choice
-    # Discrete question - uncomment when available
-    # "https://www.metaculus.com/c/diffusion-community/38880/how-many-us-labor-strikes-due-to-ai-in-2029/",
 ]
 
 
@@ -73,6 +73,113 @@ def get_question_type_name(question) -> str:
         return type(question).__name__
 
 
+async def process_single_question(
+    question,
+    agent: ForecasterAgent,
+    client: MetaculusClient,
+    dry_run: bool,
+    question_num: int,
+    total_questions: int,
+) -> dict:
+    """
+    Process a single question: forecast and submit.
+
+    This function is designed to run in parallel with other questions.
+    """
+    q_type = get_question_type_name(question)
+    q_text = question.question_text[:50] if question.question_text else "Unknown"
+
+    print(f"\n[{question_num}/{total_questions}] Starting [{q_type}] {q_text}...")
+    print(f"  URL: {question.page_url}")
+
+    try:
+        # Run forecast
+        result = await agent.forecast(question)
+        submission = result.metadata.get("submission", {})
+
+        print(f"[{question_num}/{total_questions}] Forecast complete: {result.probability:.1%}")
+
+        if dry_run:
+            print(f"[{question_num}/{total_questions}] [DRY RUN] Would submit: {result.probability:.1%}")
+            return {
+                "url": question.page_url,
+                "type": q_type,
+                "probability": result.probability,
+                "status": "dry_run",
+                "reasoning": result.reasoning[:200] if result.reasoning else ""
+            }
+
+        # Submit based on question type
+        try:
+            if isinstance(question, BinaryQuestion):
+                print(f"[{question_num}/{total_questions}] Submitting binary: {result.probability:.1%}")
+                client.submit_binary_prediction(
+                    question.id_of_question,
+                    result.probability
+                )
+
+            elif isinstance(question, (NumericQuestion, DiscreteQuestion)):
+                cdf_values = submission.get("cdf_values")
+                if cdf_values:
+                    print(f"[{question_num}/{total_questions}] Submitting numeric CDF ({len(cdf_values)} points)")
+                    client.submit_numeric_prediction(
+                        question.id_of_question,
+                        cdf_values
+                    )
+                else:
+                    print(f"[{question_num}/{total_questions}] Warning: No CDF values")
+
+            elif isinstance(question, MultipleChoiceQuestion):
+                options = submission.get("options")
+                if options:
+                    print(f"[{question_num}/{total_questions}] Submitting multiple choice")
+                    client.submit_multiple_choice_prediction(
+                        question.id_of_question,
+                        options
+                    )
+                else:
+                    print(f"[{question_num}/{total_questions}] Warning: No options")
+
+            # Post private comment with reasoning
+            comment = _build_comment(result, submission, q_type)
+            client.post_comment(
+                question.id_of_post,
+                comment,
+                is_private=True,
+                included_forecast=True
+            )
+
+            print(f"[{question_num}/{total_questions}] Submitted successfully!")
+            return {
+                "url": question.page_url,
+                "type": q_type,
+                "probability": result.probability,
+                "status": "submitted",
+                "reasoning": result.reasoning[:200] if result.reasoning else ""
+            }
+
+        except Exception as submit_error:
+            print(f"[{question_num}/{total_questions}] Submission error: {submit_error}")
+            return {
+                "url": question.page_url,
+                "type": q_type,
+                "probability": result.probability,
+                "status": "submit_error",
+                "error": str(submit_error)
+            }
+
+    except Exception as e:
+        print(f"[{question_num}/{total_questions}] Forecast error: {e}")
+        traceback.print_exc()
+        return {
+            "url": question.page_url,
+            "type": q_type,
+            "probability": None,
+            "status": "error",
+            "error": str(e)
+        }
+
+
 async def run_minibench(
     model: str = "sonnet",
     dry_run: bool = False,
@@ -80,9 +187,12 @@ async def run_minibench(
     skip_already_forecasted: bool = True,
     use_test_fallback: bool = True,
     test_only: bool = False,
+    parallel: bool = True,
 ) -> list[dict]:
     """
     Run forecasts on open minibench questions and submit to Metaculus.
+
+    Questions are processed IN PARALLEL for speed.
 
     Args:
         model: Model to use ("sonnet", "opus", "haiku")
@@ -91,12 +201,12 @@ async def run_minibench(
         skip_already_forecasted: Skip questions we've already submitted to
         use_test_fallback: If no open questions, run on test questions
         test_only: Only run on test questions (skip tournament)
+        parallel: Run questions in parallel (default True)
 
     Returns:
         List of results with question URL, prediction, and status
     """
     client = MetaculusClient()
-    agent = ForecasterAgent(model=model)
 
     questions = []
 
@@ -147,105 +257,60 @@ async def run_minibench(
 
     # Limit questions per run (to stay within time limits)
     questions = questions[:max_questions]
+    total = len(questions)
 
-    results = []
-    for i, question in enumerate(questions, 1):
-        q_type = get_question_type_name(question)
-        q_text = question.question_text[:50] if question.question_text else "Unknown"
+    print(f"\n{'='*60}")
+    print(f"PROCESSING {total} QUESTIONS {'IN PARALLEL' if parallel else 'SEQUENTIALLY'}")
+    print(f"{'='*60}")
 
-        print(f"\n{'='*60}")
-        print(f"[{i}/{len(questions)}] [{q_type}] {q_text}...")
-        print(f"URL: {question.page_url}")
-        print(f"Question ID: {question.id_of_question}")
-        print(f"Post ID: {question.id_of_post}")
+    # Create tasks for parallel execution
+    # Each question gets its own ForecasterAgent instance for isolation
+    if parallel:
+        tasks = []
+        for i, question in enumerate(questions, 1):
+            agent = ForecasterAgent(model=model)
+            task = process_single_question(
+                question=question,
+                agent=agent,
+                client=client,
+                dry_run=dry_run,
+                question_num=i,
+                total_questions=total,
+            )
+            tasks.append(task)
 
-        try:
-            # Run forecast
-            result = await agent.forecast(question)
-            submission = result.metadata.get("submission", {})
+        # Run all tasks in parallel
+        results = await asyncio.gather(*tasks, return_exceptions=True)
 
-            if dry_run:
-                print(f"[DRY RUN] Would submit: {result.probability:.1%}")
-                results.append({
-                    "url": question.page_url,
-                    "type": q_type,
-                    "probability": result.probability,
-                    "status": "dry_run",
-                    "reasoning": result.reasoning[:200] if result.reasoning else ""
+        # Handle any exceptions that were returned
+        processed_results = []
+        for i, result in enumerate(results):
+            if isinstance(result, Exception):
+                q = questions[i]
+                processed_results.append({
+                    "url": q.page_url,
+                    "type": get_question_type_name(q),
+                    "probability": None,
+                    "status": "error",
+                    "error": str(result)
                 })
-                continue
-
-            # Submit based on question type
-            try:
-                if isinstance(question, BinaryQuestion):
-                    print(f"Submitting binary prediction: {result.probability:.1%}")
-                    client.submit_binary_prediction(
-                        question.id_of_question,
-                        result.probability
-                    )
-
-                elif isinstance(question, (NumericQuestion, DiscreteQuestion)):
-                    cdf_values = submission.get("cdf_values")
-                    if cdf_values:
-                        print(f"Submitting numeric/discrete CDF ({len(cdf_values)} points)")
-                        client.submit_numeric_prediction(
-                            question.id_of_question,
-                            cdf_values
-                        )
-                    else:
-                        print("Warning: No CDF values in submission")
-
-                elif isinstance(question, MultipleChoiceQuestion):
-                    options = submission.get("options")
-                    if options:
-                        print(f"Submitting multiple choice: {options}")
-                        client.submit_multiple_choice_prediction(
-                            question.id_of_question,
-                            options
-                        )
-                    else:
-                        print("Warning: No options in submission")
-
-                # Post private comment with reasoning
-                comment = _build_comment(result, submission, q_type)
-                client.post_comment(
-                    question.id_of_post,
-                    comment,
-                    is_private=True,
-                    included_forecast=True
-                )
-                print("Posted private comment with reasoning")
-
-                print(f"Submitted successfully!")
-                results.append({
-                    "url": question.page_url,
-                    "type": q_type,
-                    "probability": result.probability,
-                    "status": "submitted",
-                    "reasoning": result.reasoning[:200] if result.reasoning else ""
-                })
-
-            except Exception as submit_error:
-                print(f"Submission error: {submit_error}")
-                traceback.print_exc()
-                results.append({
-                    "url": question.page_url,
-                    "type": q_type,
-                    "probability": result.probability,
-                    "status": "submit_error",
-                    "error": str(submit_error)
-                })
-
-        except Exception as e:
-            print(f"Forecast error: {e}")
-            traceback.print_exc()
-            results.append({
-                "url": question.page_url,
-                "type": q_type,
-                "probability": None,
-                "status": "error",
-                "error": str(e)
-            })
+            else:
+                processed_results.append(result)
+        results = processed_results
+    else:
+        # Sequential execution (for debugging)
+        results = []
+        agent = ForecasterAgent(model=model)
+        for i, question in enumerate(questions, 1):
+            result = await process_single_question(
+                question=question,
+                agent=agent,
+                client=client,
+                dry_run=dry_run,
+                question_num=i,
+                total_questions=total,
+            )
+            results.append(result)
 
     # Summary
     print(f"\n{'='*60}")
@@ -258,14 +323,14 @@ async def run_minibench(
 
     for r in results:
         if r["status"] == "submitted":
-            icon = ""
+            icon = "OK"
         elif r["status"] == "dry_run":
-            icon = ""
+            icon = "DRY"
         else:
-            icon = ""
+            icon = "ERR"
 
         prob = f"{r['probability']:.1%}" if r['probability'] is not None else "N/A"
-        print(f"  {icon} [{r['type']}] {prob} - {r['url']}")
+        print(f"  [{icon}] [{r['type']}] {prob} - {r['url']}")
         if "error" in r:
             print(f"      Error: {r['error'][:80]}")
 
@@ -343,6 +408,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Only run on test questions (skip tournament)"
     )
+    parser.add_argument(
+        "--sequential",
+        action="store_true",
+        help="Run questions sequentially instead of in parallel"
+    )
 
     args = parser.parse_args()
 
@@ -355,6 +425,7 @@ if __name__ == "__main__":
     print(f"Skip already forecasted: {not args.no_skip_forecasted}")
     print(f"Test fallback: {not args.no_test_fallback}")
     print(f"Test only: {args.test_only}")
+    print(f"Parallel: {not args.sequential}")
     print()
 
     results = asyncio.run(run_minibench(
@@ -364,6 +435,7 @@ if __name__ == "__main__":
         skip_already_forecasted=not args.no_skip_forecasted,
         use_test_fallback=not args.no_test_fallback,
         test_only=args.test_only,
+        parallel=not args.sequential,
     ))
 
     # Exit with error code if any failures
