@@ -92,80 +92,46 @@ async def process_single_question(
     print(f"  URL: {question.page_url}")
 
     try:
-        # Run forecast
-        result = await agent.forecast(question, use_date_cutoff=use_date_cutoff)
+        # Run forecast - API submission now happens inside the submit_forecast MCP tool
+        # The agent can retry if API returns an error
+        result = await agent.forecast(
+            question,
+            use_date_cutoff=use_date_cutoff,
+            metaculus_client=client,
+            dry_run=dry_run,
+        )
         submission = result.metadata.get("submission", {})
 
         print(f"[{question_num}/{total_questions}] Forecast complete: {result.probability:.1%}")
 
+        # Determine status based on dry_run
         if dry_run:
-            print(f"[{question_num}/{total_questions}] [DRY RUN] Would submit: {result.probability:.1%}")
-            return {
-                "url": question.page_url,
-                "type": q_type,
-                "probability": result.probability,
-                "status": "dry_run",
-                "reasoning": result.reasoning[:200] if result.reasoning else ""
-            }
+            status = "dry_run"
+            print(f"[{question_num}/{total_questions}] [DRY RUN] Saved locally only")
+        else:
+            status = "submitted"
+            print(f"[{question_num}/{total_questions}] Submitted to Metaculus API")
 
-        # Submit based on question type
-        try:
-            if isinstance(question, BinaryQuestion):
-                print(f"[{question_num}/{total_questions}] Submitting binary: {result.probability:.1%}")
-                client.submit_binary_prediction(
-                    question.id_of_question,
-                    result.probability
+            # Post private comment with reasoning (only if not dry_run)
+            try:
+                comment = _build_comment(result, submission, q_type)
+                client.post_comment(
+                    question.id_of_post,
+                    comment,
+                    is_private=True,
+                    included_forecast=True
                 )
+                print(f"[{question_num}/{total_questions}] Posted comment")
+            except Exception as comment_error:
+                print(f"[{question_num}/{total_questions}] Warning: Failed to post comment: {comment_error}")
 
-            elif isinstance(question, (NumericQuestion, DiscreteQuestion)):
-                cdf_values = submission.get("cdf_values")
-                if cdf_values:
-                    print(f"[{question_num}/{total_questions}] Submitting numeric CDF ({len(cdf_values)} points)")
-                    client.submit_numeric_prediction(
-                        question.id_of_question,
-                        cdf_values
-                    )
-                else:
-                    print(f"[{question_num}/{total_questions}] Warning: No CDF values")
-
-            elif isinstance(question, MultipleChoiceQuestion):
-                options = submission.get("options")
-                if options:
-                    print(f"[{question_num}/{total_questions}] Submitting multiple choice")
-                    client.submit_multiple_choice_prediction(
-                        question.id_of_question,
-                        options
-                    )
-                else:
-                    print(f"[{question_num}/{total_questions}] Warning: No options")
-
-            # Post private comment with reasoning
-            comment = _build_comment(result, submission, q_type)
-            client.post_comment(
-                question.id_of_post,
-                comment,
-                is_private=True,
-                included_forecast=True
-            )
-
-            print(f"[{question_num}/{total_questions}] Submitted successfully!")
-            return {
-                "url": question.page_url,
-                "type": q_type,
-                "probability": result.probability,
-                "status": "submitted",
-                "reasoning": result.reasoning[:200] if result.reasoning else ""
-            }
-
-        except Exception as submit_error:
-            print(f"[{question_num}/{total_questions}] Submission error: {submit_error}")
-            return {
-                "url": question.page_url,
-                "type": q_type,
-                "probability": result.probability,
-                "status": "submit_error",
-                "error": str(submit_error)
-            }
+        return {
+            "url": question.page_url,
+            "type": q_type,
+            "probability": result.probability,
+            "status": status,
+            "reasoning": result.reasoning[:200] if result.reasoning else ""
+        }
 
     except Exception as e:
         print(f"[{question_num}/{total_questions}] Forecast error: {e}")

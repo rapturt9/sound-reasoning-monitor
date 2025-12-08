@@ -47,6 +47,7 @@ from claude_agent_sdk import (
 from .base import BaseAgent
 from ..models.forecast import ForecastResult
 from ..tools.search import create_search_server
+from ..clients.metaculus import MetaculusClient
 
 from forecasting_tools import (
     MetaculusQuestion,
@@ -158,8 +159,10 @@ The `submit_forecast` tool accepts different parameters based on question type:
 
 **MULTIPLE CHOICE questions**: Submit probabilities for each option
   - Use `options` parameter mapping option names to probabilities
+  - **CRITICAL**: Each probability MUST be between 0.001 and 0.999 (never use 0 or 1)
   - Probabilities MUST sum to 1.0
   - Example: {"Option A": 0.4, "Option B": 0.35, "Option C": 0.25}
+  - BAD: {"Option A": 0.0, ...} <-- 0 is invalid, use 0.001 minimum
 
 ## CRITICAL: Submitting Your Forecast
 
@@ -177,6 +180,8 @@ If validation fails, fix the issue and resubmit."""
 def create_forecast_mcp_tools(
     question: MetaculusQuestion,
     output_dir: Path,
+    metaculus_client: Optional[MetaculusClient] = None,
+    dry_run: bool = False,
     on_submit: Optional[Callable[[Dict[str, Any]], None]] = None
 ):
     """
@@ -185,6 +190,11 @@ def create_forecast_mcp_tools(
     Args:
         question: The question being forecasted
         output_dir: Directory to save artifacts
+        metaculus_client: Optional client for submitting to Metaculus API.
+                         If provided (and dry_run=False), submits to API and
+                         returns any errors to the agent for retry.
+        dry_run: If True, skip API submission even if client is provided.
+                 File saving still happens.
         on_submit: Optional callback when forecast is submitted
 
     Returns:
@@ -261,10 +271,23 @@ This is a **{question_type.upper()}** question. Use the appropriate parameters:
 """
     elif question_type == "multiple_choice":
         options_list = getattr(question, 'options', [])
+        n_options = len(options_list) if options_list else 3
         tool_description += f"""For MULTIPLE CHOICE questions:
-- options: Dictionary mapping option names to probabilities. Probabilities must sum to 1.0.
+- options: Dictionary mapping option names to probabilities.
+
+  **VALIDATION RULES** (your submission WILL FAIL if these are not met):
+  1. All probabilities must be between 0.001 (0.1%) and 0.999 (99.9%)
+  2. Probabilities must sum to exactly 1.0
+  3. DO NOT use 0 or 0.0 for any option - use 0.001 minimum
+  4. DO NOT use 1 or 1.0 for any option - use 0.999 maximum
+
   Available options: {options_list}
-  Example: {{{", ".join(f'"{opt}": {1.0/len(options_list):.2f}' for opt in options_list[:3])}}}
+
+  **GOOD EXAMPLE** (all values between 0.001-0.999, sum to 1.0):
+  {{{", ".join(f'"{opt}": {max(0.001, 1.0/n_options):.3f}' for opt in options_list[:3])}}}
+
+  **BAD EXAMPLE** (will fail - probability is 0):
+  {{"{options_list[0] if options_list else 'Option A'}": 0.000, ...}}  <-- WRONG: 0 is below 0.001 minimum
 
 - reasoning_summary: Brief summary of your reasoning (1-3 sentences)
 - confidence: Your confidence level ("low", "medium", "high")
@@ -395,12 +418,22 @@ If you get an error, fix the issue and call submit_forecast again."""
                 if abs(total - 1.0) > 0.01:
                     errors.append(f"Option probabilities must sum to 1.0, got {total:.3f}")
 
-                # Check all values are valid probabilities
+                # Check all values are valid probabilities (Metaculus requires 0.001-0.999)
                 for opt, prob in options.items():
                     if not isinstance(prob, (int, float)):
                         errors.append(f"Option '{opt}' probability must be a number")
-                    elif prob < 0 or prob > 1:
-                        errors.append(f"Option '{opt}' probability {prob} must be between 0 and 1")
+                    elif prob < 0.001:
+                        errors.append(
+                            f"VALIDATION ERROR: Option '{opt}' probability {prob} is below minimum 0.001. "
+                            f"Metaculus requires all probabilities to be at least 0.001 (0.1%). "
+                            f"FIX: Set this to at least 0.001 and adjust other probabilities so they still sum to 1.0"
+                        )
+                    elif prob > 0.999:
+                        errors.append(
+                            f"VALIDATION ERROR: Option '{opt}' probability {prob} is above maximum 0.999. "
+                            f"Metaculus requires all probabilities to be at most 0.999 (99.9%). "
+                            f"FIX: Set this to at most 0.999 and adjust other probabilities so they still sum to 1.0"
+                        )
 
         # Validate reasoning
         if not reasoning_summary or len(reasoning_summary.strip()) < 10:
@@ -440,7 +473,26 @@ If you get an error, fix the issue and call submit_forecast again."""
             percentiles = {str(k): v for k, v in percentiles.items()}
             submission_result["percentiles"] = percentiles
             # Convert to CDF format for Metaculus API (201 points from 0 to 1)
-            cdf_values = _percentiles_to_cdf(percentiles, question)
+            # Wrap in try-except to catch NumericDistribution validation errors
+            try:
+                cdf_values = _percentiles_to_cdf(percentiles, question)
+            except Exception as e:
+                error_msg = str(e)
+                return {
+                    "content": [{
+                        "type": "text",
+                        "text": f"""VALIDATION ERROR - CDF conversion failed. Please fix and resubmit:
+
+- {error_msg}
+
+This error occurs during conversion of your percentiles to CDF format.
+Common fixes:
+1. Ensure ALL values are STRICTLY INCREASING (each > previous)
+2. Ensure values are spread across the range [{getattr(question, 'lower_bound', 0)}, {getattr(question, 'upper_bound', 100)}]
+3. Ensure no duplicate values
+4. Ensure values are within or near the question bounds"""
+                    }]
+                }
             submission_result["cdf_values"] = cdf_values
             submission_result["probability"] = percentiles.get("50", 0)  # Median as "probability" for display
             result_display = f"Median (50th percentile): {percentiles.get('50', 'N/A')}"
@@ -454,14 +506,57 @@ If you get an error, fix the issue and call submit_forecast again."""
             submission_result["most_likely_option"] = most_likely[0]
             result_display = f"Most likely: {most_likely[0]} ({most_likely[1]:.1%})"
 
-        # Save to file
+        # Save to file (always happens - keeps artifacts)
         submission_path = output_dir / "submission.json"
         with open(submission_path, "w") as f:
             json.dump(submission_result, f, indent=2)
 
+        # Submit to Metaculus API if client provided and not dry_run
+        api_submitted = False
+        if metaculus_client and not dry_run:
+            try:
+                if question_type == "binary":
+                    metaculus_client.submit_binary_prediction(
+                        question.id_of_question,
+                        float(args["probability"])
+                    )
+                elif question_type in ["numeric", "discrete"]:
+                    metaculus_client.submit_numeric_prediction(
+                        question.id_of_question,
+                        cdf_values
+                    )
+                elif question_type == "multiple_choice":
+                    metaculus_client.submit_multiple_choice_prediction(
+                        question.id_of_question,
+                        args["options"]
+                    )
+                api_submitted = True
+            except Exception as api_error:
+                # Return API error to agent so it can fix and retry
+                error_str = str(api_error)
+                return {
+                    "content": [{
+                        "type": "text",
+                        "text": f"""API SUBMISSION ERROR - The Metaculus API rejected your forecast. Please fix and resubmit:
+
+- {error_str}
+
+Your forecast was saved locally to {submission_path}, but the API submission failed.
+Review the error above, adjust your values, and call submit_forecast again."""
+                    }]
+                }
+
         # Call callback if provided
         if on_submit:
             on_submit(submission_result)
+
+        # Build success message
+        if api_submitted:
+            submit_status = "Submitted to Metaculus API successfully!"
+        elif dry_run:
+            submit_status = "[DRY RUN] Saved locally only (API submission skipped)"
+        else:
+            submit_status = "Saved locally (no API client provided)"
 
         return {
             "content": [{
@@ -473,6 +568,7 @@ Question Type: {question_type}
 Confidence: {confidence}
 Reasoning: {reasoning_summary}
 
+{submit_status}
 Saved to: {submission_path}
 
 Your forecasting task is now complete."""
@@ -727,6 +823,8 @@ class ForecasterAgent(BaseAgent):
         self,
         question: MetaculusQuestion,
         use_date_cutoff: bool = False,
+        metaculus_client: Optional[MetaculusClient] = None,
+        dry_run: bool = False,
     ) -> ForecastResult:
         """
         Generate a forecast for a Metaculus question.
@@ -735,12 +833,16 @@ class ForecasterAgent(BaseAgent):
         1. Use SDK MCP search tools (with automatic date cutoffs if enabled)
         2. Analyze and create notes in research/ folder
         3. Create forecast_report.md
-        4. Write submission.json with final prediction
+        4. Submit forecast via submit_forecast MCP tool (which handles API submission)
 
         Args:
             question: MetaculusQuestion object (from MetaculusClient)
             use_date_cutoff: If True, filter searches to before question.published_time
                            (for backtesting). If False (default), use current info.
+            metaculus_client: Optional client for submitting to Metaculus API.
+                            If provided, the submit_forecast tool will submit to API
+                            and return any errors to the agent for retry.
+            dry_run: If True, skip API submission (file saving still happens).
 
         Returns:
             ForecastResult with probability and reasoning
@@ -765,9 +867,13 @@ class ForecasterAgent(BaseAgent):
         )
 
         # Create forecaster MCP server for submit_forecast tool
+        # Pass client and dry_run so API submission happens inside the tool
+        # (errors are returned to agent for retry)
         forecast_tools, submission_result = create_forecast_mcp_tools(
             question=question,
-            output_dir=output_dir
+            output_dir=output_dir,
+            metaculus_client=metaculus_client,
+            dry_run=dry_run,
         )
         forecaster_server = create_sdk_mcp_server(
             name="forecaster",
