@@ -1,0 +1,9 @@
+{
+  "question_type": "binary",
+  "reasoning_summary": "MPC has a 63% probability of closing higher on Dec 20 than Dec 8 ($190.05). Favorable December seasonality and expected Fed rate cut provide upside bias, but recent technical weakness (down 3% from Dec 1 high, below 50-day MA) and short 8-day timeframe create uncertainty. Expected outcome is modest 1-2% gain to $191-193 range.",
+  "confidence": "medium",
+  "timestamp": "2025-12-08T22:42:44.693332",
+  "question_id": 40744,
+  "question_url": "https://www.metaculus.com/questions/41039",
+  "probability": 0.63
+}
