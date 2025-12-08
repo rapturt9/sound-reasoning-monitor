@@ -395,6 +395,7 @@ class ForecasterAgent(BaseAgent):
     RESEARCH_DIR = Path(__file__).parent.parent.parent / "research" / "questions"
 
     # Full tool set (like Claude Code) - NO WebSearch since we use MCP search tools
+    # MCP tools MUST be explicitly listed with format: mcp__<server_name>__<tool_name>
     ALLOWED_TOOLS = [
         "Bash",
         "Write",
@@ -402,6 +403,11 @@ class ForecasterAgent(BaseAgent):
         "Read",
         "Glob",
         "Grep",
+        # MCP tools from search server
+        "mcp__search__asknews_search",
+        "mcp__search__perplexity_search",
+        # MCP tool from forecaster server
+        "mcp__forecaster__submit_forecast",
     ]
 
     def __init__(
@@ -565,9 +571,18 @@ class ForecasterAgent(BaseAgent):
                 except json.JSONDecodeError:
                     submission_result = {}
 
+        # Read detailed reasoning from forecast_report.md if it exists
+        report_path = output_dir / "forecast_report.md"
+        if report_path.exists():
+            detailed_reasoning = report_path.read_text()
+        else:
+            # Fall back to full agent response
+            detailed_reasoning = full_response
+
         # Extract result from submission
         probability = submission_result.get("probability", 0.5)
-        reasoning = submission_result.get("reasoning_summary", full_response[:500])
+        # Use reasoning_summary for brief version, but store detailed reasoning in metadata
+        reasoning = submission_result.get("reasoning_summary", detailed_reasoning[:2000])
 
         # Build result
         result = ForecastResult(
@@ -581,6 +596,7 @@ class ForecasterAgent(BaseAgent):
                 "submission": submission_result,
                 "question_id": question.id_of_question,
                 "date_cutoff": date_cutoff.isoformat() if date_cutoff else None,
+                "detailed_reasoning": detailed_reasoning,  # Full forecast report
             }
         )
 
