@@ -4,22 +4,11 @@ claude-agent-sdk>=0.1.0
 # Environment variables
 python-dotenv>=1.0.0
 
-# forecasting-tools dependencies (from submodule)
-# These are needed to run forecasting-tools
-pydantic>=2.0.0
-requests>=2.28.0
-pendulum>=3.0.0
-typeguard>=4.0.0
-nest_asyncio>=1.5.0
-httpx>=0.24.0
-tenacity>=8.0.0
+# Forecasting tools (from PyPI)
+forecasting-tools>=0.2.78
 
 # Numeric processing for CDF conversion
 numpy>=1.24.0
-
-# Search providers (optional but recommended)
-asknews>=0.9.0
-openai>=1.0.0  # For Perplexity via OpenRouter
 
 # LangSmith tracing (optional)
 langsmith>=0.1.0

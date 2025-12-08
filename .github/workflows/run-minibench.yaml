@@ -38,8 +38,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          submodules: recursive  # Include forecasting-tools submodule
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -61,12 +59,14 @@ jobs:
 
       - name: Install dependencies
         run: |
+          pip install --upgrade pip
           pip install -r requirements.txt
-          pip install claude-agent-sdk
 
-      - name: Verify Claude Agent SDK
+      - name: Verify imports
         run: |
           python -c "from claude_agent_sdk import ClaudeSDKClient; print('Claude Agent SDK OK')"
+          python -c "from forecasting_tools.helpers.metaculus_client import MetaculusClient; print('forecasting-tools OK')"
+          python -c "import run_minibench; print('run_minibench OK')"
           node --version
 
       - name: Run MiniBench forecaster
@@ -82,4 +82,3 @@ jobs:
           ASKNEWS_SECRET: ${{ secrets.ASKNEWS_SECRET }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
-          PYTHONPATH: .
