@@ -28,7 +28,7 @@ on:
           - haiku
         default: sonnet
   schedule:
-    - cron: "*/40 * * * *" # Every 40 minutes (questions open 1.5hrs)
+    - cron: "*/30 * * * *" # Every 30 minutes (questions open 1.5hrs)
 
 # Prevent parallel runs - skip if already running
 concurrency:
