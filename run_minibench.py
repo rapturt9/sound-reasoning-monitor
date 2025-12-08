@@ -46,10 +46,10 @@ from forecasting_tools.data_models.questions import DiscreteQuestion
 # Test questions covering all 4 question types
 # Used with --test-only flag to verify all question types work
 TEST_QUESTIONS = [
-    "https://www.metaculus.com/questions/578/human-extinction-by-2100/",  # Binary
-    "https://www.metaculus.com/questions/14333/age-of-oldest-human-as-of-2100/",  # Numeric
-    "https://www.metaculus.com/questions/22427/number-of-new-leading-ai-labs/",  # Multiple Choice
-    "https://www.metaculus.com/questions/38880/how-many-us-labor-strikes-due-to-ai-in-2029/",  # Discrete
+    "https://www.metaculus.com/questions/578/human-extinction-by-2100/",  # Binary - Human Extinction
+    "https://www.metaculus.com/questions/14333/age-of-oldest-human-as-of-2100/",  # Numeric - Age of Oldest Human
+    "https://www.metaculus.com/questions/22427/number-of-new-leading-ai-labs/",  # Multiple Choice - New Leading AI Labs
+    "https://www.metaculus.com/c/diffusion-community/38880/how-many-us-labor-strikes-due-to-ai-in-2029/",  # Discrete - US Labor Strikes Due to AI
 ]
 
 
@@ -74,11 +74,16 @@ async def process_single_question(
     dry_run: bool,
     question_num: int,
     total_questions: int,
+    use_date_cutoff: bool = False,
 ) -> dict:
     """
     Process a single question: forecast and submit.
 
     This function is designed to run in parallel with other questions.
+
+    Args:
+        use_date_cutoff: If True, filter searches to question's publish date (for backtesting).
+                        If False, use current information (for live tournament questions).
     """
     q_type = get_question_type_name(question)
     q_text = question.question_text[:50] if question.question_text else "Unknown"
@@ -88,7 +93,7 @@ async def process_single_question(
 
     try:
         # Run forecast
-        result = await agent.forecast(question)
+        result = await agent.forecast(question, use_date_cutoff=use_date_cutoff)
         submission = result.metadata.get("submission", {})
 
         print(f"[{question_num}/{total_questions}] Forecast complete: {result.probability:.1%}")
@@ -248,6 +253,15 @@ async def run_minibench(
     print(f"PROCESSING {total} QUESTIONS {'IN PARALLEL' if parallel else 'SEQUENTIALLY'}")
     print(f"{'='*60}")
 
+    # Determine date cutoff mode:
+    # - test_only=True -> use_date_cutoff=True (for backtesting with historical data)
+    # - test_only=False -> use_date_cutoff=False (tournament needs current info)
+    use_date_cutoff = test_only
+    if use_date_cutoff:
+        print("Date cutoff: ENABLED (backtesting mode - searches filtered to question publish date)")
+    else:
+        print("Date cutoff: DISABLED (tournament mode - using current information)")
+
     # Create tasks for parallel execution
     # Each question gets its own ForecasterAgent instance for isolation
     if parallel:
@@ -261,6 +275,7 @@ async def run_minibench(
                 dry_run=dry_run,
                 question_num=i,
                 total_questions=total,
+                use_date_cutoff=use_date_cutoff,
             )
             tasks.append(task)
 
@@ -294,6 +309,7 @@ async def run_minibench(
                 dry_run=dry_run,
                 question_num=i,
                 total_questions=total,
+                use_date_cutoff=use_date_cutoff,
             )
             results.append(result)
 

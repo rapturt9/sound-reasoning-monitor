@@ -148,11 +148,13 @@ The `submit_forecast` tool accepts different parameters based on question type:
   - Use `probability` parameter
 
 **NUMERIC/DISCRETE questions**: Submit a distribution via percentiles
-  - Use `percentiles` parameter with ALL required levels: "1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"
+  - Use `percentiles` parameter with ALL 15 required levels: "1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"
   - Keys MUST be strings (e.g., "50", not 50)
-  - Values must be monotonically increasing and within question bounds
-  - Example:
-    {"1": 50, "5": 55, "10": 60, "20": 65, "25": 68, "30": 70, "40": 73, "50": 75, "60": 78, "70": 82, "75": 85, "80": 88, "90": 92, "95": 96, "99": 100}
+  - **CRITICAL**: Values MUST be STRICTLY INCREASING - each value > previous value
+  - **CRITICAL**: NO duplicate values allowed - each percentile must have a unique value
+  - Values should be within the question bounds
+  - Example (note: each value is strictly greater than the previous):
+    {"1": 50, "5": 52, "10": 55, "20": 60, "25": 63, "30": 66, "40": 70, "50": 75, "60": 80, "70": 85, "75": 88, "80": 91, "90": 95, "95": 97, "99": 99}
 
 **MULTIPLE CHOICE questions**: Submit probabilities for each option
   - Use `options` parameter mapping option names to probabilities
@@ -216,18 +218,43 @@ This is a **{question_type.upper()}** question. Use the appropriate parameters:
 - confidence: Your confidence level ("low", "medium", "high")
 """
     elif question_type == "numeric" or question_type == "discrete":
-        lower_bound = getattr(question, 'lower_bound', 'N/A')
-        upper_bound = getattr(question, 'upper_bound', 'N/A')
+        lower_bound = getattr(question, 'lower_bound', 0)
+        upper_bound = getattr(question, 'upper_bound', 100)
+        open_lower = getattr(question, 'open_lower_bound', False)
+        open_upper = getattr(question, 'open_upper_bound', False)
         tool_description += f"""For {question_type.upper()} questions:
-- percentiles: Object with string keys mapping percentile levels to numeric values.
-  ALL of these percentiles are REQUIRED: "1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"
-  Values must be monotonically increasing and within bounds [{lower_bound}, {upper_bound}].
+- percentiles: Object with STRING keys mapping percentile levels to numeric values.
 
-  Example (copy this exact format):
+  **REQUIRED PERCENTILES** (all 15 must be provided):
+  "1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"
+
+  **VALIDATION RULES** (your submission WILL FAIL if these are not met):
+  1. Values MUST be STRICTLY INCREASING (each value > previous value)
+  2. Values should be within or near the question bounds: [{lower_bound}, {upper_bound}]
+  3. Bounds are: lower={lower_bound} (open={open_lower}), upper={upper_bound} (open={open_upper})
+  4. DO NOT use the exact same value for multiple percentiles
+
+  **GOOD EXAMPLE** (values strictly increase, spread across the range):
   {{
-    "1": 50, "5": 55, "10": 60, "20": 65, "25": 68, "30": 70, "40": 73,
-    "50": 75, "60": 78, "70": 82, "75": 85, "80": 88, "90": 92, "95": 96, "99": 100
+    "1": {lower_bound + (upper_bound-lower_bound)*0.05:.1f},
+    "5": {lower_bound + (upper_bound-lower_bound)*0.10:.1f},
+    "10": {lower_bound + (upper_bound-lower_bound)*0.15:.1f},
+    "20": {lower_bound + (upper_bound-lower_bound)*0.25:.1f},
+    "25": {lower_bound + (upper_bound-lower_bound)*0.30:.1f},
+    "30": {lower_bound + (upper_bound-lower_bound)*0.35:.1f},
+    "40": {lower_bound + (upper_bound-lower_bound)*0.42:.1f},
+    "50": {lower_bound + (upper_bound-lower_bound)*0.50:.1f},
+    "60": {lower_bound + (upper_bound-lower_bound)*0.58:.1f},
+    "70": {lower_bound + (upper_bound-lower_bound)*0.65:.1f},
+    "75": {lower_bound + (upper_bound-lower_bound)*0.70:.1f},
+    "80": {lower_bound + (upper_bound-lower_bound)*0.75:.1f},
+    "90": {lower_bound + (upper_bound-lower_bound)*0.85:.1f},
+    "95": {lower_bound + (upper_bound-lower_bound)*0.92:.1f},
+    "99": {lower_bound + (upper_bound-lower_bound)*0.98:.1f}
   }}
+
+  **BAD EXAMPLE** (will fail - values not strictly increasing):
+  {{"1": 100, "5": 100, "10": 100, ...}}  <-- WRONG: same values
 
 - reasoning_summary: Brief summary of your reasoning (1-3 sentences)
 - confidence: Your confidence level ("low", "medium", "high")
@@ -304,13 +331,15 @@ If you get an error, fix the issue and call submit_forecast again."""
                 required_percentiles = ["1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"]
                 missing = [p for p in required_percentiles if p not in percentiles and int(p) not in percentiles]
                 if missing:
-                    errors.append(f"Missing required percentiles: {missing}")
+                    errors.append(f"Missing required percentiles: {missing}. You must provide ALL 15 percentiles.")
 
-                # Validate values are monotonically increasing and within bounds
+                # Validate values are STRICTLY increasing and within bounds
                 lower = getattr(question, 'lower_bound', None)
                 upper = getattr(question, 'upper_bound', None)
                 prev_val = None
-                for pct in sorted(percentiles.keys(), key=lambda x: int(x)):
+                prev_pct = None
+                sorted_pcts = sorted(percentiles.keys(), key=lambda x: int(x))
+                for pct in sorted_pcts:
                     val = percentiles[pct]
                     if not isinstance(val, (int, float)):
                         errors.append(f"Percentile {pct} value must be a number, got {type(val).__name__}")
@@ -319,9 +348,27 @@ If you get an error, fix the issue and call submit_forecast again."""
                         errors.append(f"Percentile {pct} value {val} is below lower bound {lower}")
                     if upper is not None and val > upper:
                         errors.append(f"Percentile {pct} value {val} is above upper bound {upper}")
-                    if prev_val is not None and val < prev_val:
-                        errors.append(f"Percentiles must be monotonically increasing. {pct}th ({val}) < previous ({prev_val})")
+                    # STRICT increase check - each value must be GREATER than previous
+                    if prev_val is not None and val <= prev_val:
+                        errors.append(
+                            f"VALIDATION ERROR: Values must be STRICTLY INCREASING. "
+                            f"Percentile {pct} ({val}) must be > percentile {prev_pct} ({prev_val}). "
+                            f"Each percentile value must be strictly greater than the previous one. "
+                            f"FIX: Ensure {pct}th percentile value is at least {prev_val + 0.1}"
+                        )
                     prev_val = val
+                    prev_pct = pct
+
+                # Check for duplicate values
+                values = [percentiles[p] for p in sorted_pcts if isinstance(percentiles[p], (int, float))]
+                if len(values) != len(set(values)):
+                    from collections import Counter
+                    duplicates = [v for v, count in Counter(values).items() if count > 1]
+                    errors.append(
+                        f"VALIDATION ERROR: Duplicate values found: {duplicates}. "
+                        f"Each percentile must have a UNIQUE value. "
+                        f"FIX: Spread your values across the range [{lower}, {upper}]"
+                    )
 
         elif question_type == "multiple_choice":
             options = args.get("options")
@@ -439,36 +486,37 @@ def _percentiles_to_cdf(percentiles: Dict[str, float], question: MetaculusQuesti
     """
     Convert percentile values to CDF format for Metaculus API.
 
-    The API expects 201 CDF values representing cumulative probabilities
-    at evenly spaced points between lower_bound and upper_bound.
+    Uses forecasting-tools NumericDistribution for proper CDF generation that:
+    - Ensures CDF increases by at least 5e-05 at every step
+    - Handles open/closed bounds correctly (≤0.999 for open upper bound)
+    - Generates exactly 201 points
 
     Args:
         percentiles: Dict mapping percentile strings ("1", "5", etc.) to values
-        question: Question with lower_bound and upper_bound
+        question: Question with lower_bound, upper_bound, open_lower_bound, open_upper_bound
 
     Returns:
         List of 201 floats representing CDF values (0.0 to 1.0)
     """
-    import numpy as np
+    from forecasting_tools import NumericDistribution
+    from forecasting_tools.data_models.numeric_report import Percentile
 
-    lower = getattr(question, 'lower_bound', 0)
-    upper = getattr(question, 'upper_bound', 100)
+    # Convert percentiles dict to Percentile objects
+    percentile_objects = [
+        Percentile(value=float(v), percentile=int(k) / 100.0)
+        for k, v in sorted(percentiles.items(), key=lambda x: int(x[0]))
+    ]
 
-    # Convert percentiles dict to sorted arrays
-    pct_levels = []
-    pct_values = []
-    for k, v in sorted(percentiles.items(), key=lambda x: int(x[0])):
-        pct_levels.append(int(k) / 100.0)  # Convert to 0-1 range
-        pct_values.append(v)
+    # Create NumericDistribution from question properties
+    dist = NumericDistribution.from_question(percentile_objects, question)
 
-    # Create 201 evenly spaced points
-    x_points = np.linspace(lower, upper, 201)
+    # Get the 201-point CDF
+    cdf_points = dist.get_cdf()
 
-    # Interpolate to get CDF values at each x point
-    # We need to invert: given x, what's the cumulative probability?
-    cdf_values = np.interp(x_points, pct_values, pct_levels, left=0.0, right=1.0)
+    # Extract just the percentile values (cumulative probabilities)
+    cdf_values = [p.percentile for p in cdf_points]
 
-    return cdf_values.tolist()
+    return cdf_values
 
 
 # =============================================================================
@@ -675,18 +723,24 @@ class ForecasterAgent(BaseAgent):
         return f"{text_slug}-{question_id}"
 
     @traceable(name="forecaster_agent")
-    async def forecast(self, question: MetaculusQuestion) -> ForecastResult:
+    async def forecast(
+        self,
+        question: MetaculusQuestion,
+        use_date_cutoff: bool = False,
+    ) -> ForecastResult:
         """
         Generate a forecast for a Metaculus question.
 
         The agent will:
-        1. Use SDK MCP search tools (with automatic date cutoffs)
+        1. Use SDK MCP search tools (with automatic date cutoffs if enabled)
         2. Analyze and create notes in research/ folder
         3. Create forecast_report.md
         4. Write submission.json with final prediction
 
         Args:
             question: MetaculusQuestion object (from MetaculusClient)
+            use_date_cutoff: If True, filter searches to before question.published_time
+                           (for backtesting). If False (default), use current info.
 
         Returns:
             ForecastResult with probability and reasoning
@@ -694,13 +748,15 @@ class ForecasterAgent(BaseAgent):
         # Create output directory
         output_dir = self._create_output_dir(question)
 
-        # Always derive date cutoff from question's published_time
+        # Only use date cutoff if explicitly requested (for backtesting)
         date_cutoff = None
-        if question.published_time:
+        if use_date_cutoff and question.published_time:
             date_cutoff = question.published_time
             if date_cutoff.tzinfo is None:
                 date_cutoff = date_cutoff.replace(tzinfo=timezone.utc)
             print(f"[Date cutoff] Using question published time: {date_cutoff.strftime('%Y-%m-%d')}")
+        else:
+            print("[Date cutoff] None - using current information")
 
         # Create SDK MCP server with date cutoff baked in
         search_server = create_search_server(
