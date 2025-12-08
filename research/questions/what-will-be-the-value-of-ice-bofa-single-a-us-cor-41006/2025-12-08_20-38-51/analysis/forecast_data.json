@@ -1,0 +1,24 @@
+{
+  "percentiles": {
+    "1": 4.54,
+    "5": 4.59,
+    "10": 4.62,
+    "20": 4.66,
+    "25": 4.67,
+    "30": 4.68,
+    "40": 4.7,
+    "50": 4.72,
+    "60": 4.74,
+    "70": 4.77,
+    "75": 4.78,
+    "80": 4.79,
+    "90": 4.83,
+    "95": 4.86,
+    "99": 4.91
+  },
+  "analysis_date": "2025-12-08",
+  "forecast_date": "2025-12-17",
+  "median": 4.72,
+  "confidence": "medium",
+  "reasoning": "Modest upward trend expected based on recent trajectory, Fed hawkish pivot, and elevated Treasury yields, partially offset by stable credit conditions."
+}
