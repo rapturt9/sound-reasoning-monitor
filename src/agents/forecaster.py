@@ -1009,6 +1009,15 @@ class ForecasterAgent(BaseAgent):
                 except json.JSONDecodeError:
                     submission_result = {}
 
+        # Validate that agent actually submitted a forecast
+        # If agent failed (e.g., "Credit balance is too low"), don't default to 0.5
+        if not submission_result or "probability" not in submission_result:
+            raise RuntimeError(
+                f"Agent did not submit a valid forecast. "
+                f"Submission result: {submission_result}. "
+                f"Check agent output for errors (e.g., 'Credit balance is too low')."
+            )
+
         # Read detailed reasoning from forecast_report.md if it exists
         report_path = output_dir / "forecast_report.md"
         if report_path.exists():
@@ -1017,8 +1026,8 @@ class ForecasterAgent(BaseAgent):
             # Fall back to full agent response
             detailed_reasoning = full_response
 
-        # Extract result from submission
-        probability = submission_result.get("probability", 0.5)
+        # Extract result from submission (validated above)
+        probability = submission_result["probability"]
         # Use reasoning_summary for brief version, but store detailed reasoning in metadata
         reasoning = submission_result.get("reasoning_summary", detailed_reasoning[:2000])
 
