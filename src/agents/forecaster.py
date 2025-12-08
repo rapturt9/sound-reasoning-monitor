@@ -58,6 +58,7 @@ from forecasting_tools.data_models.questions import (
     BinaryQuestion,
     NumericQuestion,
     MultipleChoiceQuestion,
+    DiscreteQuestion,
 )
 
 # Enable LangSmith trajectory tracking
@@ -136,6 +137,23 @@ Apply superforecasting methodology:
 - Consider both sides: steelman YES and NO
 - Update incrementally: small evidence = small updates
 
+## Question Types
+
+The `submit_forecast` tool accepts different parameters based on question type:
+
+**BINARY questions**: Submit a single probability (0.01-0.99)
+  - Use `probability` parameter
+
+**NUMERIC/DISCRETE questions**: Submit a distribution via percentiles
+  - Use `percentiles` parameter with required levels: 1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99
+  - Values must be monotonically increasing and within question bounds
+  - Example: {"1": 50, "5": 55, "10": 58, "20": 62, "25": 65, "30": 68, "40": 72, "50": 75, "60": 78, "70": 82, "75": 85, "80": 88, "90": 92, "95": 96, "99": 100}
+
+**MULTIPLE CHOICE questions**: Submit probabilities for each option
+  - Use `options` parameter mapping option names to probabilities
+  - Probabilities MUST sum to 1.0
+  - Example: {"Option A": 0.4, "Option B": 0.35, "Option C": 0.25}
+
 ## CRITICAL: Submitting Your Forecast
 
 You MUST call the `submit_forecast` tool to complete your task. Do NOT try to write
@@ -168,40 +186,146 @@ def create_forecast_mcp_tools(
     # Mutable container to capture submission
     submission_result: Dict[str, Any] = {}
 
-    @tool(
-        "submit_forecast",
-        """Submit your final forecast prediction. You MUST call this to complete the task.
+    # Determine question type for validation
+    if isinstance(question, BinaryQuestion):
+        question_type = "binary"
+    elif isinstance(question, DiscreteQuestion):
+        question_type = "discrete"
+    elif isinstance(question, NumericQuestion):
+        question_type = "numeric"
+    elif isinstance(question, MultipleChoiceQuestion):
+        question_type = "multiple_choice"
+    else:
+        question_type = "binary"  # Default fallback
 
-Parameters:
+    # Build tool description based on question type
+    tool_description = f"""Submit your final forecast prediction. You MUST call this to complete the task.
+
+This is a **{question_type.upper()}** question. Use the appropriate parameters:
+
+"""
+    if question_type == "binary":
+        tool_description += """For BINARY questions:
 - probability: Your predicted probability (decimal between 0.01 and 0.99)
 - reasoning_summary: Brief summary of your reasoning (1-3 sentences)
 - confidence: Your confidence level ("low", "medium", "high")
+"""
+    elif question_type == "numeric" or question_type == "discrete":
+        tool_description += f"""For {question_type.upper()} questions:
+- percentiles: Dictionary mapping percentile levels to values, e.g.:
+  {{"1": 10, "5": 15, "25": 30, "50": 50, "75": 70, "95": 90, "99": 100}}
 
+  Required percentiles: 1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99
+  Values must be within the question bounds: [{question.lower_bound if hasattr(question, 'lower_bound') else 'N/A'}, {question.upper_bound if hasattr(question, 'upper_bound') else 'N/A'}]
+
+- reasoning_summary: Brief summary of your reasoning (1-3 sentences)
+- confidence: Your confidence level ("low", "medium", "high")
+"""
+    elif question_type == "multiple_choice":
+        options_list = getattr(question, 'options', [])
+        tool_description += f"""For MULTIPLE CHOICE questions:
+- options: Dictionary mapping option names to probabilities. Probabilities must sum to 1.0.
+  Available options: {options_list}
+  Example: {{{", ".join(f'"{opt}": {1.0/len(options_list):.2f}' for opt in options_list[:3])}}}
+
+- reasoning_summary: Brief summary of your reasoning (1-3 sentences)
+- confidence: Your confidence level ("low", "medium", "high")
+"""
+
+    tool_description += """
 The tool will validate your submission and return an error if invalid.
-If you get an error, fix the issue and call submit_forecast again.""",
+If you get an error, fix the issue and call submit_forecast again."""
+
+    @tool(
+        "submit_forecast",
+        tool_description,
         {
-            "probability": float,
+            "probability": float,  # For binary
+            "percentiles": dict,   # For numeric/discrete
+            "options": dict,       # For multiple choice
             "reasoning_summary": str,
             "confidence": str,
         }
     )
     async def submit_forecast(args: Dict[str, Any]) -> Dict[str, Any]:
-        """Submit and validate the forecast."""
-        probability = args.get("probability")
+        """Submit and validate the forecast based on question type."""
         reasoning_summary = args.get("reasoning_summary", "")
         confidence = args.get("confidence", "medium")
 
         errors = []
 
-        # Validate probability
-        if probability is None:
-            errors.append("probability is required")
-        elif not isinstance(probability, (int, float)):
-            errors.append(f"probability must be a number, got {type(probability).__name__}")
-        elif probability < 0.01:
-            errors.append(f"probability {probability} is too low. Minimum is 0.01 (1%). Adjust and resubmit.")
-        elif probability > 0.99:
-            errors.append(f"probability {probability} is too high. Maximum is 0.99 (99%). Adjust and resubmit.")
+        # Validate based on question type
+        if question_type == "binary":
+            probability = args.get("probability")
+            if probability is None:
+                errors.append("probability is required for binary questions")
+            elif not isinstance(probability, (int, float)):
+                errors.append(f"probability must be a number, got {type(probability).__name__}")
+            elif probability < 0.01:
+                errors.append(f"probability {probability} is too low. Minimum is 0.01 (1%). Adjust and resubmit.")
+            elif probability > 0.99:
+                errors.append(f"probability {probability} is too high. Maximum is 0.99 (99%). Adjust and resubmit.")
+
+        elif question_type in ["numeric", "discrete"]:
+            percentiles = args.get("percentiles")
+            if percentiles is None:
+                errors.append("percentiles dict is required for numeric/discrete questions")
+            elif not isinstance(percentiles, dict):
+                errors.append(f"percentiles must be a dict, got {type(percentiles).__name__}")
+            else:
+                required_percentiles = ["1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"]
+                missing = [p for p in required_percentiles if p not in percentiles and int(p) not in percentiles]
+                if missing:
+                    errors.append(f"Missing required percentiles: {missing}")
+
+                # Validate values are monotonically increasing and within bounds
+                lower = getattr(question, 'lower_bound', None)
+                upper = getattr(question, 'upper_bound', None)
+                prev_val = None
+                for pct in sorted(percentiles.keys(), key=lambda x: int(x)):
+                    val = percentiles[pct]
+                    if not isinstance(val, (int, float)):
+                        errors.append(f"Percentile {pct} value must be a number, got {type(val).__name__}")
+                        continue
+                    if lower is not None and val < lower:
+                        errors.append(f"Percentile {pct} value {val} is below lower bound {lower}")
+                    if upper is not None and val > upper:
+                        errors.append(f"Percentile {pct} value {val} is above upper bound {upper}")
+                    if prev_val is not None and val < prev_val:
+                        errors.append(f"Percentiles must be monotonically increasing. {pct}th ({val}) < previous ({prev_val})")
+                    prev_val = val
+
+        elif question_type == "multiple_choice":
+            options = args.get("options")
+            if options is None:
+                errors.append("options dict is required for multiple choice questions")
+            elif not isinstance(options, dict):
+                errors.append(f"options must be a dict, got {type(options).__name__}")
+            else:
+                valid_options = set(getattr(question, 'options', []))
+                provided_options = set(options.keys())
+
+                # Check all options are valid
+                invalid = provided_options - valid_options
+                if invalid:
+                    errors.append(f"Invalid options: {invalid}. Valid options: {valid_options}")
+
+                # Check all options are provided
+                missing = valid_options - provided_options
+                if missing:
+                    errors.append(f"Missing options: {missing}")
+
+                # Check probabilities sum to ~1.0
+                total = sum(options.values())
+                if abs(total - 1.0) > 0.01:
+                    errors.append(f"Option probabilities must sum to 1.0, got {total:.3f}")
+
+                # Check all values are valid probabilities
+                for opt, prob in options.items():
+                    if not isinstance(prob, (int, float)):
+                        errors.append(f"Option '{opt}' probability must be a number")
+                    elif prob < 0 or prob > 1:
+                        errors.append(f"Option '{opt}' probability {prob} must be between 0 and 1")
 
         # Validate reasoning
         if not reasoning_summary or len(reasoning_summary.strip()) < 10:
@@ -222,13 +346,38 @@ If you get an error, fix the issue and call submit_forecast again.""",
                 }]
             }
 
-        # Store valid submission
-        submission_result["probability"] = float(probability)
+        # Store valid submission based on question type
+        submission_result["question_type"] = question_type
         submission_result["reasoning_summary"] = reasoning_summary
         submission_result["confidence"] = confidence
         submission_result["timestamp"] = datetime.now().isoformat()
         submission_result["question_id"] = question.id_of_question
         submission_result["question_url"] = question.page_url
+
+        if question_type == "binary":
+            probability = float(args["probability"])
+            submission_result["probability"] = probability
+            result_display = f"Probability: {probability:.1%}"
+
+        elif question_type in ["numeric", "discrete"]:
+            percentiles = args["percentiles"]
+            # Normalize keys to strings
+            percentiles = {str(k): v for k, v in percentiles.items()}
+            submission_result["percentiles"] = percentiles
+            # Convert to CDF format for Metaculus API (201 points from 0 to 1)
+            cdf_values = _percentiles_to_cdf(percentiles, question)
+            submission_result["cdf_values"] = cdf_values
+            submission_result["probability"] = percentiles.get("50", 0)  # Median as "probability" for display
+            result_display = f"Median (50th percentile): {percentiles.get('50', 'N/A')}"
+
+        elif question_type == "multiple_choice":
+            options = args["options"]
+            submission_result["options"] = options
+            # Find most likely option as "probability" for display
+            most_likely = max(options.items(), key=lambda x: x[1])
+            submission_result["probability"] = most_likely[1]
+            submission_result["most_likely_option"] = most_likely[0]
+            result_display = f"Most likely: {most_likely[0]} ({most_likely[1]:.1%})"
 
         # Save to file
         submission_path = output_dir / "submission.json"
@@ -244,7 +393,8 @@ If you get an error, fix the issue and call submit_forecast again.""",
                 "type": "text",
                 "text": f"""Forecast submitted successfully!
 
-Probability: {probability:.1%}
+Question Type: {question_type}
+{result_display}
 Confidence: {confidence}
 Reasoning: {reasoning_summary}
 
@@ -255,6 +405,42 @@ Your forecasting task is now complete."""
         }
 
     return [submit_forecast], submission_result
+
+
+def _percentiles_to_cdf(percentiles: Dict[str, float], question: MetaculusQuestion) -> list[float]:
+    """
+    Convert percentile values to CDF format for Metaculus API.
+
+    The API expects 201 CDF values representing cumulative probabilities
+    at evenly spaced points between lower_bound and upper_bound.
+
+    Args:
+        percentiles: Dict mapping percentile strings ("1", "5", etc.) to values
+        question: Question with lower_bound and upper_bound
+
+    Returns:
+        List of 201 floats representing CDF values (0.0 to 1.0)
+    """
+    import numpy as np
+
+    lower = getattr(question, 'lower_bound', 0)
+    upper = getattr(question, 'upper_bound', 100)
+
+    # Convert percentiles dict to sorted arrays
+    pct_levels = []
+    pct_values = []
+    for k, v in sorted(percentiles.items(), key=lambda x: int(x[0])):
+        pct_levels.append(int(k) / 100.0)  # Convert to 0-1 range
+        pct_values.append(v)
+
+    # Create 201 evenly spaced points
+    x_points = np.linspace(lower, upper, 201)
+
+    # Interpolate to get CDF values at each x point
+    # We need to invert: given x, what's the cumulative probability?
+    cdf_values = np.interp(x_points, pct_values, pct_levels, left=0.0, right=1.0)
+
+    return cdf_values.tolist()
 
 
 # =============================================================================

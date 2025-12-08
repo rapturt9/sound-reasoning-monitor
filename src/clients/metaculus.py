@@ -165,6 +165,29 @@ class MetaculusClient:
             question_id, options_with_probabilities
         )
 
+    def post_comment(
+        self,
+        post_id: int,
+        comment_text: str,
+        is_private: bool = True,
+        included_forecast: bool = True
+    ) -> None:
+        """
+        Post a comment/private note on a question.
+
+        For MiniBench tournament, private notes are required with reasoning.
+        They are made public after the question closes.
+
+        Args:
+            post_id: The post ID (not question ID)
+            comment_text: The reasoning/comment text (markdown supported)
+            is_private: True for private notes (default), False for public
+            included_forecast: True to link comment to your forecast
+        """
+        self._client.post_question_comment(
+            post_id, comment_text, is_private, included_forecast
+        )
+
 
 # Re-export question types for convenience
 __all__ = [
