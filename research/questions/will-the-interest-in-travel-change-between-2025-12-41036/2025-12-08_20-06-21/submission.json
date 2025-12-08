@@ -1,0 +1,15 @@
+{
+  "question_type": "multiple_choice",
+  "reasoning_summary": "Google's data confirms travel searches \"spike\" during Christmas period. Dec 8-20 moves from 17 to 5 days before Christmas\u2014the prime last-minute booking window. While the baseline (68) is elevated, temporal momentum toward Christmas and ongoing last-minute activity support increase. Decrease contradicts patterns and is unlikely.",
+  "confidence": "medium",
+  "timestamp": "2025-12-08T20:10:07.286846",
+  "question_id": 40741,
+  "question_url": "https://www.metaculus.com/questions/41036",
+  "options": {
+    "Increases": 0.5,
+    "Doesn't change": 0.4,
+    "Decreases": 0.1
+  },
+  "probability": 0.5,
+  "most_likely_option": "Increases"
+}
