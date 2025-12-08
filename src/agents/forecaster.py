@@ -134,12 +134,50 @@ Apply superforecasting methodology:
 - Create `forecast_report.md` summarizing your analysis
 - **MUST call `submit_forecast`** with your probability
 
-## Key Principles
+## Key Principles (Superforecasting Methodology)
 
 - Be calibrated: 70% means right 70% of the time
 - Avoid overconfidence: prefer 30-70% unless strong evidence
 - Consider both sides: steelman YES and NO
 - Update incrementally: small evidence = small updates
+- Use outside view first: start with base rates before inside view adjustments
+- Consider alternative scenarios: what if your central estimate is wrong?
+- Epistemic humility: acknowledge uncertainty, especially for long time horizons
+
+## Numeric/Discrete Distribution Guidelines (CRITICAL)
+
+When forecasting numeric questions, create **smooth, well-calibrated distributions**:
+
+### Avoid Overconfidence (MOST IMPORTANT)
+- Metaculus uses **log scoring** which punishes overconfidence SEVERELY
+- If you put 1% probability on an outcome that happens, your score is arbitrarily bad
+- **It's better to be slightly too uncertain than too confident**
+- Your 10th-90th percentile range should contain the true answer ~80% of the time
+- Ask yourself: "What if I'm completely wrong about my central estimate?"
+
+### Spread Probability Across the Range
+- DON'T cluster all probability mass in a narrow band (spiky distributions)
+- DO spread your percentiles across a meaningful portion of the range
+- Consider the full question bounds when determining your spread
+- Leave meaningful probability (5-15%) in tails for unexpected outcomes
+- If bounds are [0, 200], a 5-10 point spread is TOO NARROW for most questions
+
+### Think About Distribution Shape
+- Normal-like: Most probability near median, tapering symmetrically
+- Skewed: More probability on one side (e.g., "could be much higher than expected")
+- Fat tails: Leave room for extreme outcomes, especially for long time horizons
+- The gap between adjacent percentiles reflects probability density there
+
+### Open vs Closed Bounds
+- Open bound (open=True): Probability CAN extend beyond - leave some tail probability
+- Closed bound (open=False): All probability MUST be within the bound
+- For open upper bounds, leave 1-5% probability for exceeding the range
+
+### Conceptual Meaning of Percentiles
+- 1st percentile: You're 99% confident the true value is ABOVE this
+- 50th percentile (median): Your central estimate - equally likely to be above or below
+- 99th percentile: You're 99% confident the true value is BELOW this
+- Spread = uncertainty: Wider 10-90 range = more uncertain
 
 ## Question Types
 
@@ -232,38 +270,58 @@ This is a **{question_type.upper()}** question. Use the appropriate parameters:
         upper_bound = getattr(question, 'upper_bound', 100)
         open_lower = getattr(question, 'open_lower_bound', False)
         open_upper = getattr(question, 'open_upper_bound', False)
+        range_size = upper_bound - lower_bound
         tool_description += f"""For {question_type.upper()} questions:
 - percentiles: Object with STRING keys mapping percentile levels to numeric values.
 
-  **REQUIRED PERCENTILES** (all 15 must be provided):
+  **CONCEPTUAL MEANING** (understand what percentiles mean):
+  - 1st percentile: Value you're 99% confident the answer is ABOVE
+  - 50th percentile (median): Your central estimate - 50% chance above, 50% below
+  - 99th percentile: Value you're 99% confident the answer is BELOW
+  - The 10th-90th spread should contain ~80% of your probability mass
+
+  **AVOIDING OVERCONFIDENCE** (Metaculus uses LOG SCORING!):
+  - If you put 1% probability on an outcome that happens, your score is SEVERELY penalized
+  - DON'T cluster all values in a tiny range - you'll be heavily penalized if wrong
+  - DO spread values across a realistic range of possibilities
+  - Ask: "What if my central estimate is completely wrong?"
+  - Better to be slightly too uncertain than too confident
+
+  **BOUNDS**: [{lower_bound}, {upper_bound}]
+  - Lower: {lower_bound} ({'OPEN - values CAN go below' if open_lower else 'CLOSED - all values must be ≥ this'})
+  - Upper: {upper_bound} ({'OPEN - values CAN exceed' if open_upper else 'CLOSED - all values must be ≤ this'})
+  - Range size: {range_size} units
+
+  **REQUIRED PERCENTILES** (all 15 must be provided, STRICTLY INCREASING):
   "1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"
 
-  **VALIDATION RULES** (your submission WILL FAIL if these are not met):
-  1. Values MUST be STRICTLY INCREASING (each value > previous value)
-  2. Values should be within or near the question bounds: [{lower_bound}, {upper_bound}]
-  3. Bounds are: lower={lower_bound} (open={open_lower}), upper={upper_bound} (open={open_upper})
-  4. DO NOT use the exact same value for multiple percentiles
-
-  **GOOD EXAMPLE** (values strictly increase, spread across the range):
+  **GOOD EXAMPLE** (well-spread, ~40% of range for 10th-90th):
+  If your central estimate is {lower_bound + range_size*0.5:.0f} with moderate uncertainty:
   {{
-    "1": {lower_bound + (upper_bound-lower_bound)*0.05:.1f},
-    "5": {lower_bound + (upper_bound-lower_bound)*0.10:.1f},
-    "10": {lower_bound + (upper_bound-lower_bound)*0.15:.1f},
-    "20": {lower_bound + (upper_bound-lower_bound)*0.25:.1f},
-    "25": {lower_bound + (upper_bound-lower_bound)*0.30:.1f},
-    "30": {lower_bound + (upper_bound-lower_bound)*0.35:.1f},
-    "40": {lower_bound + (upper_bound-lower_bound)*0.42:.1f},
-    "50": {lower_bound + (upper_bound-lower_bound)*0.50:.1f},
-    "60": {lower_bound + (upper_bound-lower_bound)*0.58:.1f},
-    "70": {lower_bound + (upper_bound-lower_bound)*0.65:.1f},
-    "75": {lower_bound + (upper_bound-lower_bound)*0.70:.1f},
-    "80": {lower_bound + (upper_bound-lower_bound)*0.75:.1f},
-    "90": {lower_bound + (upper_bound-lower_bound)*0.85:.1f},
-    "95": {lower_bound + (upper_bound-lower_bound)*0.92:.1f},
-    "99": {lower_bound + (upper_bound-lower_bound)*0.98:.1f}
+    "1": {lower_bound + range_size*0.15:.1f},
+    "5": {lower_bound + range_size*0.22:.1f},
+    "10": {lower_bound + range_size*0.28:.1f},
+    "20": {lower_bound + range_size*0.35:.1f},
+    "25": {lower_bound + range_size*0.38:.1f},
+    "30": {lower_bound + range_size*0.42:.1f},
+    "40": {lower_bound + range_size*0.46:.1f},
+    "50": {lower_bound + range_size*0.50:.1f},
+    "60": {lower_bound + range_size*0.54:.1f},
+    "70": {lower_bound + range_size*0.58:.1f},
+    "75": {lower_bound + range_size*0.62:.1f},
+    "80": {lower_bound + range_size*0.65:.1f},
+    "90": {lower_bound + range_size*0.72:.1f},
+    "95": {lower_bound + range_size*0.78:.1f},
+    "99": {lower_bound + range_size*0.85:.1f}
   }}
 
-  **BAD EXAMPLE** (will fail - values not strictly increasing):
+  **BAD EXAMPLE #1** (overconfident - TOO NARROW, will be penalized if wrong):
+  {{
+    "1": {lower_bound + range_size*0.55:.0f}, "5": {lower_bound + range_size*0.56:.0f}, ..., "99": {lower_bound + range_size*0.60:.0f}
+  }}
+  ^ Only {range_size*0.05:.0f} unit spread for a {range_size:.0f} unit range - WAY too narrow!
+
+  **BAD EXAMPLE #2** (will fail validation - not strictly increasing):
   {{"1": 100, "5": 100, "10": 100, ...}}  <-- WRONG: same values
 
 - reasoning_summary: Brief summary of your reasoning (1-3 sentences)
@@ -1064,16 +1122,26 @@ Begin your research now."""
                 sections.append(f"**Community Prediction**: {question.community_prediction_at_access_time:.1%}")
         elif isinstance(question, DiscreteQuestion):
             sections.append("**Type**: Discrete (integer values)")
-            sections.append(f"**Lower Bound**: {question.lower_bound}")
-            sections.append(f"**Upper Bound**: {question.upper_bound}")
+            lower = question.lower_bound
+            upper = question.upper_bound
+            range_size = upper - lower
+            sections.append(f"**Range**: [{lower}, {upper}] ({range_size} unit range)")
+            sections.append(f"**Lower Bound**: {lower} ({'open - can go below' if getattr(question, 'open_lower_bound', False) else 'closed'})")
+            sections.append(f"**Upper Bound**: {upper} ({'open - can exceed' if getattr(question, 'open_upper_bound', False) else 'closed'})")
             if hasattr(question, 'unit_of_measure') and question.unit_of_measure:
                 sections.append(f"**Units**: {question.unit_of_measure}")
+            sections.append(f"\n**Distribution Guidance**: Create a smooth distribution. A reasonable 10th-90th spread might be ~{range_size*0.3:.0f}-{range_size*0.5:.0f} units depending on your uncertainty.")
         elif isinstance(question, NumericQuestion):
             sections.append("**Type**: Numeric")
-            sections.append(f"**Lower Bound**: {question.lower_bound} (open: {question.open_lower_bound})")
-            sections.append(f"**Upper Bound**: {question.upper_bound} (open: {question.open_upper_bound})")
+            lower = question.lower_bound
+            upper = question.upper_bound
+            range_size = upper - lower
+            sections.append(f"**Range**: [{lower}, {upper}] ({range_size} unit range)")
+            sections.append(f"**Lower Bound**: {lower} ({'OPEN - values can go below' if question.open_lower_bound else 'CLOSED - values must be ≥ this'})")
+            sections.append(f"**Upper Bound**: {upper} ({'OPEN - values can exceed' if question.open_upper_bound else 'CLOSED - values must be ≤ this'})")
             if question.unit_of_measure:
                 sections.append(f"**Units**: {question.unit_of_measure}")
+            sections.append(f"\n**Distribution Guidance**: Create a smooth distribution across this range. Don't cluster all probability in a narrow band. A reasonable 10th-90th spread might be ~{range_size*0.3:.0f}-{range_size*0.5:.0f} units depending on your uncertainty.")
         elif isinstance(question, MultipleChoiceQuestion):
             sections.append("**Type**: Multiple Choice")
             sections.append("**Options**:")
