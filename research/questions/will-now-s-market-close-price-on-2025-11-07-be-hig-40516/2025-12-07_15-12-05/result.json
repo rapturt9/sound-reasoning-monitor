@@ -1,0 +1,20 @@
+{
+  "question_text": "Will NOW's market close price on 2025-11-07 be higher than its market close price on 2025-10-30?",
+  "question_url": "https://www.metaculus.com/questions/40516",
+  "probability": 0.53,
+  "reasoning": "Starting from a 50% baseline due to random walk behavior over short periods, the community prediction of 55.5% provides a mild bullish signal. Splitting the difference yields ~53%, but with very low confidence given the 8-day timeframe makes prediction nearly impossible.",
+  "research_summary": null,
+  "confidence": null,
+  "timestamp": "2025-12-07T15:15:32.853794",
+  "metadata": {
+    "model": "sonnet",
+    "output_dir": "/Users/ram/Github/sound-reasoning-monitor/research/questions/will-now-s-market-close-price-on-2025-11-07-be-hig-40516/2025-12-07_15-12-05",
+    "submission": {
+      "probability": 0.53,
+      "reasoning_summary": "Starting from a 50% baseline due to random walk behavior over short periods, the community prediction of 55.5% provides a mild bullish signal. Splitting the difference yields ~53%, but with very low confidence given the 8-day timeframe makes prediction nearly impossible.",
+      "confidence": "low"
+    },
+    "question_id": 40077,
+    "date_cutoff": "2025-10-30T01:20:07+00:00"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "probability": 0.99,
+  "reasoning_summary": "Historical data from Yahoo Finance confirms that NOW closed at $938.78 on 2025-11-07, which is $10.18 higher (+1.10%) than the $928.60 close on 2025-10-30. This is a retrospective forecast with definitive historical price data.",
+  "confidence": "high",
+  "timestamp": "2025-12-07T19:09:00.000Z",
+  "question_id": 40077,
+  "question_url": "https://www.metaculus.com/questions/40516"
+}

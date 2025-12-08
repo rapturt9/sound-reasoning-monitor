@@ -1,0 +1,5 @@
+{
+  "probability": 0.53,
+  "reasoning_summary": "Starting from a 50% baseline due to random walk behavior over short periods, the community prediction of 55.5% provides a mild bullish signal. Splitting the difference yields ~53%, but with very low confidence given the 8-day timeframe makes prediction nearly impossible.",
+  "confidence": "low"
+}

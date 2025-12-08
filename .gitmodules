@@ -1,0 +1,3 @@
+[submodule "forecasting-tools"]
+	path = forecasting-tools
+	url = https://github.com/Metaculus/forecasting-tools.git

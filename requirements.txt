@@ -1,0 +1,12 @@
+# Claude Agent SDK
+claude-agent-sdk>=0.1.0
+
+# Environment variables
+python-dotenv>=1.0.0
+
+# forecasting-tools dependencies (from submodule)
+# These are needed to run forecasting-tools
+pydantic>=2.0.0
+requests>=2.28.0
+pendulum>=3.0.0
+typeguard>=4.0.0
