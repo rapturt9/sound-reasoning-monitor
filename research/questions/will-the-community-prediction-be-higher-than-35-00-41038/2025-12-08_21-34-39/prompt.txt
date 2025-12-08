@@ -1,0 +1,81 @@
+# Forecasting Task
+
+## Workspace
+You are working in: `/home/runner/work/sound-reasoning-monitor/sound-reasoning-monitor/research/questions/will-the-community-prediction-be-higher-than-35-00-41038/2025-12-08_21-34-39`
+- Save research notes to `research/` folder
+- Save any code to `analysis/` folder
+- Create `forecast_report.md` when done
+
+## Question Details
+
+**Question**: Will the community prediction be higher than 35.00% on 2025-12-20 for the Metaculus question "Will presidential impoundment authority be expanded by the Supreme Court or by law before November 3, 2026?"?
+**URL**: https://www.metaculus.com/questions/41038
+**Question ID**: 40743
+**Type**: Binary (Yes/No)
+
+**Background**:
+Metaculus is a crowdsourced forecast aggregation platform where humans and bots compete to predict future events. Each question on Metaculus has a community prediction that aggregates all user's forecasts. As of this question launch, this aggregation is calculated as a median of user forecasts weighted by recency. 
+
+--------------------------------
+
+Below are some details about the original Metaculus question: 
+- Question URL: https://www.metaculus.com/questions/38166
+- Original question title: Will presidential impoundment authority be expanded by the Supreme Court or by law before November 3, 2026?
+- The current community prediction as of 2025-12-06: 35.00%
+
+Original resolution criteria: 
+> This question will resolve as **Yes** if, before November 3, 2026, limitations on presidential impoundment authority (as first set out in the Impoundment Control Act of 1974 and as of its current state on January 20, 2025) have been legally rescinded or modified in whole or in part. For the purposes of this question, at least one of the following must occur to count as impoundment authority having been "legally rescinded or modified", and must have the effect of granting the President of the United States greater impoundment authority:
+> 
+> * The US Supreme Court issues a decision on the merits of presidential impoundment authority
+> * The US Supreme Court declines to hear the merits of an impoundment authority case, letting a lower court ruling stand, and Metaculus assesses that the Supreme Court has issued the final judgment on the subject
+> * A bill is enacted
+
+Original fine print: 
+> * A Supreme Court decision on procedural issues or tangential topics is not sufficient on its own, only a decision on the merits of impoundment authority counts.
+> * The question will only resolve as **Yes** if Metaculus assesses that the Supreme Court has issued a final ruling on the matter, effectively ending legal challenges to the restriction. For example, if the Court denies a request to block a certain usage of presidential impoundment authority before it holds a full hearing on the merits, that does not count as a final judgment and will not resolve the question as **Yes**.
+> * Metaculus will rely on reporting from [credible sources](https://www.metaculus.com/faq/#definitions) in the event it is unclear whether the Supreme Court has issued a decision giving the final judgment on the merits or it is unclear whether a decision or law has expanded presidential impoundment authority.
+> * A narrow court decision finding that a specific act of alleged presidential impoundment is compliant with the law is not sufficient, a court decision must rescind or modify current law in whole or in part.
+
+Original background: 
+> [According to the Government Accountability Office](https://www.gao.gov/blog/what-impoundment-control-act-and-what-gaos-role) (GAO):
+> 
+> > When the President (or any officer or employee of the executive branch), through action or inaction, delays or withholds enacted funding, that is an impoundment.. . .The \[Impoundment Control Act (ICA) of 1974] provides the only legal mechanism for the President to delay or withhold funding, not cancel it. This law requires that the President notify Congress before delaying or withholding funds. That notification is called a “special message” and must contain information such as the reason for the impoundment along with the estimated fiscal, economic, and budgetary effects.. . .Special messages have been sent from the President to Congress many times. The ICA was enacted by Congress in 1974 in response to President Nixon’s refusal to spend certain federal funds. Since then, there have been 243 special messages from presidents of both parties to impound funds.
+> 
+> GAO is responsible for reviewing the president's special messages for legal compliance, and also monitors for failures to report impoundment and can [sue for release of funds](https://www.cbpp.org/research/federal-budget/faqs-on-impoundment-presidential-actions-are-constrained-by-long-standing) if Congress has not approved a rescission of funds within the 45 day deadline.
+> 
+> GAO has issued a number of opinions on impoundment authority in recent years. In January 2020 GAO [found that the Office of Management and Budget violated the act](https://www.gao.gov/products/b-331564) when it froze military aid to Ukraine, an episode that figured in President Trump’s first impeachment. More recently, on May 22, 2025 GAO [concluded that the Trump administration again violated the statute](https://www.gao.gov/products/b-337137) by blocking billions in National Electric Vehicle Infrastructure funds. During 2024, GAO [issued a decision](https://www.gao.gov/products/b-335747) finding that Biden's border wall spending, following his 2021 [proclamation](https://bidenwhitehouse.archives.gov/briefing-room/presidential-actions/2021/01/20/proclamation-termination-of-emergency-with-respect-to-southern-border-of-united-states-and-redirection-of-funds-diverted-to-border-wall-construction/) that construction would be paused, did not violate impoundment authority. However, some congressional Republicans criticized the Biden administration for taking steps that "[dodge the law](https://budget.house.gov/press-release/gao-confirms-biden-administration-spends-border-security-funds-on-environmental-agenda)".
+> 
+> During President Trump's second term impoundment authority has become a key source of political dispute as the administration attempts to drastically cut spending. The Trump administration has [taken the position](https://www.conference-board.org/research/ced-policy-backgrounders/adiministration-view-on-impoundment) that the president has authority over spending and that the ICA is unconstitutional. In a 2023 [campaign video](https://www.donaldjtrump.com/agenda47/agenda47-using-impoundment-to-cut-waste-stop-inflation-and-crush-the-deep-state), Trump said:
+> 
+> > For 200 years under our system of government, it was undisputed that the president had the constitutional power to stop unnecessary spending through what is known as "impoundment authority".. . .Thomas Jefferson famously used this power, as did many other presidents, until it was wrongfully curtailed by the Impoundment Control Act of 1974 -- not a very good act -- this disaster of a law is clearly unconstitutional, a blatant violation of the separation of powers. When I return to the White House I will do everything I can to challenge the Impoundment Control Act in court, and if necessary get Congress to overturn it. We will overturn it.
+> 
+> Senator Mike Lee and Representative Andrew Clyde re-introduced [companion](https://www.lee.senate.gov/2025/2/lee-reintroduces-impoundment-control-act-repeal) [bills](https://clyde.house.gov/news/documentsingle.aspx) in February 2025 to repeal the ICA. A number of legal challenges to alleged cases of impoundment conducted by the Trump administration are [working their way through the courts](https://www.conference-board.org/research/ced-policy-backgrounders/adiministration-view-on-impoundment).
+
+`{"format":"metaculus_binary_cp_rises","info":{"post_id":38166,"question_id":37460,"last_cp":0.35}}`
+
+**Resolution Criteria**:
+This question will resolve based on the community prediction of the Metaculus question found [here](https://www.metaculus.com/questions/38166). If the community prediction on 2025-12-20 23:52:38 is higher than 35.00%, the question will resolve to 'Yes'.
+
+## Today's Date
+2025-12-08
+
+## Your Task
+
+1. **Research**: Use search tools to find current information about this question. Save key findings to `research/` as markdown files.
+
+2. **Analyze** (if helpful): Write Python code in `analysis/` and run it to analyze data.
+
+3. **Report**: Create `forecast_report.md` with:
+   - Question summary
+   - Key research findings
+   - Your reasoning chain
+   - Final probability
+
+4. **Submit**: Call `submit_forecast` tool with:
+   - `probability`: Your prediction (0.01 to 0.99)
+   - `reasoning_summary`: Brief explanation (1-3 sentences)
+   - `confidence`: "low", "medium", or "high"
+
+**IMPORTANT**: You MUST call `submit_forecast` to complete this task. Do NOT write to submission.json directly.
+
+Begin your research now.

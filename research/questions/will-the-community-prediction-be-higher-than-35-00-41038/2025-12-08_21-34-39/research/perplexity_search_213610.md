@@ -1,0 +1,17 @@
+## Perplexity Research: Metaculus forecasting community prediction trends December 2025
+
+The Metaculus forecasting community in December 2025 shows active engagement with a wide range of questions spanning global events, economy, technology, climate, and politics, with predictive trends reflecting varying confidence levels and topical focus.
+
+Key trends in community predictions around this time include:
+
+- **Climate and Environment:** The community heavily forecasts on whether 2025 will be the warmest year on record globally, with an approximate 0.8% chance according to the European Centre for Medium-Range Weather Forecasts (ECMWF) data. Discussions indicate expectations that 2025 will be among the hottest years on record but unlikely the absolute warmest, with climate anomaly values already tracked in 2025 being high though less than those in 2024[4](https://www.metaculus.com/c/kiko/35268/2025-warmest-year-on-record/).
+
+- **Economic Indicators:** Market and economic forecasts include predictions like U.S. electric vehicle production shares for 2027 (~23%) and the U.S. clean meat market revenue in 2027 (about $2.32 billion)[2](https://www.metaculus.com). Specific inflation questions, such as Argentina's year-over-year inflation being below 30% in December 2025, also engage the community, tracking confidence in economic outcomes for emerging markets[3](https://www.metaculus.com/questions/40841/will-community-prediction-rise-for-argentinas-yoy-inflation-below-30-for-december-2025/).
+
+- **AI Progress and Technology:** Predictions focus on timelines for AI advancements. For instance, the forecast for the first weakly general AI system predicts public announcement around November 2027, showing moderate community confidence on AI development timing[2](https://www.metaculus.com).
+
+- **Political and Government Events:** The community closely tracked the U.S. government shutdown and reopening, with accurate resolution on the shutdown ending by mid-November 2025 and low likelihood assigned to major new federal AI regulation before January 2026[7](https://www.metaculus.com/questions/40535/when-will-the-us-government-re-open/).
+
+- **Metaculus Activity and Participation:** The platform continues to grow with millions of total forecasts made, and multiple active tournaments including the ACX 2025 Prediction Contest and Market Pulse Challenge 25Q4 engage hundreds of forecasters competing for sizeable prize pools[1](https://www.metaculus.com/questions/40418/when-will-metaculus-reach-3-million-total-forecasts-winners-announced/)[5](https://www.metaculus.com/tournament/ACX2025/)[6](https://www.metaculus.com/tournament/market-pulse-25q4/).
+
+Overall, the community prediction trends in December 2025 reflect a mixture of cautious optimism and detailed probabilistic assessment, with strong participation in forecasting on pressing global issues like climate change, AI progress, political events, and major economic indicators. The forecasting outputs leverage collective intelligence to provide probability distributions rather than binary answers, supporting nuanced views of uncertainty and timing[2](https://www.metaculus.com)[4](https://www.metaculus.com/c/kiko/35268/2025-warmest-year-on-record/)[7](https://www.metaculus.com/questions/40535/when-will-the-us-government-re-open/).
