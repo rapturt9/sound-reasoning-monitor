@@ -1,0 +1,15 @@
+{
+  "question_type": "multiple_choice",
+  "reasoning_summary": "December 19 (Thursday) is expected to show higher Google Trends interest than December 8 (Sunday) due to day-of-week effects (work-related searches are higher on weekdays), combined with December 19's special significance as both a W-2 cutoff date and federal pay date during the pre-Christmas payroll period.",
+  "confidence": "medium",
+  "timestamp": "2025-12-08T21:09:37.124922",
+  "question_id": 40712,
+  "question_url": "https://www.metaculus.com/questions/41007",
+  "options": {
+    "Increases": 0.6,
+    "Doesn't change": 0.32,
+    "Decreases": 0.08
+  },
+  "probability": 0.6,
+  "most_likely_option": "Increases"
+}

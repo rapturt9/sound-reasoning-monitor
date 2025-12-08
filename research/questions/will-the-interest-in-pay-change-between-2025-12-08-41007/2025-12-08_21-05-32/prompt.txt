@@ -1,0 +1,73 @@
+# Forecasting Task
+
+## Workspace
+You are working in: `/home/runner/work/sound-reasoning-monitor/sound-reasoning-monitor/research/questions/will-the-interest-in-pay-change-between-2025-12-08-41007/2025-12-08_21-05-32`
+- Save research notes to `research/` folder
+- Save any code to `analysis/` folder
+- Create `forecast_report.md` when done
+
+## Question Details
+
+**Question**: Will the interest in “pay” change between 2025-12-08 and 2025-12-19 according to Google Trends?
+**URL**: https://www.metaculus.com/questions/41007
+**Question ID**: 40712
+**Type**: Multiple Choice
+**Options**:
+  - Increases
+  - Doesn't change
+  - Decreases
+
+**Background**:
+Google Trends is a free tool from Google that shows how often particular search terms are entered into Google relative to the total search volume across different regions and time periods. One of its main features is the “interest over time” graph, which is scaled from 0 to 100. In this graph, 100 represents the peak popularity of the term during the selected time range and location, meaning the point in time when searches for that term were at their highest. A 0 does not mean no searches occurred, but rather that the search interest was too low to register compared to the peak values. Because the values are relative, the numbers for a given day can shift as new data is added or as the overall scale is recalibrated—for example, a value of 40 on one day could later appear as 35 if the relative scaling changes. This effect can be reduced by specifying fixed start and end dates in the URL, which locks the scale for that chosen period and keeps the values consistent.
+
+The current value of the topic “pay” at the time of writing this question (Dec 6, 2025) compared to the last 30 days is 79; seen at [this url](https://trends.google.com/trends/explore?geo=US&tz=0&q=pay&date=2025-11-06%202025-12-06).
+
+`{"format":"trends_interest_change_magnitude","info":{"topic":"pay","trend_start":"2025-12-08","trend_end":"2025-12-19","verification_url":"https://trends.google.com/trends/explore?geo=US&tz=0&q=pay&date=2025-11-19%202025-12-19"}}`
+
+**Resolution Criteria**:
+This question resolves “Doesn't change” if the value on the timeline at [https://trends.google.com/trends/explore?geo=US&tz=0&q=pay&date=2025-11-19%202025-12-19](https://trends.google.com/trends/explore?geo=US&tz=0&q=pay&date=2025-11-19%202025-12-19) for 2025-12-19 is within 3 of the value at 2025-12-08. It resolves “Increases” if the value is more than 3 greater, and resolves “Decreases” if the value is more than 3 lower.
+
+**Fine Print**:
+A script will be used to determine the resolution of this question. It will access the data on Google Trends using [SerpApi](https://serpapi.com/), and compare the height of the timeline for the two aforementioned dates. The specific python query will be structured as follows:
+```
+from serpapi import GoogleSearch
+
+search = GoogleSearch(params={
+  "api_key": API_KEY,
+  "engine": "google_trends",
+  "data_type": "TIMESERIES",
+  "geo": "US",
+  "tz": 0,
+  "q": "pay",
+  "date": "2025-11-19 2025-12-19",
+})
+search.get_dict()
+```
+Note that there may be minor differences between the results returned by the API and the data appearing on the page. This seems to be due to the 'tz' parameter not having the intended effect in-browser. In this case, the API results will be considered authoritative.
+Note that the precision of the timeline will be 1 day, so this will compare the overall interest for the whole day as determined by Google Trends.
+Dates are determined in UTC.
+If the data is no longer available, or the script fails, this question will be annulled or manually resolved by a moderator.
+
+## Today's Date
+2025-12-08
+
+## Your Task
+
+1. **Research**: Use search tools to find current information about this question. Save key findings to `research/` as markdown files.
+
+2. **Analyze** (if helpful): Write Python code in `analysis/` and run it to analyze data.
+
+3. **Report**: Create `forecast_report.md` with:
+   - Question summary
+   - Key research findings
+   - Your reasoning chain
+   - Final probability
+
+4. **Submit**: Call `submit_forecast` tool with:
+   - `probability`: Your prediction (0.01 to 0.99)
+   - `reasoning_summary`: Brief explanation (1-3 sentences)
+   - `confidence`: "low", "medium", or "high"
+
+**IMPORTANT**: You MUST call `submit_forecast` to complete this task. Do NOT write to submission.json directly.
+
+Begin your research now.

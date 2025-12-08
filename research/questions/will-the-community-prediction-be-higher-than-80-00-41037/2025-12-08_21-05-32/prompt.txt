@@ -1,0 +1,64 @@
+# Forecasting Task
+
+## Workspace
+You are working in: `/home/runner/work/sound-reasoning-monitor/sound-reasoning-monitor/research/questions/will-the-community-prediction-be-higher-than-80-00-41037/2025-12-08_21-05-32`
+- Save research notes to `research/` folder
+- Save any code to `analysis/` folder
+- Create `forecast_report.md` when done
+
+## Question Details
+
+**Question**: Will the community prediction be higher than 80.00% on 2025-12-21 for the Metaculus question "Will the Democrats be favored to win the 2028 US presidential election in the last week of 2025, according to Kalshi?"?
+**URL**: https://www.metaculus.com/questions/41037
+**Question ID**: 40742
+**Type**: Binary (Yes/No)
+
+**Background**:
+Metaculus is a crowdsourced forecast aggregation platform where humans and bots compete to predict future events. Each question on Metaculus has a community prediction that aggregates all user's forecasts. As of this question launch, this aggregation is calculated as a median of user forecasts weighted by recency. 
+
+--------------------------------
+
+Below are some details about the original Metaculus question: 
+- Question URL: https://www.metaculus.com/questions/31336
+- Original question title: Will the Democrats be favored to win the 2028 US presidential election in the last week of 2025, according to Kalshi?
+- The current community prediction as of 2025-12-06: 80.00%
+
+Original resolution criteria: 
+> This question will resolve as **Yes** if the median price for "Democratic" is higher than the median price for "Republican" on the Kalshi market [*Which party will win the 2028 Presidential Election?*](https://kalshi.com/markets/kxpresparty/party-winning-presidency), for the dates December 25, 2025, to December 31, 2025, inclusive.
+
+Original fine print: 
+> * This question will resolve based on the CSV downloaded from the market page. The median price will be calculated over all timestamps that belong to the week in question.
+> * If the medians are equal, this question will resolve as **No**.
+> * If, for more than 3 days of the relevant week, the market is unavailable or has been halted, this question will be **annulled.**
+
+Original background: 
+> [Kalshi](https://en.wikipedia.org/wiki/Kalshi) is, as of the writing of this question, the largest prediction market licensed by the CFTC. Prediction markets [exploded in popularity](https://www.reuters.com/markets/currencies/cryptoverse-us-election-punters-play-prediction-markets-2024-11-04/) during the US elections, with Kalshi seeing more than $200 million in trading on its election outcome market. Research [has shown](https://researchdmr.com/RothschildPOQ2009.pdf) that prediction markets are superior to polls for predicting the outcomes of elections.
+
+`{"format":"metaculus_binary_cp_rises","info":{"post_id":31336,"question_id":30966,"last_cp":0.8}}`
+
+**Resolution Criteria**:
+This question will resolve based on the community prediction of the Metaculus question found [here](https://www.metaculus.com/questions/31336). If the community prediction on 2025-12-21 10:35:21 is higher than 80.00%, the question will resolve to 'Yes'.
+
+## Today's Date
+2025-12-08
+
+## Your Task
+
+1. **Research**: Use search tools to find current information about this question. Save key findings to `research/` as markdown files.
+
+2. **Analyze** (if helpful): Write Python code in `analysis/` and run it to analyze data.
+
+3. **Report**: Create `forecast_report.md` with:
+   - Question summary
+   - Key research findings
+   - Your reasoning chain
+   - Final probability
+
+4. **Submit**: Call `submit_forecast` tool with:
+   - `probability`: Your prediction (0.01 to 0.99)
+   - `reasoning_summary`: Brief explanation (1-3 sentences)
+   - `confidence`: "low", "medium", or "high"
+
+**IMPORTANT**: You MUST call `submit_forecast` to complete this task. Do NOT write to submission.json directly.
+
+Begin your research now.
