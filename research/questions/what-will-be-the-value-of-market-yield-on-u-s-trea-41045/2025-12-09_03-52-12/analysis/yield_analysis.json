@@ -1,0 +1,67 @@
+{
+  "analysis_date": "2025-12-09",
+  "target_date": "2025-12-19",
+  "current_value": 3.9,
+  "statistics": {
+    "mean": 3.8540000000000005,
+    "median": 3.87,
+    "std": 0.05167849327008933,
+    "min": 3.75,
+    "max": 3.95,
+    "daily_volatility": 0.03916488514345019
+  },
+  "forecasts": {
+    "current_value": 3.9,
+    "mean_30day": 3.8540000000000005,
+    "ewma": 3.8128828464638342,
+    "linear_trend": 3.848331479421579,
+    "median": 3.82,
+    "ensemble": 3.8470428651770825,
+    "weighted_by_scenarios": 3.8170428651770822
+  },
+  "uncertainty": {
+    "std_10day": 0.12385024135219301,
+    "scenario_spread": 0.09013878188659973,
+    "total_uncertainty": 0.15317924886549242,
+    "adjusted_std": 0.19913302352514015
+  },
+  "percentiles": {
+    "1": 3.35379,
+    "5": 3.4895,
+    "10": 3.56184,
+    "20": 3.64945,
+    "25": 3.68273,
+    "30": 3.71262,
+    "40": 3.76659,
+    "50": 3.81704,
+    "60": 3.86749,
+    "70": 3.92147,
+    "75": 3.95136,
+    "80": 3.98464,
+    "90": 4.07224,
+    "95": 4.14459,
+    "99": 4.2803
+  },
+  "scenarios": {
+    "dovish_surprise": {
+      "prob": 0.15,
+      "value": 3.6970428651770826,
+      "desc": "Fed signals aggressive easing (more cuts than expected)"
+    },
+    "baseline_dovish": {
+      "prob": 0.45,
+      "value": 3.7970428651770827,
+      "desc": "Expected 25bp cut with dovish guidance"
+    },
+    "baseline_neutral": {
+      "prob": 0.25,
+      "value": 3.8470428651770825,
+      "desc": "Expected 25bp cut with neutral guidance"
+    },
+    "hawkish_surprise": {
+      "prob": 0.15,
+      "value": 3.9470428651770826,
+      "desc": "Fed signals fewer cuts ahead or pauses"
+    }
+  }
+}

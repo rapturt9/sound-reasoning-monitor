@@ -1,0 +1,65 @@
+{
+  "analysis_date": "2025-12-09",
+  "target_date": "2025-12-19",
+  "revision": "v2_incorporating_feedback",
+  "current_value": 3.9,
+  "forecasts": {
+    "internal_ensemble": 3.847,
+    "ffc_external": 3.77,
+    "weighted_central": 3.8008,
+    "probability_weighted": 3.7773000000000003
+  },
+  "scenarios": {
+    "dovish_surprise": {
+      "prob": 0.15,
+      "value": 3.6208,
+      "desc": "Fed signals 3+ more cuts in 2026, emphasizes labor market weakness"
+    },
+    "baseline_dovish": {
+      "prob": 0.5,
+      "value": 3.7508000000000004,
+      "desc": "25bp cut with dovish guidance (2-3 more cuts expected)"
+    },
+    "baseline_neutral": {
+      "prob": 0.2,
+      "value": 3.8308,
+      "desc": "25bp cut with neutral \"data dependent\" guidance"
+    },
+    "hawkish_surprise": {
+      "prob": 0.15,
+      "value": 3.9508,
+      "desc": "No cut OR cut with hawkish guidance (signals pause)"
+    }
+  },
+  "uncertainty": {
+    "daily_volatility": 0.0392,
+    "fed_meeting_multiplier": 1.8,
+    "std_10day": 0.22313031170148084,
+    "scenario_std": 0.12007809958522828,
+    "total_std": 0.2533888040146999,
+    "skew_factor": -0.4
+  },
+  "percentiles": {
+    "1": 3.12461,
+    "5": 3.28067,
+    "10": 3.36053,
+    "20": 3.45274,
+    "25": 3.4862,
+    "30": 3.51543,
+    "40": 3.56617,
+    "50": 3.61124,
+    "60": 3.65416,
+    "70": 3.69796,
+    "75": 3.72137,
+    "80": 3.74683,
+    "90": 3.81121,
+    "95": 3.86206,
+    "99": 3.95341
+  },
+  "feedback_addressed": {
+    "external_forecasts": "Weighted FFC forecast (3.77%) at 60%",
+    "tail_risks": "Added Fed meeting volatility multiplier (1.8x)",
+    "scenario_probs": "Justified based on 87% cut probability",
+    "asymmetry": "Applied negative skew (-0.4) for dovish tail"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "analysis_date": "2025-12-09",
+  "target_date": "2025-12-19",
+  "version": "final_balanced",
+  "current_value": 3.9,
+  "central_estimate": 3.8,
+  "scenario_mean": 3.786,
+  "scenarios": {
+    "very_dovish": {
+      "prob": 0.1,
+      "value": 3.65,
+      "desc": "Aggressive dovish surprise (3+ cuts signaled)"
+    },
+    "dovish": {
+      "prob": 0.4,
+      "value": 3.7399999999999998,
+      "desc": "25bp cut + dovish guidance as expected"
+    },
+    "neutral": {
+      "prob": 0.35,
+      "value": 3.82,
+      "desc": "25bp cut + neutral guidance"
+    },
+    "hawkish": {
+      "prob": 0.15,
+      "value": 3.92,
+      "desc": "Hawkish cut or no cut"
+    }
+  },
+  "uncertainty": {
+    "daily_volatility": 0.039,
+    "fed_multiplier": 1.4,
+    "base_std": 0.1233288287465668,
+    "adjusted_std": 0.17266036024519352,
+    "scenario_std": 0.09959292143521047,
+    "total_std": 0.19932473504309495,
+    "skew": -0.08
+  },
+  "percentiles": {
+    "1": 3.29286,
+    "5": 3.4266,
+    "10": 3.49785,
+    "20": 3.5841,
+    "25": 3.61685,
+    "30": 3.64626,
+    "40": 3.69936,
+    "50": 3.74898,
+    "60": 3.79859,
+    "70": 3.85165,
+    "75": 3.88102,
+    "80": 3.91373,
+    "90": 3.9998,
+    "95": 4.07085,
+    "99": 4.20407
+  }
+}
