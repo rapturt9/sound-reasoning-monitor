@@ -1,0 +1,15 @@
+{
+  "question_type": "multiple_choice",
+  "reasoning_summary": "The Army-Navy game occurs on Dec 13, between the comparison dates. Dec 9 is 4 days before (pre-game buildup), Dec 19 is 6 days after (post-game decline). All sporting events show this pattern\u2014interest peaks on game day then declines. Comparing pre-game to post-game strongly favors decrease.",
+  "confidence": "high",
+  "timestamp": "2025-12-09T13:49:02.172377",
+  "question_id": 40729,
+  "question_url": "https://www.metaculus.com/questions/41024",
+  "options": {
+    "Increases": 0.05,
+    "Doesn't change": 0.15,
+    "Decreases": 0.8
+  },
+  "probability": 0.8,
+  "most_likely_option": "Decreases"
+}
