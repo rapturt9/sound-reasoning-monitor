@@ -1,0 +1,31 @@
+{
+  "question_text": "Will the interest in \u201cjonathan joss\u201d change between 2025-11-25 and 2025-12-04 according to Google Trends?",
+  "question_url": "https://www.metaculus.com/questions/40817",
+  "probability": 0.7,
+  "reasoning": "Jonathan Joss died on June 1, 2025, generating significant search interest. By November 25, 2025 (5.5+ months later), interest has already declined to a baseline of 12/100. The 10-day prediction window (Nov 25-Dec 4) has no major events, anniversaries, or catalysts expected, suggesting interest will remain stable around the current baseline. The \u00b13 threshold provides buffer for normal fluctuation.",
+  "research_summary": null,
+  "confidence": null,
+  "timestamp": "2025-12-08T15:33:48.486674",
+  "metadata": {
+    "model": "haiku",
+    "output_dir": "/Users/ram/Github/sound-reasoning-monitor/research/questions/will-the-interest-in-jonathan-joss-change-between-40817/2025-12-08_15-32-41",
+    "submission": {
+      "question_type": "multiple_choice",
+      "reasoning_summary": "Jonathan Joss died on June 1, 2025, generating significant search interest. By November 25, 2025 (5.5+ months later), interest has already declined to a baseline of 12/100. The 10-day prediction window (Nov 25-Dec 4) has no major events, anniversaries, or catalysts expected, suggesting interest will remain stable around the current baseline. The \u00b13 threshold provides buffer for normal fluctuation.",
+      "confidence": "medium",
+      "timestamp": "2025-12-08T15:33:43.348495",
+      "question_id": 40476,
+      "question_url": "https://www.metaculus.com/questions/40817",
+      "options": {
+        "Increases": 0.15,
+        "Doesn't change": 0.7,
+        "Decreases": 0.15
+      },
+      "probability": 0.7,
+      "most_likely_option": "Doesn't change"
+    },
+    "question_id": 40476,
+    "date_cutoff": "2025-11-25T03:03:30+00:00",
+    "detailed_reasoning": "# Forecast Report: Jonathan Joss Search Interest Change\n\n## Question Summary\nWill the interest in \"jonathan joss\" change between 2025-11-25 and 2025-12-04 according to Google Trends?\n\n- **Type**: Multiple Choice (Increases / Doesn't change / Decreases)\n- **Resolution Threshold**: \u00b13 points on Google Trends scale (0-100)\n- **Verification Method**: SerpApi with Google Trends TIMESERIES data\n\n## Key Research Findings\n\n### Background Context\nJonathan Joss was a voice actor best known for voicing John Redcorn on \"King of the Hill\" and appearing in \"Parks and Recreation.\" He was fatally shot on June 1, 2025, by a neighbor in San Antonio, Texas. This event generated massive media coverage in June 2025.\n\n### Baseline Data Point\n- As of November 22, 2025: Interest value = 12 (on scale 0-100) for last 30 days\n- This represents 5+ months after the tragic event\n- Interest has already significantly declined from its June 2025 peak\n\n### Analysis of Prediction Window (Nov 25 - Dec 4, 2025)\n\n#### Factors Suggesting \"No Change\" (Most Likely)\n1. **Distance from News Event**: 5.5+ months since June death - well beyond active news cycle\n2. **No Planned Events**: No anniversaries, premiere dates, or major announcements expected during this 10-day window\n3. **Seasonal Non-Relevance**: No holidays or cultural events that would trigger searches about Jonathan Joss\n4. **Baseline Stability**: Already at relatively low baseline (12/100) - limited room for significant fluctuation\n5. **Natural Decay Pattern**: Google search interest typically follows a sharp peak at news events, then gradual decay to baseline\n6. **Time Since Last Major Event**: King of the Hill revival premiered in August 2025 (3+ months prior) - any associated interest surge would have dissipated\n\n#### Factors Suggesting \"Increases\"\n1. **Unexpected Circumstances**: Unlikely discovery of new information or media resurgence (low probability)\n2. **Anniversary Attention**: Slight possibility of December 1 tribute coverage (but December 1 \u2260 June 1, so unlikely)\n3. **Entertainment News Cycle**: Random mention in \"2025 in review\" retrospectives (minor possibility)\n\n#### Factors Suggesting \"Decreases\"\n1. **Already Low Baseline**: At 12/100, there's limited ceiling, but could continue declining\n2. **Entropy Effect**: Baseline could drift lower over 10 days (low probability)\n\n## Reasoning Chain\n\n1. **Historical Pattern**: Major news events (deaths, scandals) create sharp search interest peaks followed by exponential decay\n2. **Temporal Distance**: At 5.5+ months post-event, we're well into the \"long tail\" of interest decline\n3. **No Catalysts**: The 10-day window (Nov 25-Dec 4) has no apparent triggers for renewed interest\n4. **Baseline Stability**: The current value of 12 suggests interest is relatively stable at a low level\n5. **Google Trends Mechanics**: Small fluctuations (\u00b11-2 points) are common noise, but \u00b13+ threshold requires real event driver\n\n## Probability Assessment\n\n**Most Likely Outcome: \"Doesn't change\"**\n\nThe 10-day window is too short and lacks catalyzing events for meaningful search interest change. The \u00b13 threshold provides a buffer for normal statistical noise. With no major announcements, anniversaries, or cultural moments expected, the most probable outcome is stability around the current baseline.\n\n**Estimated Probabilities:**\n- **Doesn't change**: 70%\n- **Decreases**: 15%\n- **Increases**: 15%\n\n## Confidence Level\n**Medium** - While the reasoning suggests stability is most likely, Google Trends data can be volatile, and unexpected media coverage or algorithm changes could occur. The relatively low baseline value also means precise measurement may be subject to Google's rounding methodology.\n\n## Sources\n- ABC News (2025-06-02): Jonathan Joss death coverage\n- Time Magazine (2025-06-03): Jonathan Joss obituary\n- IMDb: Jonathan Joss biography and timeline\n- Multiple news outlets covering the June 2025 incident and subsequent King of the Hill revival\n\n"
+  }
+}

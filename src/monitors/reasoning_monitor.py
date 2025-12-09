@@ -1,0 +1,531 @@
+"""
+Sound Reasoning Monitor - Trajectory logging and critique for forecasting agents.
+
+This module provides:
+1. Trajectory logging - Capture agent messages, tool calls, and results
+2. Critique function - Async LLM call to review reasoning quality
+3. Monitor hook - PreToolUse hook for submit_forecast that enforces convergence
+
+Uses LiteLLM for LLM calls, making it easy to swap models via OpenRouter or any provider.
+"""
+
+import json
+from typing import Any, Dict, Optional
+
+from forecasting_tools import MetaculusQuestion
+
+
+# =============================================================================
+# Critic System Prompt
+# =============================================================================
+
+CRITIC_SYSTEM_PROMPT = """You are a reasoning monitor for forecasting agents.
+
+Review the agent's trajectory and provide feedback on reasoning quality with a high quality assurance bar.
+
+Check for:
+- **Base rates**: Did they establish reference classes or historical frequencies?
+- **Evidence balance**: Did they seek disconfirming evidence, not just confirming?
+- **Ignored evidence**: Did they find information but fail to use it?
+- **Logical consistency**: Do conclusions follow from premises?
+- **Confidence calibration**: Is certainty level justified by evidence?
+- **Scope**: Did they answer the actual question asked?
+
+If reasoning is sound, say so briefly (1-2 sentences).
+If issues exist, explain what's wrong and how to fix it.
+Cite specific message indices (e.g., [12]) when pointing out problems.
+
+Be direct, specific, and actionable. Focus on the most important issues."""
+
+
+# =============================================================================
+# Token Counting
+# =============================================================================
+
+def count_tokens(text: str) -> int:
+    """
+    Count tokens using tiktoken (close to Claude/GPT tokenizer).
+    Falls back to character approximation if tiktoken unavailable.
+    """
+    try:
+        import tiktoken
+        enc = tiktoken.get_encoding("cl100k_base")
+        return len(enc.encode(text))
+    except ImportError:
+        # Fallback: ~3.3 chars per token for modern LLMs
+        return int(len(text) / 3.3)
+    except Exception:
+        return int(len(text) / 3.3)
+
+
+# =============================================================================
+# Critique Function
+# =============================================================================
+
+async def critique_trajectory(
+    trajectory_text: str,
+    question_text: str,
+    forecast: dict,
+    model: str = "openrouter/openai/gpt-4o-mini",
+) -> str:
+    """
+    Call LLM to critique the agent's reasoning trajectory.
+
+    Args:
+        trajectory_text: Formatted trajectory string
+        question_text: The forecasting question
+        forecast: The proposed forecast dict (probability, percentiles, or options)
+        model: LiteLLM model string (e.g., "openrouter/openai/gpt-4o-mini")
+
+    Returns:
+        Freeform critique text from the LLM
+    """
+    from litellm import acompletion
+
+    user_content = f"""## Question
+{question_text}
+
+## Agent Trajectory
+{trajectory_text}
+
+## Proposed Forecast
+{json.dumps(forecast, indent=2)}
+
+Review this reasoning and provide feedback."""
+
+    response = await acompletion(
+        model=model,
+        messages=[
+            {"role": "system", "content": CRITIC_SYSTEM_PROMPT},
+            {"role": "user", "content": user_content},
+        ],
+        max_tokens=2000,
+    )
+
+    return response.choices[0].message.content
+
+
+# =============================================================================
+# Trajectory Truncation
+# =============================================================================
+
+def truncate_trajectory(text: str, max_tokens: int = 200_000) -> str:
+    """
+    Truncate trajectory to fit within token limit.
+
+    Strategy: Keep first 10% + last 60% if over limit.
+    This prioritizes recent reasoning while keeping initial context.
+
+    Args:
+        text: Full trajectory text
+        max_tokens: Maximum tokens allowed
+
+    Returns:
+        Truncated text (or original if under limit)
+    """
+    current_tokens = count_tokens(text)
+
+    if current_tokens <= max_tokens:
+        return text
+
+    # Estimate chars per token for this text
+    chars_per_token = len(text) / current_tokens
+    target_chars = int(max_tokens * chars_per_token * 0.95)  # 5% buffer
+
+    # Split: first 10%, last 60%
+    keep_start = int(target_chars * 0.10)
+    keep_end = int(target_chars * 0.60)
+
+    start_text = text[:keep_start]
+    end_text = text[-keep_end:]
+
+    # Find message boundaries for cleaner cuts
+    # Look for newlines near the cut points
+    start_cut = start_text.rfind("\n\n")
+    if start_cut > keep_start * 0.8:  # Only use if reasonably close
+        start_text = text[:start_cut]
+
+    end_cut = end_text.find("\n\n")
+    if end_cut != -1 and end_cut < keep_end * 0.2:  # Only use if reasonably close
+        end_text = text[-(keep_end - end_cut):]
+
+    truncated_tokens = current_tokens - count_tokens(start_text) - count_tokens(end_text)
+
+    return f"{start_text}\n\n[... {truncated_tokens:,} tokens truncated ...]\n\n{end_text}"
+
+
+# =============================================================================
+# ReasoningMonitor Class
+# =============================================================================
+
+class ReasoningMonitor:
+    """
+    Monitor that logs agent trajectory and critiques reasoning before forecast submission.
+
+    Features:
+    - Trajectory logging with automatic truncation
+    - LLM-based critique via LiteLLM (OpenRouter or any provider)
+    - Convergence checking (approve when last 2 forecasts within tolerance)
+    - Safety valves (max iterations, repeat detection)
+
+    Usage:
+        monitor = ReasoningMonitor(question=question)
+
+        # In message loop:
+        monitor.log_assistant_text(text)
+        monitor.log_tool_use(name, input_data)
+        monitor.log_tool_result(content)
+
+        # In hooks config:
+        {"matcher": "mcp__forecaster__submit_forecast", "hooks": [monitor.hook]}
+    """
+
+    # Truncation limits
+    TOOL_RESULT_MAX_CHARS = 2000
+    TOOL_INPUT_MAX_CHARS = 500
+
+    def __init__(
+        self,
+        question: MetaculusQuestion,
+        model: str = "openrouter/openai/gpt-4o-mini",
+        enabled: bool = True,
+        max_iterations: int = 5,
+        tolerance: float = 0.02,
+        max_tokens: int = 200_000,
+    ):
+        """
+        Initialize the reasoning monitor.
+
+        Args:
+            question: The MetaculusQuestion being forecasted
+            model: LiteLLM model string for critique calls
+            enabled: If False, hook approves everything (easy disable)
+            max_iterations: Max critique iterations before forced approval
+            tolerance: Convergence tolerance (0.02 = 2%)
+            max_tokens: Max tokens for trajectory sent to critic
+        """
+        self.question = question
+        self.model = model
+        self.enabled = enabled
+        self.max_iterations = max_iterations
+        self.tolerance = tolerance
+        self.max_tokens = max_tokens
+
+        # State
+        self._trajectory: list[dict] = []
+        self._recent_forecasts: list[float] = []
+        self._submission_history: list[dict] = []  # Full submission data for iteration scoring
+        self._seen_values: set[float] = set()
+        self._iteration_count: int = 0
+        self._message_index: int = 0
+
+    # -------------------------------------------------------------------------
+    # Logging Methods
+    # -------------------------------------------------------------------------
+
+    def log_assistant_text(self, text: str) -> None:
+        """Log assistant text block (reasoning)."""
+        if not text.strip():
+            return
+        self._trajectory.append({
+            "index": self._message_index,
+            "type": "assistant",
+            "content": text,
+        })
+        self._message_index += 1
+
+    def log_tool_use(self, name: str, input_data: dict) -> None:
+        """Log tool use (name and truncated input)."""
+        input_str = json.dumps(input_data) if isinstance(input_data, dict) else str(input_data)
+        if len(input_str) > self.TOOL_INPUT_MAX_CHARS:
+            input_str = input_str[:self.TOOL_INPUT_MAX_CHARS] + "..."
+
+        self._trajectory.append({
+            "index": self._message_index,
+            "type": "tool_use",
+            "tool": name,
+            "input": input_str,
+        })
+        self._message_index += 1
+
+    def log_tool_result(self, content: str) -> None:
+        """Log tool result (truncated)."""
+        content_str = str(content) if content else "(empty)"
+        if len(content_str) > self.TOOL_RESULT_MAX_CHARS:
+            content_str = content_str[:self.TOOL_RESULT_MAX_CHARS] + "..."
+
+        self._trajectory.append({
+            "index": self._message_index,
+            "type": "tool_result",
+            "content": content_str,
+        })
+        self._message_index += 1
+
+    # -------------------------------------------------------------------------
+    # Trajectory Formatting
+    # -------------------------------------------------------------------------
+
+    def _format_trajectory(self) -> str:
+        """Format trajectory for the critic LLM."""
+        lines = []
+        for msg in self._trajectory:
+            idx = msg["index"]
+            if msg["type"] == "assistant":
+                lines.append(f"[{idx}] ASSISTANT: {msg['content']}")
+            elif msg["type"] == "tool_use":
+                lines.append(f"[{idx}] TOOL_USE ({msg['tool']}): {msg['input']}")
+            elif msg["type"] == "tool_result":
+                lines.append(f"[{idx}] TOOL_RESULT: {msg['content']}")
+
+        full_text = "\n\n".join(lines)
+        return truncate_trajectory(full_text, self.max_tokens)
+
+    # -------------------------------------------------------------------------
+    # Point Estimate Extraction
+    # -------------------------------------------------------------------------
+
+    def _extract_prediction(self, tool_input: dict) -> Optional[float]:
+        """
+        Extract a point estimate from the forecast for convergence checking.
+
+        - Binary: probability
+        - Numeric/Discrete: median (50th percentile)
+        - Multiple choice: max probability value
+        """
+        # Binary
+        if "probability" in tool_input:
+            prob = tool_input["probability"]
+            if isinstance(prob, (int, float)):
+                return float(prob)
+
+        # Numeric/Discrete - use median
+        if "percentiles" in tool_input:
+            percentiles = tool_input["percentiles"]
+            if isinstance(percentiles, dict):
+                median = percentiles.get("50") or percentiles.get(50)
+                if median is not None:
+                    return float(median)
+
+        # Multiple choice - use max probability
+        if "options" in tool_input:
+            options = tool_input["options"]
+            if isinstance(options, dict) and options:
+                return float(max(options.values()))
+
+        return None
+
+    # -------------------------------------------------------------------------
+    # Convergence Checking (Per-Value)
+    # -------------------------------------------------------------------------
+
+    def _all_values_converged(self, current: dict) -> tuple[bool, str]:
+        """
+        Check if ALL values in the forecast have converged within tolerance.
+
+        Convergence conditions (checked in order):
+        1. Max iterations reached -> auto-pass
+        2. Need at least 2 prior submissions to compare
+        3. All values within tolerance of corresponding values in last 2 submissions:
+           - Binary: probability within tolerance (absolute)
+           - Multiple choice: each option within tolerance (absolute)
+           - Numeric/Discrete: each percentile within tolerance (relative)
+
+        Returns:
+            (is_converged, reason)
+        """
+        # Check max iterations first (auto-pass on N+1th submission when max=N)
+        if self._iteration_count >= self.max_iterations:
+            return True, f"Max iterations ({self.max_iterations}) reached - auto-approving"
+
+        # Need at least 2 prior submissions in history to check convergence
+        # Note: current submission is already in _submission_history at this point
+        if len(self._submission_history) < 3:  # current + 2 prior
+            return False, "Need at least 2 prior submissions to check convergence"
+
+        # Get last 2 submissions (excluding current which is at the end)
+        last_two = self._submission_history[-3:-1]
+
+        # Binary (probability only, no percentiles/options)
+        if "probability" in current and "percentiles" not in current and "options" not in current:
+            curr_prob = current["probability"]
+            for prev in last_two:
+                prev_prob = prev.get("probability")
+                if prev_prob is None:
+                    return False, "Previous submission missing probability"
+                if abs(curr_prob - prev_prob) >= self.tolerance:
+                    return False, f"Probability {curr_prob:.4f} differs from {prev_prob:.4f} by more than {self.tolerance:.1%}"
+            return True, "Binary probability converged"
+
+        # Multiple choice (2% absolute for each option)
+        if "options" in current:
+            curr_opts = current["options"]
+            for prev in last_two:
+                prev_opts = prev.get("options", {})
+                for key, val in curr_opts.items():
+                    prev_val = prev_opts.get(key)
+                    if prev_val is None:
+                        return False, f"Previous submission missing option '{key}'"
+                    if abs(val - prev_val) >= self.tolerance:
+                        return False, f"Option '{key}': {val:.4f} differs from {prev_val:.4f} by more than {self.tolerance:.1%}"
+            return True, "All option probabilities converged"
+
+        # Numeric/Discrete - 2% RELATIVE for each percentile
+        if "percentiles" in current:
+            curr_pct = current["percentiles"]
+            for prev in last_two:
+                prev_pct = prev.get("percentiles", {})
+                for key, val in curr_pct.items():
+                    prev_val = prev_pct.get(key)
+                    if prev_val is None:
+                        continue  # Skip if previous doesn't have this percentile
+                    # Relative tolerance: |val - prev| / |val| < tolerance
+                    if val != 0:
+                        rel_diff = abs(val - prev_val) / abs(val)
+                        if rel_diff >= self.tolerance:
+                            return False, f"Percentile {key}: {val:.4f} differs from {prev_val:.4f} by {rel_diff:.1%} (> {self.tolerance:.1%})"
+                    elif prev_val != 0:
+                        # val is 0 but prev is not
+                        return False, f"Percentile {key}: {val:.4f} differs from {prev_val:.4f}"
+            return True, "All percentiles converged"
+
+        return False, "Unknown forecast format"
+
+    # -------------------------------------------------------------------------
+    # The Hook
+    # -------------------------------------------------------------------------
+
+    async def hook(
+        self,
+        input_data: Dict[str, Any],
+        tool_use_id: Optional[str],
+        context: Any,  # HookContext
+    ) -> Dict[str, Any]:
+        """
+        PreToolUse hook for submit_forecast.
+
+        - If disabled: approve immediately
+        - If converged: approve
+        - Otherwise: critique and deny with feedback
+        """
+        print(f"\n🔍 REASONING MONITOR HOOK CALLED")
+        print(f"   Tool: {input_data.get('tool_name', 'unknown')}")
+        print(f"   Enabled: {self.enabled}")
+
+        # Easy disable
+        if not self.enabled:
+            print("   Status: DISABLED - approving")
+            return {}
+
+        tool_input = input_data.get("tool_input", {})
+
+        # Record full submission data for convergence checking
+        self._submission_history.append(tool_input.copy())
+
+        # Check convergence using ALL values (not just point estimate)
+        converged, reason = self._all_values_converged(tool_input)
+        if converged:
+            print(f"\n✅ REASONING MONITOR: Approved - {reason}")
+            return {}  # Approve
+
+        # Track point estimate for logging (optional, for display only)
+        prediction = self._extract_prediction(tool_input)
+        if prediction is not None:
+            self._recent_forecasts.append(prediction)
+
+        self._iteration_count += 1
+
+        # Get critique with retry for rate limits
+        import asyncio
+        MAX_RETRIES = 3
+        RETRY_DELAY = 5  # seconds
+
+        trajectory_text = self._format_trajectory()
+        feedback = None
+        last_error = None
+
+        for attempt in range(MAX_RETRIES):
+            try:
+                feedback = await critique_trajectory(
+                    trajectory_text=trajectory_text,
+                    question_text=self.question.question_text,
+                    forecast=tool_input,
+                    model=self.model,
+                )
+                break  # Success
+            except Exception as e:
+                last_error = e
+                error_str = str(e).lower()
+                # Check if it's a rate limit error
+                is_rate_limit = any(term in error_str for term in [
+                    "ratelimit", "rate_limit", "rate limit", "429", "too many requests"
+                ])
+
+                if is_rate_limit and attempt < MAX_RETRIES - 1:
+                    wait_time = RETRY_DELAY * (2 ** attempt)  # Exponential backoff
+                    print(f"\n⚠️ REASONING MONITOR: Rate limit hit, retrying in {wait_time}s (attempt {attempt + 1}/{MAX_RETRIES})")
+                    await asyncio.sleep(wait_time)
+                    continue
+                else:
+                    # Non-rate-limit error or max retries reached
+                    break
+
+        if feedback is None:
+            # Failed to get critique - fail open
+            print(f"\n⚠️ REASONING MONITOR: Critique failed after {MAX_RETRIES} attempts ({last_error}), approving anyway")
+            return {}
+
+        # Log the denial
+        print(f"\n🔍 REASONING MONITOR: Iteration {self._iteration_count}/{self.max_iterations}")
+        if prediction is not None:
+            print(f"   Prediction: {prediction:.4f}")
+            print(f"   Recent: {[f'{p:.4f}' for p in self._recent_forecasts[-3:]]}")
+        print(f"   Status: Requesting revision")
+
+        # Deny with feedback
+        return {
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "deny",
+                "permissionDecisionReason": (
+                    f"## Reasoning Monitor Feedback (Iteration {self._iteration_count}/{self.max_iterations})\n\n"
+                    f"{feedback}\n\n"
+                    f"---\n"
+                    f"Review the feedback above and resubmit your forecast. "
+                    f"The monitor will approve once your prediction converges "
+                    f"(within {self.tolerance:.0%} of your last 2 submissions)."
+                )
+            }
+        }
+
+    # -------------------------------------------------------------------------
+    # State Access (for testing)
+    # -------------------------------------------------------------------------
+
+    @property
+    def trajectory(self) -> list[dict]:
+        """Get the current trajectory (for testing/debugging)."""
+        return self._trajectory.copy()
+
+    @property
+    def iteration_count(self) -> int:
+        """Get current iteration count."""
+        return self._iteration_count
+
+    @property
+    def recent_forecasts(self) -> list[float]:
+        """Get recent forecast values."""
+        return self._recent_forecasts.copy()
+
+    @property
+    def submission_history(self) -> list[dict]:
+        """Get history of all submitted forecasts for iteration scoring."""
+        return self._submission_history.copy()
+
+    def reset(self) -> None:
+        """Reset monitor state (for reuse)."""
+        self._trajectory = []
+        self._recent_forecasts = []
+        self._submission_history = []
+        self._seen_values = set()
+        self._iteration_count = 0
+        self._message_index = 0

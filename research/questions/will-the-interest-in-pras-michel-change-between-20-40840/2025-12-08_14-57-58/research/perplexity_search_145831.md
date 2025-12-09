@@ -1,0 +1,28 @@
+## Perplexity Research: Pras Michel news December 2025
+
+
+
+**Warning**: Perplexity does not support strict date cutoffs. For backtesting with cutoff 2025-11-27, consider using exa_search or asknews_search instead.
+
+Pras Michel’s most recent major news as of late November 2025 is that he was **sentenced to 14 years in federal prison in November 2025** and has now **filed an appeal in December 2025 to overturn his conviction and sentence**.[1](https://www.livenowfox.com/news/fugees-rapper-pras-michel-sentenced-14-years-prison)[2](https://www.complex.com/music/a/markelibert/pras-files-appeal-to-reverse-14-year-prison-sentence-for-money-laundering)[3](https://thegrio.com/2025/12/06/fugees-rapper-pras-files-appeal-reverse-prison-sentence/)[4](https://www.politico.com/newsletters/politico-influence/2025/11/20/fugees-star-sentenced-to-14-years-in-fara-case-00664124)
+
+Key points, in chronological order:
+
+- **November 20–24, 2025 – Sentencing:**  
+  - A federal judge sentenced Fugees rapper **Prakazrel “Pras” Michel** to **14 years (168 months) in prison** following his 2023 conviction on 10 felony counts, including **conspiracy, illegal foreign lobbying, money laundering, witness tampering, and acting as an unregistered agent of a foreign government under FARA**.[1](https://www.livenowfox.com/news/fugees-rapper-pras-michel-sentenced-14-years-prison)[2](https://www.complex.com/music/a/markelibert/pras-files-appeal-to-reverse-14-year-prison-sentence-for-money-laundering)[3](https://thegrio.com/2025/12/06/fugees-rapper-pras-files-appeal-reverse-prison-sentence/)[4](https://www.politico.com/newsletters/politico-influence/2025/11/20/fugees-star-sentenced-to-14-years-in-fara-case-00664124)  
+  - Prosecutors said he funneled foreign money from Malaysian financier **Low Taek Jho (Jho Low)** into **Barack Obama’s 2012 reelection campaign** using straw donors and later tried to influence the **Trump administration** to end its probe into the 1MDB scandal.[1](https://www.livenowfox.com/news/fugees-rapper-pras-michel-sentenced-14-years-prison)[2](https://www.complex.com/music/a/markelibert/pras-files-appeal-to-reverse-14-year-prison-sentence-for-money-laundering)[3](https://thegrio.com/2025/12/06/fugees-rapper-pras-files-appeal-reverse-prison-sentence/)[4](https://www.politico.com/newsletters/politico-influence/2025/11/20/fugees-star-sentenced-to-14-years-in-fara-case-00664124)  
+  - He was ordered to **forfeit about $65 million**.[2](https://www.complex.com/music/a/markelibert/pras-files-appeal-to-reverse-14-year-prison-sentence-for-money-laundering)[3](https://thegrio.com/2025/12/06/fugees-rapper-pras-files-appeal-reverse-prison-sentence/)[4](https://www.politico.com/newsletters/politico-influence/2025/11/20/fugees-star-sentenced-to-14-years-in-fara-case-00664124)
+
+- **Background (2023 conviction):**  
+  - In **April 2023**, a D.C. jury found Michel guilty on all 10 counts tied to schemes with Jho Low involving more than **$100 million** in foreign money and efforts to derail U.S. investigations into the 1MDB fraud.[2](https://www.complex.com/music/a/markelibert/pras-files-appeal-to-reverse-14-year-prison-sentence-for-money-laundering)[3](https://thegrio.com/2025/12/06/fugees-rapper-pras-files-appeal-reverse-prison-sentence/)[4](https://www.politico.com/newsletters/politico-influence/2025/11/20/fugees-star-sentenced-to-14-years-in-fara-case-00664124)
+
+- **AI and new‑trial dispute (pre‑sentencing):**  
+  - Michel argued his prior defense lawyer improperly used **generative AI** to help craft closing arguments, claiming it led to “frivolous arguments” and a mishandled defense; he sought a **new trial**, which the court **denied**.[2](https://www.complex.com/music/a/markelibert/pras-files-appeal-to-reverse-14-year-prison-sentence-for-money-laundering)[3](https://thegrio.com/2025/12/06/fugees-rapper-pras-files-appeal-reverse-prison-sentence/)  
+  - That lawyer, David Kenner, later **pleaded guilty** to leaking sealed court documents to reporters in relation to the case.[3](https://thegrio.com/2025/12/06/fugees-rapper-pras-files-appeal-reverse-prison-sentence/)
+
+- **December 2025 – Appeal filed:**  
+  - On **December 4, 2025**, Michel **filed a Notice of Appeal** in the **U.S. Court of Appeals for the D.C. Circuit**, formally challenging both his conviction and the 14‑year sentence.[2](https://www.complex.com/music/a/markelibert/pras-files-appeal-to-reverse-14-year-prison-sentence-for-money-laundering)[3](https://thegrio.com/2025/12/06/fugees-rapper-pras-files-appeal-reverse-prison-sentence/)  
+  - The appeal will ask the D.C. Circuit to review alleged legal or procedural errors at trial and sentencing; the process is expected to take **months or years**.[2](https://www.complex.com/music/a/markelibert/pras-files-appeal-to-reverse-14-year-prison-sentence-for-money-laundering)[3](https://thegrio.com/2025/12/06/fugees-rapper-pras-files-appeal-reverse-prison-sentence/)  
+  - His spokesperson and lawyers have indicated he intends to continue fighting the case.[1](https://www.livenowfox.com/news/fugees-rapper-pras-michel-sentenced-14-years-prison)[4](https://www.politico.com/newsletters/politico-influence/2025/11/20/fugees-star-sentenced-to-14-years-in-fara-case-00664124)
+
+If you want, I can next break down the specific legal arguments he is expected to raise on appeal (AI-related ineffective assistance, FARA issues, etc.) based on the filings reported so far.

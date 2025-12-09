@@ -151,6 +151,9 @@ async def run_minibench(
     max_questions: int = 10,
     test_only: bool = False,
     parallel: bool = True,
+    monitor_model: Optional[str] = None,
+    monitor_max_iterations: Optional[int] = None,
+    monitor_tolerance: Optional[float] = None,
 ) -> list[dict]:
     """
     Run forecasts on open minibench questions and submit to Metaculus.
@@ -158,11 +161,14 @@ async def run_minibench(
     Questions are processed IN PARALLEL for speed.
 
     Args:
-        model: Model to use ("sonnet", "opus", "haiku")
+        model: Model to use ("sonnet", "opus", "haiku", or full model ID)
         dry_run: If True, don't submit to Metaculus
         max_questions: Maximum questions to process per run (default: 10)
         test_only: If True, run on all 4 test questions (ignores already_forecasted)
         parallel: Run questions in parallel (default True)
+        monitor_model: Model for reasoning monitor (default: openrouter/openai/gpt-oss-120b)
+        monitor_max_iterations: Max monitor iterations before auto-pass (default: 5)
+        monitor_tolerance: Convergence tolerance (default: 0.02 = 2%)
 
     Returns:
         List of results with question URL, prediction, and status
@@ -233,7 +239,12 @@ async def run_minibench(
     if parallel:
         tasks = []
         for i, question in enumerate(questions, 1):
-            agent = ForecasterAgent(model=model)
+            agent = ForecasterAgent(
+                model=model,
+                monitor_model=monitor_model,
+                monitor_max_iterations=monitor_max_iterations,
+                monitor_tolerance=monitor_tolerance,
+            )
             task = process_single_question(
                 question=question,
                 agent=agent,
@@ -266,7 +277,12 @@ async def run_minibench(
     else:
         # Sequential execution (for debugging)
         results = []
-        agent = ForecasterAgent(model=model)
+        agent = ForecasterAgent(
+            model=model,
+            monitor_model=monitor_model,
+            monitor_max_iterations=monitor_max_iterations,
+            monitor_tolerance=monitor_tolerance,
+        )
         for i, question in enumerate(questions, 1):
             result = await process_single_question(
                 question=question,
@@ -355,8 +371,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--model",
         default="sonnet",
-        choices=["sonnet", "opus", "haiku"],
-        help="Model to use (default: sonnet)"
+        help="Agent model (sonnet, opus, haiku, or full model ID like claude-sonnet-4-5-20250929)"
     )
     parser.add_argument(
         "--dry-run",
@@ -379,13 +394,34 @@ if __name__ == "__main__":
         action="store_true",
         help="Run questions sequentially instead of in parallel"
     )
+    # Monitor configuration
+    parser.add_argument(
+        "--monitor-model",
+        default=None,
+        help="Model for reasoning monitor (default: openrouter/openai/gpt-oss-120b)"
+    )
+    parser.add_argument(
+        "--monitor-max-iterations",
+        type=int,
+        default=None,
+        help="Max monitor iterations before auto-pass (default: 5)"
+    )
+    parser.add_argument(
+        "--monitor-tolerance",
+        type=float,
+        default=None,
+        help="Convergence tolerance as decimal (default: 0.02 = 2%%)"
+    )
 
     args = parser.parse_args()
 
     print("=" * 60)
     print("MINIBENCH FORECASTER")
     print("=" * 60)
-    print(f"Model: {args.model}")
+    print(f"Agent model: {args.model}")
+    print(f"Monitor model: {args.monitor_model or '(default: openrouter/openai/gpt-oss-120b)'}")
+    print(f"Monitor max iterations: {args.monitor_max_iterations or '(default: 5)'}")
+    print(f"Monitor tolerance: {args.monitor_tolerance or '(default: 0.02)'}")
     print(f"Dry run: {args.dry_run}")
     print(f"Max questions: {args.max_questions}")
     print(f"Test only: {args.test_only}")
@@ -398,6 +434,9 @@ if __name__ == "__main__":
         max_questions=args.max_questions,
         test_only=args.test_only,
         parallel=not args.sequential,
+        monitor_model=args.monitor_model,
+        monitor_max_iterations=args.monitor_max_iterations,
+        monitor_tolerance=args.monitor_tolerance,
     ))
 
     # Exit with error code if any failures

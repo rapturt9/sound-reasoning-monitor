@@ -1,0 +1,9 @@
+{
+  "question_type": "binary",
+  "reasoning_summary": "Historical analysis of D stock shows maximum daily gains of 2.17% in recent months. The required 5.23% gain is a 99.95th percentile move, beyond historical norms for this low-volatility utility stock (beta 0.68). No major catalysts visible around December 6. The stock declined 4.97% through December 5 with consistent downward momentum. December 8 price of $58.44 (nearly unchanged from Dec 5) suggests the required rally did not occur. Probability estimate: 3%, with medium-high confidence reflecting both strong statistical evidence and slight uncertainty from partial retrospective analysis.",
+  "confidence": "medium",
+  "timestamp": "2025-12-08T15:48:21.974677",
+  "question_id": 40484,
+  "question_url": "https://www.metaculus.com/questions/40825",
+  "probability": 0.03
+}

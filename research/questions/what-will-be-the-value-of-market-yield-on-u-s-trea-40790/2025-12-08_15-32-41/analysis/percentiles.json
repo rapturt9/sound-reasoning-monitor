@@ -1,0 +1,23 @@
+{
+  "percentiles": {
+    "1": 3.35,
+    "5": 3.45,
+    "10": 3.55,
+    "20": 3.65,
+    "25": 3.7,
+    "30": 3.75,
+    "40": 3.8,
+    "50": 3.83,
+    "60": 3.86,
+    "70": 3.9,
+    "75": 3.95,
+    "80": 4.0,
+    "90": 4.1,
+    "95": 4.2,
+    "99": 4.35
+  },
+  "reasoning": "\n1. BASELINE: The last known 7-year Treasury yield (Nov 20) was 3.87%\n\n2. TREND: Yields have declined from 4.00% in August to 3.87% in late November\n   - This represents a ~13 basis point decline over 3 months\n   - Trend is downward but modest in recent weeks\n\n3. FORECASTS: Professional forecasters expect ~3.77% by end of December\n   - Range: 3.67% - 3.87% (accounting for \u00b10.10% error margin)\n   - This implies ~10 more basis points of decline over remaining December\n\n4. TIMELINE: Dec 4 is only 14 days after Nov 20\n   - Less than half of remaining December\n   - Would expect roughly 5 basis points of decline (partial path)\n   - Central estimate: ~3.82-3.84%\n\n5. FED FACTORS:\n   - Fed uncertainty about December cut\n   - Inflation remains sticky above 2% target\n   - \"Higher-for-longer\" environment expected\n   - This could slow or pause the decline\n\n6. DISTRIBUTION:\n   - Central tendency around 3.82-3.85% (median 3.83%)\n   - Asymmetric slightly toward current (3.87%) vs forecast (3.77%)\n   - Wider right tail (upside risk) due to Fed uncertainty\n   - Moderate volatility expected \u00b120-30 basis points\n\nCONFIDENCE: Medium\n- We have recent data and professional forecasts\n- But only 14 days of projection is highly uncertain\n- Fed policy outcome for early December is unclear\n",
+  "baseline": 3.87,
+  "forecast_dec": 3.77,
+  "estimate_dec_4": 3.8358536585365854
+}

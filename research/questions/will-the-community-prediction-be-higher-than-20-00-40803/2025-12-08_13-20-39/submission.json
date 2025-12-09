@@ -1,0 +1,9 @@
+{
+  "question_type": "binary",
+  "reasoning_summary": "Google's Gemini 3 took the top leaderboard position (1501 Elo) when launched Nov 18-22, 2025, significantly ahead of OpenAI's GPT-5.1. With only 2 weeks until the Dec 6 prediction cutoff, community forecasters likely incorporated this negative information, causing the prediction to decline from or remain near the 20.00% baseline rather than exceed it.",
+  "confidence": "high",
+  "timestamp": "2025-12-08T13:22:36.966213",
+  "question_id": 40462,
+  "question_url": "https://www.metaculus.com/questions/40803",
+  "probability": 0.3
+}

@@ -22,8 +22,17 @@ client = Perplexity(api_key="your_api_key")
 |-----------|--------|-------------|
 | `search_after_date` | `"%m/%d/%Y"` | Results published after this date |
 | `search_before_date` | `"%m/%d/%Y"` | Results published before this date |
+| `last_updated_after_filter` | `"%m/%d/%Y"` | Results last modified after this date |
+| `last_updated_before_filter` | `"%m/%d/%Y"` | Results last modified before this date (RECOMMENDED for backtesting) |
 
 **Important**: Date format must be `m/d/Y` (e.g., "3/15/2024" or "03/15/2024")
+
+### Publication vs Last Updated Filters
+
+- **Publication date filters** (`search_before_date`): Filter by when content was originally published
+- **Last updated filters** (`last_updated_before_filter`): Filter by when content was last modified
+
+**For backtesting, use `last_updated_before_filter`** - this catches pages that were updated after your cutoff date, preventing data leaks from articles that contain future information added in updates.
 
 ### Recency Filter (Alternative)
 
@@ -36,7 +45,7 @@ client = Perplexity(api_key="your_api_key")
 
 **Warning**: Cannot combine `search_recency_filter` with specific date parameters.
 
-### Backtesting Example
+### Backtesting Example (Recommended)
 
 ```python
 from datetime import datetime
@@ -44,13 +53,35 @@ from datetime import datetime
 # Set cutoff date for backtesting
 cutoff_date = datetime(2024, 6, 15)
 
+# Use last_updated_before_filter to prevent data leaks
 response = client.search(
     query="Federal Reserve interest rate decision",
     max_results=10,
-    search_before_date=cutoff_date.strftime("%m/%d/%Y"),  # "6/15/2024"
-    # Optional: also set start date for a specific window
-    # search_after_date=start_date.strftime("%m/%d/%Y"),
+    last_updated_before_filter=cutoff_date.strftime("%m/%d/%Y"),  # "6/15/2024"
 )
+```
+
+### Direct API Call (No SDK)
+
+```python
+import httpx
+
+async with httpx.AsyncClient() as client:
+    response = await client.post(
+        "https://api.perplexity.ai/search",
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        json={
+            "query": "Federal Reserve interest rate decision",
+            "max_results": 10,
+            "last_updated_before_filter": "6/15/2024",
+        },
+    )
+    data = response.json()
+    for result in data["results"]:
+        print(result["title"], result["last_updated"])
 ```
 
 ## Core Parameters

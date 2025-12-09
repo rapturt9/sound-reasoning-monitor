@@ -43,6 +43,21 @@ async def cmd_forecast(args):
     if not check_metaculus_token():
         return 1
 
+    # Auto-detect OpenRouter models and start proxy if needed
+    proxy_port = None
+    model_for_agent = args.model
+    is_openrouter = args.model.startswith("openrouter/")
+
+    if is_openrouter:
+        from src.proxy import start_proxy_server, reset_usage_stats
+        proxy_port = start_proxy_server(model=args.model)
+        os.environ["ANTHROPIC_BASE_URL"] = f"http://127.0.0.1:{proxy_port}"
+        reset_usage_stats()
+        print(f"Using OpenRouter model: {args.model}")
+        print()
+        # ForecasterAgent still needs a valid Claude model name for SDK init
+        model_for_agent = "sonnet"
+
     print(f"Fetching question: {args.url}")
     print()
 
@@ -71,8 +86,8 @@ async def cmd_forecast(args):
     print("=" * 60)
     print()
 
-    agent = ForecasterAgent(model=args.model, backtest=args.backtest)
-    result = await agent.forecast(question)
+    agent = ForecasterAgent(model=model_for_agent)
+    result = await agent.forecast(question, use_date_cutoff=args.backtest)
 
     print()
     print("=" * 60)
@@ -82,6 +97,35 @@ async def cmd_forecast(args):
     print(f"Probability: {result.probability:.1%}")
     print(f"Reasoning: {result.reasoning[:200]}...")
     print(f"Output: {result.metadata.get('output_dir')}")
+    print()
+
+    # Display time and cost summary
+    print("-" * 60)
+    print("RUN STATISTICS")
+    print("-" * 60)
+
+    # Time tracking
+    elapsed_seconds = result.metadata.get('elapsed_seconds', 0)
+    if elapsed_seconds > 0:
+        minutes = int(elapsed_seconds // 60)
+        seconds = int(elapsed_seconds % 60)
+        if minutes > 0:
+            print(f"Time: {minutes}m {seconds}s ({elapsed_seconds:.1f}s total)")
+        else:
+            print(f"Time: {seconds}s")
+
+    # Usage tracking (from proxy if using OpenRouter)
+    if is_openrouter:
+        from src.proxy import get_usage_stats
+        usage = get_usage_stats()
+        print(f"Model: {args.model}")
+        print(f"Requests: {usage['request_count']}")
+        print(f"Tokens: {usage['input_tokens']:,} in / {usage['output_tokens']:,} out ({usage['total_tokens']:,} total)")
+        if usage['cost'] > 0:
+            print(f"Cost: ${usage['cost']:.4f}")
+    else:
+        print(f"Model: claude-{args.model}")
+
     print()
 
     # Submit to Metaculus if requested
@@ -100,6 +144,11 @@ async def cmd_forecast(args):
         except Exception as e:
             print(f"Error submitting: {e}")
             return 1
+
+    # Stop proxy server if it was started
+    if proxy_port:
+        from src.proxy import stop_proxy_server
+        stop_proxy_server()
 
     return 0
 
@@ -129,9 +178,8 @@ Examples:
     )
     forecast_parser.add_argument(
         "--model",
-        choices=["sonnet", "opus", "haiku"],
         default="sonnet",
-        help="Claude model to use (default: sonnet)"
+        help="Model to use: sonnet, opus, haiku, or any OpenRouter model (e.g., openrouter/openai/gpt-oss-120b)"
     )
     forecast_parser.add_argument(
         "--submit",

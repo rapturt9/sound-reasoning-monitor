@@ -1,0 +1,9 @@
+{
+  "question_type": "binary",
+  "reasoning_summary": "The Nov 6 shareholder vote (75% approval) and 7.5-year compensation lock-in suggest Musk's position was strengthened, which should have decreased the removal prediction below 5.40%. However, significant uncertainty exists due to the 9-day information gap (search cutoff: Nov 25, forecast date: Dec 4) and the unexplained \"28%\" reference in the problem statement, creating roughly balanced probability between rational expectations (prediction decreases) and possibility of unreported events (prediction increases).",
+  "confidence": "medium",
+  "timestamp": "2025-12-08T13:32:32.172346",
+  "question_id": 40482,
+  "question_url": "https://www.metaculus.com/questions/40823",
+  "probability": 0.4
+}

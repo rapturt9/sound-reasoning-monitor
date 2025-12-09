@@ -1,0 +1,15 @@
+{
+  "question_type": "multiple_choice",
+  "reasoning_summary": "Search interest for \"jonathan joss\" had stabilized at a low baseline (12) by November 22, 2025, five months after his death in June. With no major triggering events scheduled for November 25-December 4 and no relevant anniversaries in this period, the most likely outcome is that interest will remain within \u00b13 points of the baseline value, representing typical daily fluctuation for low-interest search terms.",
+  "confidence": "high",
+  "timestamp": "2025-12-08T16:46:49.975583",
+  "question_id": 40476,
+  "question_url": "https://www.metaculus.com/questions/40817",
+  "options": {
+    "Increases": 0.15,
+    "Doesn't change": 0.75,
+    "Decreases": 0.1
+  },
+  "probability": 0.75,
+  "most_likely_option": "Doesn't change"
+}

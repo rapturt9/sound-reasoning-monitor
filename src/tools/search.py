@@ -11,98 +11,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-# Add forecasting-tools to path
-_forecasting_tools_path = Path(__file__).parent.parent.parent / "forecasting-tools"
-if str(_forecasting_tools_path) not in sys.path:
-    sys.path.insert(0, str(_forecasting_tools_path))
-
 from claude_agent_sdk import tool, create_sdk_mcp_server
-
-# Import from forecasting-tools
-from forecasting_tools.ai_models.exa_searcher import ExaSearcher, SearchInput
-from forecasting_tools.helpers.asknews_searcher import AskNewsSearcher
 
 
 # =============================================================================
 # Core Search Functions (can be tested independently)
 # =============================================================================
-
-async def search_with_exa(
-    query: str,
-    num_results: int = 5,
-    include_domains: list = None,
-    exclude_domains: list = None,
-    date_cutoff: Optional[datetime] = None,
-    output_dir: Optional[Path] = None
-) -> str:
-    """
-    Search using Exa API with date cutoff support.
-
-    Args:
-        query: Search query
-        num_results: Number of results
-        include_domains: Domains to include
-        exclude_domains: Domains to exclude
-        date_cutoff: Maximum date for results (for backtesting)
-        output_dir: Directory to save results
-
-    Returns:
-        Formatted search results as markdown
-    """
-    if not query:
-        return "Error: query is required"
-
-    if not os.getenv("EXA_API_KEY"):
-        return "Error: EXA_API_KEY not set"
-
-    try:
-        searcher = ExaSearcher(
-            include_text=False,
-            include_highlights=True,
-            num_results=num_results
-        )
-
-        search_input = SearchInput(
-            web_search_query=query,
-            highlight_query=query,
-            include_domains=include_domains or [],
-            exclude_domains=exclude_domains or [],
-            include_text=None,
-            start_published_date=None,
-            end_published_date=date_cutoff
-        )
-
-        results = await searcher.invoke(search_input)
-
-        # Format results
-        formatted = f"## Exa Search Results for: {query}\n\n"
-        if date_cutoff:
-            formatted += f"*Date cutoff: {date_cutoff.strftime('%Y-%m-%d')}*\n\n"
-
-        if not results:
-            formatted += "No results found.\n"
-        else:
-            for i, source in enumerate(results, 1):
-                formatted += f"### {i}. {source.title or 'Untitled'}\n"
-                formatted += f"**URL**: {source.url}\n"
-                formatted += f"**Published**: {source.readable_publish_date}\n"
-                if source.highlights:
-                    formatted += "**Highlights**:\n"
-                    for highlight in source.highlights[:3]:
-                        formatted += f"- {highlight[:300]}...\n"
-                formatted += "\n"
-
-        # Save to file if output_dir specified
-        if output_dir:
-            search_file = output_dir / "research" / f"exa_search_{datetime.now().strftime('%H%M%S')}.md"
-            search_file.parent.mkdir(parents=True, exist_ok=True)
-            search_file.write_text(formatted)
-
-        return formatted
-
-    except Exception as e:
-        return f"Exa search error: {str(e)}"
-
 
 async def search_with_asknews(
     query: str,
@@ -127,22 +41,20 @@ async def search_with_asknews(
     if not query:
         return "Error: query is required"
 
-    has_oauth = bool(os.getenv("ASKNEWS_CLIENT_ID") and os.getenv("ASKNEWS_SECRET"))
-    has_api_key = bool(os.getenv("ASKNEWS_API_KEY"))
+    client_id = os.getenv("ASKNEWS_CLIENT_ID")
+    client_secret = os.getenv("ASKNEWS_SECRET")
 
-    if not has_oauth and not has_api_key:
-        return "Error: AskNews credentials not set. Need ASKNEWS_CLIENT_ID+ASKNEWS_SECRET or ASKNEWS_API_KEY"
+    if not client_id or not client_secret:
+        return "Error: AskNews credentials not set. Need ASKNEWS_CLIENT_ID and ASKNEWS_SECRET environment variables"
 
     try:
         from asknews_sdk import AsyncAskNewsSDK
 
-        searcher = AskNewsSearcher()
         cutoff_timestamp = int(date_cutoff.timestamp()) if date_cutoff else None
 
         async with AsyncAskNewsSDK(
-            client_id=searcher.client_id,
-            client_secret=searcher.client_secret,
-            api_key=searcher.api_key,
+            client_id=client_id,
+            client_secret=client_secret,
             scopes=set(["news"]),
         ) as ask:
             search_params = {
@@ -159,9 +71,13 @@ async def search_with_asknews(
                 search_params["start_timestamp"] = start_timestamp
                 # Use 'nl' method for historical searching
                 search_params["method"] = "nl"
+                # IMPORTANT: historical=True is required to search the archive database
+                # Without it, AskNews only searches the hot 48-hour database
+                search_params["historical"] = True
             else:
                 if historical:
                     search_params["strategy"] = "news knowledge"
+                    search_params["historical"] = True
                 else:
                     search_params["strategy"] = "latest news"
 
@@ -198,53 +114,81 @@ async def search_with_asknews(
 
 async def search_with_perplexity(
     query: str,
-    detailed: bool = True,
+    max_results: int = 10,
     date_cutoff: Optional[datetime] = None,
     output_dir: Optional[Path] = None
 ) -> str:
     """
-    Search using Perplexity AI (no strict date cutoff support).
+    Search using Perplexity Search API with date filtering support.
+
+    Uses the Perplexity Search API endpoint which supports strict date filtering
+    via last_updated_before_filter parameter.
 
     Args:
-        query: Research question or search query
-        detailed: Whether to request detailed response
-        date_cutoff: Date context (not strictly enforced)
+        query: Search query
+        max_results: Number of results to return (default 10)
+        date_cutoff: Maximum last-updated date for results (for backtesting)
         output_dir: Directory to save results
 
     Returns:
-        AI-synthesized answer as markdown
+        Formatted search results as markdown
     """
+    import httpx
+
     if not query:
         return "Error: query is required"
 
-    warning = ""
-    if date_cutoff:
-        warning = (
-            f"\n\n**Warning**: Perplexity does not support strict date cutoffs. "
-            f"For backtesting with cutoff {date_cutoff.strftime('%Y-%m-%d')}, "
-            f"consider using exa_search or asknews_search instead.\n\n"
-        )
+    api_key = os.getenv("PERPLEXITY_API_KEY")
+    if not api_key:
+        return "Error: PERPLEXITY_API_KEY not set"
 
     try:
-        from forecasting_tools.ai_models.general_llm import GeneralLlm
+        # Build request payload
+        payload = {
+            "query": query,
+            "max_results": max_results,
+        }
 
-        model = "perplexity/sonar-pro" if detailed else "perplexity/sonar"
-        llm = GeneralLlm(model=model)
-
-        # Add date context to query if cutoff specified
+        # Add date filter for backtesting (uses last_updated_before_filter)
+        # Format: %m/%d/%Y (e.g., "3/15/2024")
         if date_cutoff:
-            modified_query = (
-                f"Based on information available before {date_cutoff.strftime('%B %d, %Y')}: "
-                f"{query}"
+            payload["last_updated_before_filter"] = date_cutoff.strftime("%m/%d/%Y")
+
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            response = await client.post(
+                "https://api.perplexity.ai/search",
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                },
+                json=payload,
             )
+            response.raise_for_status()
+            data = response.json()
+
+        # Format results
+        formatted = f"## Perplexity Search Results for: {query}\n\n"
+        if date_cutoff:
+            formatted += f"*Date cutoff (last_updated_before): {date_cutoff.strftime('%Y-%m-%d')}*\n\n"
+
+        results = data.get("results", [])
+        if not results:
+            formatted += "No results found.\n"
         else:
-            modified_query = query
+            for i, result in enumerate(results[:max_results], 1):
+                title = result.get("title", "Untitled")
+                url = result.get("url", "")
+                snippet = result.get("snippet", "")
+                pub_date = result.get("date", "Unknown")
+                last_updated = result.get("last_updated", "Unknown")
 
-        response = await llm.invoke(modified_query)
-
-        formatted = f"## Perplexity Research: {query}\n\n"
-        formatted += warning
-        formatted += response
+                formatted += f"### {i}. {title}\n"
+                formatted += f"**URL**: {url}\n"
+                formatted += f"**Published**: {pub_date}\n"
+                formatted += f"**Last Updated**: {last_updated}\n"
+                if snippet:
+                    formatted += f"**Snippet**: {snippet}\n"
+                formatted += "\n"
 
         # Save to file if output_dir specified
         if output_dir:
@@ -254,6 +198,8 @@ async def search_with_perplexity(
 
         return formatted
 
+    except httpx.HTTPStatusError as e:
+        return f"Perplexity API error: {e.response.status_code} - {e.response.text}"
     except Exception as e:
         return f"Perplexity search error: {str(e)}"
 
@@ -287,111 +233,26 @@ def create_search_mcp_tools(
         cutoff_timestamp = None
 
     @tool(
-        "exa_search",
-        """Search the web using Exa with date filtering support.
-
-        This tool searches the web and returns relevant results. For backtesting,
-        it will only return results published before the date cutoff.
-
-        Args:
-            query: The search query
-            num_results: Number of results to return (default 5)
-            include_domains: List of domains to include (optional)
-            exclude_domains: List of domains to exclude (optional)
-
-        Returns:
-            Formatted search results with titles, URLs, and highlights
-        """,
-        {
-            "query": str,
-            "num_results": int,
-            "include_domains": list,
-            "exclude_domains": list,
-        }
-    )
-    async def exa_search(args: Dict[str, Any]) -> Dict[str, Any]:
-        """Search using Exa API with date cutoff support."""
-        query = args.get("query", "")
-        num_results = args.get("num_results", 5)
-        include_domains = args.get("include_domains", [])
-        exclude_domains = args.get("exclude_domains", [])
-
-        if not query:
-            return {
-                "content": [{"type": "text", "text": "Error: query is required"}]
-            }
-
-        # Check for API key
-        if not os.getenv("EXA_API_KEY"):
-            return {
-                "content": [{"type": "text", "text": "Error: EXA_API_KEY not set"}]
-            }
-
-        try:
-            searcher = ExaSearcher(
-                include_text=False,
-                include_highlights=True,
-                num_results=num_results
-            )
-
-            # Create search input with date cutoff
-            search_input = SearchInput(
-                web_search_query=query,
-                highlight_query=query,
-                include_domains=include_domains or [],
-                exclude_domains=exclude_domains or [],
-                include_text=None,
-                start_published_date=None,
-                end_published_date=date_cutoff  # Apply cutoff for backtesting
-            )
-
-            results = await searcher.invoke(search_input)
-
-            # Format results
-            formatted = f"## Exa Search Results for: {query}\n\n"
-            if date_cutoff:
-                formatted += f"*Date cutoff: {date_cutoff.strftime('%Y-%m-%d')}*\n\n"
-
-            if not results:
-                formatted += "No results found.\n"
-            else:
-                for i, source in enumerate(results, 1):
-                    formatted += f"### {i}. {source.title or 'Untitled'}\n"
-                    formatted += f"**URL**: {source.url}\n"
-                    formatted += f"**Published**: {source.readable_publish_date}\n"
-                    if source.highlights:
-                        formatted += "**Highlights**:\n"
-                        for highlight in source.highlights[:3]:
-                            formatted += f"- {highlight[:300]}...\n"
-                    formatted += "\n"
-
-            # Save to file if output_dir specified
-            if output_dir:
-                search_file = output_dir / "research" / f"exa_search_{datetime.now().strftime('%H%M%S')}.md"
-                search_file.parent.mkdir(parents=True, exist_ok=True)
-                search_file.write_text(formatted)
-
-            return {"content": [{"type": "text", "text": formatted}]}
-
-        except Exception as e:
-            return {
-                "content": [{"type": "text", "text": f"Exa search error: {str(e)}"}]
-            }
-
-    @tool(
         "asknews_search",
-        """Search news using AskNews with date filtering support.
+        """Search news articles using AskNews API.
 
-        This tool searches recent and historical news. For backtesting,
-        it will only return articles published before the date cutoff.
+REQUIRED PARAMETERS:
+- query (string): The search query text. THIS PARAMETER IS REQUIRED - you must provide a search query.
 
-        Args:
-            query: The search query
-            n_articles: Number of articles to return (default 10)
-            historical: Whether to search historical archive (default True)
+OPTIONAL PARAMETERS:
+- n_articles (int): Number of articles to return. Default: 10. MAXIMUM: 10 (do not exceed this limit)
+- historical (bool): Search historical archives. Default: true
 
-        Returns:
-            Formatted news articles with titles, summaries, and sources
+EXAMPLE USAGE:
+  {"query": "Federal Reserve interest rates", "n_articles": 10}
+  {"query": "stock market earnings report", "historical": true}
+
+IMPORTANT:
+- DO NOT call this tool with an empty input like {}
+- DO NOT call without the required 'query' parameter
+- DO NOT request more than 10 articles
+
+This tool searches recent and historical news with date filtering for backtesting.
         """,
         {
             "query": str,
@@ -411,27 +272,23 @@ def create_search_mcp_tools(
             }
 
         # Check for API credentials
-        has_oauth = bool(os.getenv("ASKNEWS_CLIENT_ID") and os.getenv("ASKNEWS_SECRET"))
-        has_api_key = bool(os.getenv("ASKNEWS_API_KEY"))
+        client_id = os.getenv("ASKNEWS_CLIENT_ID")
+        client_secret = os.getenv("ASKNEWS_SECRET")
 
-        if not has_oauth and not has_api_key:
+        if not client_id or not client_secret:
             return {
                 "content": [{
                     "type": "text",
-                    "text": "Error: AskNews credentials not set. Need ASKNEWS_CLIENT_ID+ASKNEWS_SECRET or ASKNEWS_API_KEY"
+                    "text": "Error: AskNews credentials not set. Need ASKNEWS_CLIENT_ID and ASKNEWS_SECRET environment variables"
                 }]
             }
 
         try:
             from asknews_sdk import AsyncAskNewsSDK
 
-            # Initialize searcher
-            searcher = AskNewsSearcher()
-
             async with AsyncAskNewsSDK(
-                client_id=searcher.client_id,
-                client_secret=searcher.client_secret,
-                api_key=searcher.api_key,
+                client_id=client_id,
+                client_secret=client_secret,
                 scopes=set(["news"]),
             ) as ask:
                 # Build search parameters with date cutoff
@@ -450,8 +307,12 @@ def create_search_mcp_tools(
                     search_params["start_timestamp"] = start_timestamp
                     # Use 'nl' method for historical searching
                     search_params["method"] = "nl"
+                    # IMPORTANT: historical=True is required to search the archive database
+                    # Without it, AskNews only searches the hot 48-hour database
+                    search_params["historical"] = True
                 elif historical:
                     search_params["strategy"] = "news knowledge"
+                    search_params["historical"] = True
                 else:
                     search_params["strategy"] = "latest news"
 
@@ -489,65 +350,91 @@ def create_search_mcp_tools(
 
     @tool(
         "perplexity_search",
-        """Search using Perplexity AI for comprehensive research.
+        """Search the web using Perplexity Search API.
 
-        Note: Perplexity does not support strict date cutoffs. For backtesting,
-        use exa_search or asknews_search instead. This tool is best for
-        live forecasting where you need current information.
+REQUIRED PARAMETERS:
+- query (string): The search query text. THIS PARAMETER IS REQUIRED - you must provide a search query.
 
-        Args:
-            query: The research question or search query
-            detailed: Whether to request detailed response (default True)
+OPTIONAL PARAMETERS:
+- max_results (int): Number of results to return. Default: 10
 
-        Returns:
-            AI-synthesized answer with citations
+EXAMPLE USAGE:
+  {"query": "Federal Reserve monetary policy 2025", "max_results": 10}
+  {"query": "stock market analysis tech sector"}
+
+DO NOT call this tool with an empty query or without the query parameter.
+This tool searches the web with date filtering for backtesting when enabled.
         """,
         {
             "query": str,
-            "detailed": bool,
+            "max_results": int,
         }
     )
     async def perplexity_search(args: Dict[str, Any]) -> Dict[str, Any]:
-        """Search using Perplexity AI (no strict date cutoff support)."""
+        """Search using Perplexity Search API with date filtering."""
+        import httpx
+
         query = args.get("query", "")
-        detailed = args.get("detailed", True)
+        max_results = args.get("max_results", 10)
 
         if not query:
             return {
                 "content": [{"type": "text", "text": "Error: query is required"}]
             }
 
-        # Warn about date cutoff limitation
-        if date_cutoff:
-            warning = (
-                f"\n\n**Warning**: Perplexity does not support strict date cutoffs. "
-                f"For backtesting with cutoff {date_cutoff.strftime('%Y-%m-%d')}, "
-                f"consider using exa_search or asknews_search instead.\n\n"
-            )
-        else:
-            warning = ""
+        api_key = os.getenv("PERPLEXITY_API_KEY")
+        if not api_key:
+            return {
+                "content": [{"type": "text", "text": "Error: PERPLEXITY_API_KEY not set"}]
+            }
 
         try:
-            from forecasting_tools.ai_models.general_llm import GeneralLlm
+            # Build request payload
+            payload = {
+                "query": query,
+                "max_results": max_results,
+            }
 
-            # Use perplexity model via litellm
-            model = "perplexity/sonar-pro" if detailed else "perplexity/sonar"
-            llm = GeneralLlm(model=model)
-
-            # Add date context to query if cutoff specified
+            # Add date filter for backtesting (uses last_updated_before_filter)
+            # Format: %m/%d/%Y (e.g., "3/15/2024")
             if date_cutoff:
-                modified_query = (
-                    f"Based on information available before {date_cutoff.strftime('%B %d, %Y')}: "
-                    f"{query}"
+                payload["last_updated_before_filter"] = date_cutoff.strftime("%m/%d/%Y")
+
+            async with httpx.AsyncClient(timeout=60.0) as client:
+                response = await client.post(
+                    "https://api.perplexity.ai/search",
+                    headers={
+                        "Authorization": f"Bearer {api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json=payload,
                 )
+                response.raise_for_status()
+                data = response.json()
+
+            # Format results
+            formatted = f"## Perplexity Search Results for: {query}\n\n"
+            if date_cutoff:
+                formatted += f"*Date cutoff (last_updated_before): {date_cutoff.strftime('%Y-%m-%d')}*\n\n"
+
+            results = data.get("results", [])
+            if not results:
+                formatted += "No results found.\n"
             else:
-                modified_query = query
+                for i, result in enumerate(results[:max_results], 1):
+                    title = result.get("title", "Untitled")
+                    url = result.get("url", "")
+                    snippet = result.get("snippet", "")
+                    pub_date = result.get("date", "Unknown")
+                    last_updated = result.get("last_updated", "Unknown")
 
-            response = await llm.invoke(modified_query)
-
-            formatted = f"## Perplexity Research: {query}\n\n"
-            formatted += warning
-            formatted += response
+                    formatted += f"### {i}. {title}\n"
+                    formatted += f"**URL**: {url}\n"
+                    formatted += f"**Published**: {pub_date}\n"
+                    formatted += f"**Last Updated**: {last_updated}\n"
+                    if snippet:
+                        formatted += f"**Snippet**: {snippet}\n"
+                    formatted += "\n"
 
             # Save to file if output_dir specified
             if output_dir:
@@ -557,12 +444,18 @@ def create_search_mcp_tools(
 
             return {"content": [{"type": "text", "text": formatted}]}
 
+        except httpx.HTTPStatusError as e:
+            return {
+                "content": [{"type": "text", "text": f"Perplexity API error: {e.response.status_code} - {e.response.text}"}]
+            }
         except Exception as e:
             return {
                 "content": [{"type": "text", "text": f"Perplexity search error: {str(e)}"}]
             }
 
-    # Only return asknews and perplexity (no exa)
+    # Both asknews and perplexity now support date filtering for backtesting
+    # - AskNews: uses end_timestamp parameter
+    # - Perplexity: uses last_updated_before_filter parameter
     return [asknews_search, perplexity_search]
 
 

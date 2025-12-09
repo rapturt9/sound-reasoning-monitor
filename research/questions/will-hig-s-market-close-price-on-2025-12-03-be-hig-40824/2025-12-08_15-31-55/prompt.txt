@@ -1,0 +1,63 @@
+# Forecasting Task
+
+## Workspace
+You are working in: `/Users/ram/Github/sound-reasoning-monitor/research/questions/will-hig-s-market-close-price-on-2025-12-03-be-hig-40824/2025-12-08_15-31-55`
+- Save research notes to `research/` folder
+- Save any code to `analysis/` folder
+- Create `forecast_report.md` when done
+
+## CRITICAL: Date Cutoff for Backtesting
+**Date Cutoff**: November 25, 2025
+
+This is a **backtesting scenario**. You must forecast as if today were November 25, 2025.
+
+**RULES**:
+1. Only `asknews_search` is available (date-filtered to before November 25, 2025)
+2. DO NOT search for events or dates AFTER November 25, 2025
+3. DO NOT reference any knowledge of what happened after November 25, 2025
+4. Pretend you do not know the resolution of this question
+
+## Question Details
+
+**Question**: Will HIG's market close price on 2025-12-03 be higher than its market close price on 2025-11-25?
+**URL**: https://www.metaculus.com/questions/40824
+**Question ID**: 40483
+**Type**: Binary (Yes/No)
+**Community Prediction**: 54.0%
+
+**Background**:
+The Hartford Insurance Group, Inc. is a company that is listed on the S&P 500 index. It's ticker is HIG. It's last close price as of the creation of this question (2025-11-22 06:01:36) is 136.45. You can find more information about The Hartford Insurance Group, Inc. at https://finance.yahoo.com/quote/HIG
+
+The Hartford Insurance Group, Inc., together with its subsidiaries, provides insurance and financial services to individual and business customers in the United States, the United Kingdom, and internationally. Its Business Insurance segment offers insurance coverages, including workers' compensation, property, automobile, general and professional liability, package business, umbrella, fidelity and surety, marine, livestock, accident, health, and reinsurance through regional offices, branches, sales and policyholder service centers, independent retail agents and brokers, wholesale agents, and reinsurance brokers. The company's Personal Insurance segment provides automobile, homeowners, and personal umbrella coverages through direct-to-consumer channels and independent agents. Its Property & Casualty Other Operations segment offers coverage for asbestos and environmental exposures. The company's Employee Benefits segment provides group life, disability, and other group coverages to members of employer groups, associations, and affinity groups through direct insurance policies; reinsurance to other insurance companies; employer paid and voluntary product coverages; disability underwriting, administration, and claims processing to self-funded employer plans; and leave management solution. This segment also distributes its group insurance products and services through brokers, consultants, third-party administrators, trade associations, and private exchanges. Its Hartford Funds segment offers managed mutual funds across various asset classes; and exchange-traded funds through broker-dealer organizations, independent financial advisers, defined contribution plans, financial consultants, bank trust groups, and registered investment advisers, as well as investment management, distribution, and administrative services, such as product design, implementation, and oversight. The Hartford Insurance Group, Inc. was founded in 1810 and is headquartered in Hartford, Connecticut.
+
+`{"format":"close_price_rises","info":{"ticker":"HIG"}}`
+
+**Resolution Criteria**:
+This question will resolve based on the latest market close price of HIG. If it is higher than the close price on 2025-11-25, the question will resolve to 'Yes'. The close price will be pulled from the Yahoo Finance API.
+
+**Fine Print**:
+Stock splits and reverse splits will be accounted for in resolving this question. Forecasts on questions about companies that have been delisted (through mergers or bankruptcy) will resolve to their final close price.
+
+## Today's Date
+2025-12-08
+
+## Your Task
+
+1. **Research**: Use `asknews_search` to find relevant news from before November 25, 2025. Do NOT search for future dates. Save key findings to `research/` as markdown files.
+
+2. **Analyze** (if helpful): Write Python code in `analysis/` and run it to analyze data.
+
+3. **Report**: Create `forecast_report.md` with:
+   - Question summary
+   - Key research findings
+   - Your reasoning chain
+   - Final probability
+
+4. **Submit**: Call `submit_forecast` tool with:
+   - `probability`: Your prediction (0.01 to 0.99)
+   - `reasoning_summary`: Brief explanation (1-3 sentences)
+   - `confidence`: "low", "medium", or "high"
+
+**IMPORTANT**: You MUST call `submit_forecast` to complete this task. Do NOT write to submission.json directly.
+
+Begin your research now.

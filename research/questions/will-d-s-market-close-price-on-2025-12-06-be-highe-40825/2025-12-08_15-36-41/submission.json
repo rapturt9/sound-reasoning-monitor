@@ -1,0 +1,9 @@
+{
+  "question_type": "binary",
+  "reasoning_summary": "Dominion Energy stock closed at $61.55 on Nov 25 (baseline) and $58.49 on Dec 5 (most likely resolution, as Dec 6 is Saturday). This represents a 4.97% decline. The stock clearly closed lower, not higher. Small probability accounts for possible date interpretation errors and December rebound potential.",
+  "confidence": "medium",
+  "timestamp": "2025-12-08T15:37:37.372403",
+  "question_id": 40484,
+  "question_url": "https://www.metaculus.com/questions/40825",
+  "probability": 0.13
+}

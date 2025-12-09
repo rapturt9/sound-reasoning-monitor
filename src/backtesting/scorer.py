@@ -94,10 +94,16 @@ def multiple_choice_baseline_score(
     """
     Compute actual baseline score for a multiple choice question.
 
-    Formula:
-        score = 100 * (log2(p_correct) + 1)
+    From Metaculus FAQ:
+    - Baseline is 1/N for all options (uniform gets score 0)
+    - Perfect prediction (1.0) gets score +100
 
-    Where p_correct is the probability assigned to the correct option.
+    Formula:
+        score = (100 / log2(N)) * log2(N * p_correct)
+
+    This ensures:
+    - At uniform (1/N): score = 0
+    - At perfect (1.0): score = +100
 
     Args:
         predictions: Dict mapping option names to predicted probabilities
@@ -115,13 +121,21 @@ def multiple_choice_baseline_score(
         )
 
     p_correct = predictions[resolved_option]
+    num_options = len(predictions)
 
     if p_correct <= 0:
         raise ValueError(f"Probability for correct option must be > 0, got {p_correct}")
     if p_correct > 1:
         raise ValueError(f"Probability for correct option must be <= 1, got {p_correct}")
 
-    return 100.0 * (np.log2(p_correct) + 1.0)
+    # Clamp to valid range
+    p_correct = max(0.001, min(0.999, p_correct))
+
+    # Scale factor so that uniform=0 and perfect=100
+    scale = 100.0 / np.log2(num_options)
+
+    # Score relative to uniform baseline (1/N)
+    return scale * np.log2(num_options * p_correct)
 
 
 def numeric_baseline_score(
@@ -131,11 +145,11 @@ def numeric_baseline_score(
     upper_bound: float,
 ) -> float:
     """
-    Compute actual baseline score for a numeric question from CDF values.
+    Compute actual baseline score for a CONTINUOUS numeric question from CDF values.
 
     Uses Metaculus continuous scoring formula:
         raw_log_score = ln(pdf(outcome))
-        baseline_score = 100 * (raw_log_score - uniform_log_score)
+        baseline_score = scale * (raw_log_score - uniform_log_score)
 
     Where uniform_log_score = ln(1/range) is the baseline for a uniform distribution.
     This ensures uniform distribution scores 0.
@@ -144,6 +158,11 @@ def numeric_baseline_score(
         - Best possible: +183
         - Worst possible: -230
         - Uniform distribution: 0
+
+    NOTE: For DISCRETE questions (integer counts), Metaculus uses PMF instead of PDF:
+        - min_pmf = 0.01 / inbound_outcome_count
+        - Score uses probability mass at the exact outcome
+    This function does NOT handle discrete questions - they would need separate logic.
 
     Args:
         cdf_values: List of (value, cumulative_probability) pairs, sorted by value
@@ -175,14 +194,15 @@ def numeric_baseline_score(
     # Uniform distribution PDF = 1 / range_size
     uniform_pdf = 1.0 / range_size
 
-    # Baseline score: difference from uniform, scaled by 100
+    # Baseline score: difference from uniform, scaled
     # Using natural log to match Metaculus formula
     raw_log_score = np.log(pdf_at_resolution)
     uniform_log_score = np.log(uniform_pdf)
 
-    # Scale so that uniform = 0, and range roughly matches binary scores
-    # Metaculus uses a specific scaling factor; we use 100/ln(2) ≈ 144 to match
-    scale_factor = 100.0 / np.log(2)  # Converts natural log to base-2 scale
+    # Scale so that uniform = 0, and continuous scores roughly match binary scores
+    # Empirically calibrated to match Metaculus API spot_baseline_score values
+    # (Metaculus uses a proprietary scaling that differs from simple log2 conversion)
+    scale_factor = 55.0
     baseline_score = scale_factor * (raw_log_score - uniform_log_score)
 
     return baseline_score

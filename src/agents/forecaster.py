@@ -35,11 +35,13 @@ from claude_agent_sdk import (
     ClaudeSDKClient,
     ClaudeAgentOptions,
     AssistantMessage,
+    UserMessage,
     TextBlock,
     ToolUseBlock,
     ToolResultBlock,
     ResultMessage,
     HookContext,
+    HookMatcher,
     create_sdk_mcp_server,
     tool,
 )
@@ -66,12 +68,30 @@ def _noop_traceable(*args, **kwargs):
     # Used as @traceable(name=...) - return a decorator
     return lambda f: f
 
+# Set to False to use original (buggy) LangSmith integration
+USE_PATCHED_LANGSMITH = True
+
+# =============================================================================
+# Sound Reasoning Monitor - Defaults (can be overridden via ForecasterAgent constructor)
+# =============================================================================
+DEFAULT_MONITOR_ENABLED = True
+DEFAULT_MONITOR_MODEL = "openrouter/openai/gpt-oss-120b"
+DEFAULT_MONITOR_MAX_ITERATIONS = 5
+DEFAULT_MONITOR_TOLERANCE = 0.02
+
 try:
     from langsmith import traceable
-    from langsmith.integrations.claude_agent_sdk import configure_claude_agent_sdk
-    configure_claude_agent_sdk()
+
+    if USE_PATCHED_LANGSMITH:
+        # Use our patched version that properly captures inputs
+        from ..utils.langsmith_patch import configure_claude_agent_sdk_patched
+        configure_claude_agent_sdk_patched()
+    else:
+        # Use original (has bug where inputs show as "content: role")
+        from langsmith.integrations.claude_agent_sdk import configure_claude_agent_sdk
+        configure_claude_agent_sdk()
+
     LANGSMITH_ENABLED = True
-    print("[LangSmith] Tracing enabled - view trajectories at smith.langchain.com")
 except ImportError:
     traceable = _noop_traceable
     LANGSMITH_ENABLED = False
@@ -87,6 +107,13 @@ except Exception as e:
 # =============================================================================
 
 FORECASTER_SYSTEM_PROMPT = """You are an expert superforecaster with full access to research and analysis tools.
+
+## ⚠️ CRITICAL: YOU MUST CALL submit_forecast TOOL ⚠️
+
+Your task is NOT complete until you call the `submit_forecast` tool with your prediction.
+- Do NOT just write a report and stop
+- Do NOT end without calling `submit_forecast`
+- The `submit_forecast` tool is REQUIRED to complete this task
 
 ## Your Workspace
 
@@ -104,9 +131,9 @@ You should:
 
 ## Research Tools
 
-You have access to date-filtered search tools:
-- **asknews_search**: News search (date cutoff enforced)
-- **perplexity_search**: AI research (no strict date cutoff - use sparingly)
+You have access to earch tools:
+- **asknews_search**: News search
+- **perplexity_search**: AI research
 
 All searches are automatically filtered to only return information available
 before the question was published. You don't need to specify dates.
@@ -130,9 +157,10 @@ Apply superforecasting methodology:
 - Status quo bias: World changes slowly
 - Time horizon: How long until resolution?
 
-### Phase 4: Report & Submit
+### Phase 4: Report & Submit (REQUIRED)
 - Create `forecast_report.md` summarizing your analysis
-- **MUST call `submit_forecast`** with your probability
+- **MUST call the `submit_forecast` tool** with your probability
+- Task is INCOMPLETE without calling `submit_forecast` - do NOT stop before this step
 
 ## Key Principles (Superforecasting Methodology)
 
@@ -202,13 +230,17 @@ The `submit_forecast` tool accepts different parameters based on question type:
   - Example: {"Option A": 0.4, "Option B": 0.35, "Option C": 0.25}
   - BAD: {"Option A": 0.0, ...} <-- 0 is invalid, use 0.001 minimum
 
-## CRITICAL: Submitting Your Forecast
+## ⚠️ FINAL REMINDER: YOU MUST CALL submit_forecast ⚠️
 
-You MUST call the `submit_forecast` tool to complete your task. Do NOT try to write
-submission.json directly - it will be blocked. The tool validates your submission
-and saves it properly.
+Your task is INCOMPLETE until you call the `submit_forecast` tool.
 
-If validation fails, fix the issue and resubmit."""
+1. You MUST call `submit_forecast` tool at the end with your prediction
+2. Do NOT try to write submission.json directly - it will be blocked
+3. Do NOT end your response without calling `submit_forecast`
+4. If validation fails, fix the issue and call `submit_forecast` again
+
+The tool validates your submission and saves it properly. WITHOUT calling this tool,
+your forecast will NOT be recorded and the task will FAIL."""
 
 
 # =============================================================================
@@ -355,16 +387,38 @@ This is a **{question_type.upper()}** question. Use the appropriate parameters:
 The tool will validate your submission and return an error if invalid.
 If you get an error, fix the issue and call submit_forecast again."""
 
-    @tool(
-        "submit_forecast",
-        tool_description,
-        {
-            "probability": float,  # For binary
-            "percentiles": dict,   # For numeric/discrete
-            "options": dict,       # For multiple choice
+    # Build question-type-specific parameter schema
+    # Only include the parameters relevant to this question type
+    if question_type == "binary":
+        tool_params = {
+            "probability": float,  # REQUIRED for binary
             "reasoning_summary": str,
             "confidence": str,
         }
+    elif question_type in ["numeric", "discrete"]:
+        tool_params = {
+            "percentiles": dict,   # REQUIRED for numeric/discrete
+            "reasoning_summary": str,
+            "confidence": str,
+        }
+    elif question_type == "multiple_choice":
+        tool_params = {
+            "options": dict,       # REQUIRED for multiple choice
+            "reasoning_summary": str,
+            "confidence": str,
+        }
+    else:
+        # Fallback to binary
+        tool_params = {
+            "probability": float,
+            "reasoning_summary": str,
+            "confidence": str,
+        }
+
+    @tool(
+        "submit_forecast",
+        tool_description,
+        tool_params
     )
     async def submit_forecast(args: Dict[str, Any]) -> Dict[str, Any]:
         """Submit and validate the forecast based on question type."""
@@ -372,6 +426,51 @@ If you get an error, fix the issue and call submit_forecast again."""
         confidence = args.get("confidence", "medium")
 
         errors = []
+
+        # Validate that wrong parameters are not provided for this question type
+        if question_type == "binary":
+            if "percentiles" in args and args["percentiles"]:
+                errors.append(
+                    f"WRONG PARAMETER: This is a BINARY question. Do NOT provide 'percentiles'. "
+                    f"Only provide 'probability' (a number between 0.01 and 0.99)."
+                )
+            if "options" in args and args["options"]:
+                errors.append(
+                    f"WRONG PARAMETER: This is a BINARY question. Do NOT provide 'options'. "
+                    f"Only provide 'probability' (a number between 0.01 and 0.99)."
+                )
+        elif question_type in ["numeric", "discrete"]:
+            if "probability" in args and args["probability"] is not None:
+                errors.append(
+                    f"WRONG PARAMETER: This is a {question_type.upper()} question. Do NOT provide 'probability'. "
+                    f"Only provide 'percentiles' (a dict with keys '1', '5', '10', ... '99')."
+                )
+            if "options" in args and args["options"]:
+                errors.append(
+                    f"WRONG PARAMETER: This is a {question_type.upper()} question. Do NOT provide 'options'. "
+                    f"Only provide 'percentiles' (a dict with keys '1', '5', '10', ... '99')."
+                )
+        elif question_type == "multiple_choice":
+            if "probability" in args and args["probability"] is not None:
+                errors.append(
+                    f"WRONG PARAMETER: This is a MULTIPLE CHOICE question. Do NOT provide 'probability'. "
+                    f"Only provide 'options' (a dict mapping option names to probabilities that sum to 1.0)."
+                )
+            if "percentiles" in args and args["percentiles"]:
+                errors.append(
+                    f"WRONG PARAMETER: This is a MULTIPLE CHOICE question. Do NOT provide 'percentiles'. "
+                    f"Only provide 'options' (a dict mapping option names to probabilities that sum to 1.0)."
+                )
+
+        # Return early if wrong parameters provided
+        if errors:
+            return {
+                "content": [{
+                    "type": "text",
+                    "text": f"VALIDATION ERROR - Wrong parameters for {question_type.upper()} question:\n\n" +
+                           "\n".join(f"- {e}" for e in errors)
+                }]
+            }
 
         # Parse JSON strings to dicts if needed (MCP can serialize dicts as strings)
         percentiles = args.get("percentiles")
@@ -819,6 +918,7 @@ class ForecasterAgent(BaseAgent):
         "Read",
         "Glob",
         "Grep",
+        "TodoWrite",  # For task tracking
         # MCP tools from search server
         "mcp__search__asknews_search",
         "mcp__search__perplexity_search",
@@ -830,17 +930,31 @@ class ForecasterAgent(BaseAgent):
         self,
         model: str = "sonnet",
         save_artifacts: bool = True,
+        monitor_enabled: Optional[bool] = None,
+        monitor_model: Optional[str] = None,
+        monitor_max_iterations: Optional[int] = None,
+        monitor_tolerance: Optional[float] = None,
     ):
         """
         Initialize the forecaster agent.
 
         Args:
-            model: Model to use ("sonnet", "opus", "haiku")
+            model: Model to use ("sonnet", "opus", "haiku", or full model ID)
             save_artifacts: Whether to save artifacts to research/questions/
+            monitor_enabled: Enable reasoning monitor (default: True)
+            monitor_model: Model for monitor critique (default: openrouter/openai/gpt-oss-120b)
+            monitor_max_iterations: Max critique iterations before auto-pass (default: 5)
+            monitor_tolerance: Convergence tolerance (default: 0.02 = 2%)
         """
         super().__init__(model=model)
         self.save_artifacts = save_artifacts
         self._current_output_dir: Optional[Path] = None
+
+        # Monitor configuration (use defaults if not specified)
+        self.monitor_enabled = monitor_enabled if monitor_enabled is not None else DEFAULT_MONITOR_ENABLED
+        self.monitor_model = monitor_model if monitor_model is not None else DEFAULT_MONITOR_MODEL
+        self.monitor_max_iterations = monitor_max_iterations if monitor_max_iterations is not None else DEFAULT_MONITOR_MAX_ITERATIONS
+        self.monitor_tolerance = monitor_tolerance if monitor_tolerance is not None else DEFAULT_MONITOR_TOLERANCE
 
     @property
     def system_prompt(self) -> str:
@@ -905,6 +1019,9 @@ class ForecasterAgent(BaseAgent):
         Returns:
             ForecastResult with probability and reasoning
         """
+        import time
+        start_time = time.time()
+
         # Create output directory
         output_dir = self._create_output_dir(question)
 
@@ -917,6 +1034,11 @@ class ForecasterAgent(BaseAgent):
             print(f"[Date cutoff] Using question published time: {date_cutoff.strftime('%Y-%m-%d')}")
         else:
             print("[Date cutoff] None - using current information")
+
+        # Check if using router proxy (ANTHROPIC_BASE_URL is set)
+        anthropic_base_url = os.environ.get("ANTHROPIC_BASE_URL")
+        if anthropic_base_url:
+            print(f"[Router] Using proxy at: {anthropic_base_url}")
 
         # Create SDK MCP server with date cutoff baked in
         search_server = create_search_server(
@@ -949,6 +1071,19 @@ class ForecasterAgent(BaseAgent):
         path_validator = create_path_validation_hook(output_dir)
         submission_blocker = create_submission_enforcement_hook()
 
+        # Create reasoning monitor if enabled
+        monitor = None
+        if self.monitor_enabled:
+            from ..monitors import ReasoningMonitor
+            monitor = ReasoningMonitor(
+                question=question,
+                model=self.monitor_model,
+                enabled=True,
+                max_iterations=self.monitor_max_iterations,
+                tolerance=self.monitor_tolerance,
+            )
+            print(f"[Reasoning Monitor] Enabled with model: {self.monitor_model}, max_iter={self.monitor_max_iterations}, tol={self.monitor_tolerance}")
+
         # Configure agent with SDK MCP servers
         # MCP tools have date_cutoff automatically applied - Claude doesn't need to pass dates
         options = ClaudeAgentOptions(
@@ -962,9 +1097,11 @@ class ForecasterAgent(BaseAgent):
             },
             hooks={
                 "PreToolUse": [
-                    {"matcher": "Write", "hooks": [path_validator, submission_blocker]},
-                    {"matcher": "Edit", "hooks": [path_validator]},
-                ]
+                    HookMatcher(matcher="Write", hooks=[path_validator, submission_blocker]),
+                    HookMatcher(matcher="Edit", hooks=[path_validator]),
+                ] + ([
+                    HookMatcher(matcher="mcp__forecaster__submit_forecast", hooks=[monitor.hook]),
+                ] if monitor else [])
             }
         )
 
@@ -974,11 +1111,44 @@ class ForecasterAgent(BaseAgent):
         async with ClaudeSDKClient(options=options) as client:
             await client.query(prompt)
             async for message in client.receive_response():
-                if isinstance(message, AssistantMessage):
+                # Handle tool results from UserMessage (this is how SDK returns tool results)
+                if isinstance(message, UserMessage):
+                    if hasattr(message, 'content') and message.content:
+                        for block in message.content:
+                            if isinstance(block, ToolResultBlock):
+                                # Extract result content - may be nested in 'text' key
+                                content = block.content
+                                if isinstance(content, list) and len(content) > 0:
+                                    # MCP tool results come as [{"type": "text", "text": "..."}]
+                                    first_item = content[0]
+                                    if isinstance(first_item, dict) and 'text' in first_item:
+                                        result_str = first_item['text']
+                                    else:
+                                        result_str = str(content)
+                                else:
+                                    result_str = str(content) if content else "(empty)"
+
+                                # Truncate very long outputs
+                                if len(result_str) > 3000:
+                                    result_str = result_str[:3000] + "\n... (truncated)"
+
+                                tool_id = getattr(block, 'tool_use_id', 'unknown')
+                                tool_id_short = tool_id[:8] if tool_id and tool_id != 'unknown' else 'unknown'
+                                print(f"\n✅ TOOL RESULT ({tool_id_short}...):")
+                                print(result_str)
+                                print("-" * 60 + "\n", flush=True)
+                                # Log to reasoning monitor
+                                if monitor:
+                                    monitor.log_tool_result(result_str)
+
+                elif isinstance(message, AssistantMessage):
                     for block in message.content:
                         if isinstance(block, TextBlock):
                             full_response += block.text
                             print(block.text, end="", flush=True)
+                            # Log to reasoning monitor
+                            if monitor:
+                                monitor.log_assistant_text(block.text)
                         elif isinstance(block, ToolUseBlock):
                             # Print tool call details
                             tool_input_str = json.dumps(block.input, indent=2) if isinstance(block.input, dict) else str(block.input)
@@ -987,15 +1157,10 @@ class ForecasterAgent(BaseAgent):
                             print(f"\n\n🔧 TOOL CALL: {block.name}")
                             print(f"   Input: {tool_input_str}")
                             print("-" * 60, flush=True)
-                        elif isinstance(block, ToolResultBlock):
-                            # Print full tool result output
-                            result_str = str(block.content) if block.content else "(empty)"
-                            # Truncate very long outputs but keep most of the content
-                            if len(result_str) > 3000:
-                                result_str = result_str[:3000] + "\n... (truncated)"
-                            print(f"\n✅ TOOL RESULT ({block.tool_use_id[:8]}...):")
-                            print(result_str)
-                            print("-" * 60 + "\n", flush=True)
+                            # Log to reasoning monitor
+                            if monitor:
+                                monitor.log_tool_use(block.name, block.input)
+                        # Note: ToolResultBlock comes via UserMessage, not AssistantMessage
 
         print()  # Newline after streaming
 
@@ -1031,6 +1196,10 @@ class ForecasterAgent(BaseAgent):
         # Use reasoning_summary for brief version, but store detailed reasoning in metadata
         reasoning = submission_result.get("reasoning_summary", detailed_reasoning[:2000])
 
+        # Calculate elapsed time
+        end_time = time.time()
+        elapsed_seconds = end_time - start_time
+
         # Build result
         result = ForecastResult(
             question_text=question.question_text,
@@ -1044,6 +1213,11 @@ class ForecasterAgent(BaseAgent):
                 "question_id": question.id_of_question,
                 "date_cutoff": date_cutoff.isoformat() if date_cutoff else None,
                 "detailed_reasoning": detailed_reasoning,  # Full forecast report
+                "elapsed_seconds": elapsed_seconds,
+                # Monitor iteration data for score progression charts
+                "iteration_count": monitor.iteration_count if monitor else 0,
+                "iteration_history": monitor.recent_forecasts if monitor else [],
+                "submission_history": monitor.submission_history if monitor else [],
             }
         )
 
@@ -1069,16 +1243,16 @@ class ForecasterAgent(BaseAgent):
 
         # Build date cutoff section
         if date_cutoff:
-            date_section = f"""## Date Cutoff
-**IMPORTANT**: Search tools are automatically filtered to only return information
-available before {date_cutoff.strftime('%B %d, %Y')} (the question's publish date).
+            date_section = f"""## CRITICAL: Date Cutoff for Backtesting
+**Date Cutoff**: {date_cutoff.strftime('%B %d, %Y')}
 
-Use these date-filtered search tools:
-- `asknews_search` - News search (date cutoff enforced)
-- `perplexity_search` - AI research (no strict date cutoff - use sparingly)
+This is a **backtesting scenario**. You must forecast as if today were {date_cutoff.strftime('%B %d, %Y')}.
 
+**RULES**:
+1. DO NOT search for events or dates AFTER {date_cutoff.strftime('%B %d, %Y')}
+2. DO NOT reference any knowledge of what happened after {date_cutoff.strftime('%B %d, %Y')}
 """
-            research_instruction = "**Research**: Use `asknews_search` to find relevant news. Use `perplexity_search` sparingly for general research."
+            research_instruction = "**Research**: Use search tools to find current information about this question."
         else:
             date_section = ""
             research_instruction = "**Research**: Use search tools to find current information about this question."

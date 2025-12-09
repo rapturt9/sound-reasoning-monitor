@@ -1,0 +1,52 @@
+# Forecasting Task
+
+## Workspace
+You are working in: `/Users/ram/Github/sound-reasoning-monitor/research/questions/will-d-s-market-close-price-on-2025-12-06-be-highe-40825/2025-12-08_15-44-58`
+- Save research notes to `research/` folder
+- Save any code to `analysis/` folder
+- Create `forecast_report.md` when done
+
+## Question Details
+
+**Question**: Will D's market close price on 2025-12-06 be higher than its market close price on 2025-11-25?
+**URL**: https://www.metaculus.com/questions/40825
+**Question ID**: 40484
+**Type**: Binary (Yes/No)
+**Community Prediction**: 52.0%
+
+**Background**:
+Dominion Energy, Inc. is a company that is listed on the S&P 500 index. It's ticker is D. It's last close price as of the creation of this question (2025-11-22 06:01:21) is 61.47. You can find more information about Dominion Energy, Inc. at https://finance.yahoo.com/quote/D
+
+Dominion Energy, Inc. provides regulated electricity and natural gas services in the United States. It operates through Dominion Energy Virginia, Dominion Energy South Carolina, and Contracted Energy segments. The Dominion Energy Virginia segment engages in the generation, distribution, and transmission of electricity to approximately 2.8 million residential, commercial, industrial, and governmental customers in Virginia and North Carolina. The Dominion Energy South Carolina segment generates, transmits, and distributes electricity to approximately 0.8 million customers in the central, southern, and southwestern portions of South Carolina; and distributes natural gas to approximately 0.5 million residential, commercial, and industrial customers in South Carolina. The Contracted Energy segment is involved in the nonregulated long-term contracted renewable electric generation fleet and renewable natural gas facility. As of December 31, 2024, the company's portfolio of assets included approximately 30.3 GW of electric generating capacity, 10,600 miles of electric transmission lines, and 79,700 miles of electric distribution lines. The company was formerly known as Dominion Resources, Inc. Dominion Energy, Inc. was incorporated in 1983 and is headquartered in Richmond, Virginia.
+
+`{"format":"close_price_rises","info":{"ticker":"D"}}`
+
+**Resolution Criteria**:
+This question will resolve based on the latest market close price of D. If it is higher than the close price on 2025-11-25, the question will resolve to 'Yes'. The close price will be pulled from the Yahoo Finance API.
+
+**Fine Print**:
+Stock splits and reverse splits will be accounted for in resolving this question. Forecasts on questions about companies that have been delisted (through mergers or bankruptcy) will resolve to their final close price.
+
+## Today's Date
+2025-12-08
+
+## Your Task
+
+1. **Research**: Use search tools to find current information about this question. Save key findings to `research/` as markdown files.
+
+2. **Analyze** (if helpful): Write Python code in `analysis/` and run it to analyze data.
+
+3. **Report**: Create `forecast_report.md` with:
+   - Question summary
+   - Key research findings
+   - Your reasoning chain
+   - Final probability
+
+4. **Submit**: Call `submit_forecast` tool with:
+   - `probability`: Your prediction (0.01 to 0.99)
+   - `reasoning_summary`: Brief explanation (1-3 sentences)
+   - `confidence`: "low", "medium", or "high"
+
+**IMPORTANT**: You MUST call `submit_forecast` to complete this task. Do NOT write to submission.json directly.
+
+Begin your research now.
