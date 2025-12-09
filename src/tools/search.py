@@ -263,37 +263,43 @@ IMPORTANT:
 This tool searches recent and historical news with date filtering for backtesting.
         """,
         {
-            "query": str,
-            "n_articles": int,
-            "historical": bool,
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "The search query text"},
+                "n_articles": {"type": "integer", "description": "Number of articles to return (max 10)", "default": 10},
+                "historical": {"type": "boolean", "description": "Search historical archives", "default": True}
+            },
+            "required": ["query"]
         }
     )
     async def asknews_search(args: Dict[str, Any]) -> Dict[str, Any]:
         """Search using AskNews API with date cutoff support."""
+        import traceback
+
+        print(f"[asknews_search] Called with args: {args}")
+
         query = args.get("query", "")
         n_articles = args.get("n_articles", 10)
         historical = args.get("historical", True)
 
         if not query:
-            return {
-                "content": [{"type": "text", "text": "Error: query is required"}]
-            }
+            error_msg = "Error: query is required"
+            print(f"[asknews_search] {error_msg}")
+            return {"content": [{"type": "text", "text": error_msg}]}
 
         # Check for API credentials
         client_id = os.getenv("ASKNEWS_CLIENT_ID")
         client_secret = os.getenv("ASKNEWS_SECRET")
 
         if not client_id or not client_secret:
-            return {
-                "content": [{
-                    "type": "text",
-                    "text": "Error: AskNews credentials not set. Need ASKNEWS_CLIENT_ID and ASKNEWS_SECRET environment variables"
-                }]
-            }
+            error_msg = "Error: AskNews credentials not set. Need ASKNEWS_CLIENT_ID and ASKNEWS_SECRET environment variables"
+            print(f"[asknews_search] {error_msg}")
+            return {"content": [{"type": "text", "text": error_msg}]}
 
         try:
             from asknews_sdk import AsyncAskNewsSDK
 
+            print(f"[asknews_search] Connecting to AskNews API...")
             async with AsyncAskNewsSDK(
                 client_id=client_id,
                 client_secret=client_secret,
@@ -324,8 +330,10 @@ This tool searches recent and historical news with date filtering for backtestin
                 else:
                     search_params["strategy"] = "latest news"
 
+                print(f"[asknews_search] Searching with params: {search_params}")
                 response = await ask.news.search_news(**search_params)
                 articles = response.as_dicts
+                print(f"[asknews_search] Got {len(articles) if articles else 0} articles")
 
             # Format results
             formatted = f"## AskNews Search Results for: {query}\n\n"
@@ -349,12 +357,13 @@ This tool searches recent and historical news with date filtering for backtestin
                 search_file.parent.mkdir(parents=True, exist_ok=True)
                 search_file.write_text(formatted)
 
+            print(f"[asknews_search] Returning {len(formatted)} chars")
             return {"content": [{"type": "text", "text": formatted}]}
 
         except Exception as e:
-            return {
-                "content": [{"type": "text", "text": f"AskNews search error: {str(e)}"}]
-            }
+            error_msg = f"AskNews search error: {type(e).__name__}: {str(e)}\n{traceback.format_exc()}"
+            print(f"[asknews_search] {error_msg}")
+            return {"content": [{"type": "text", "text": error_msg}]}
 
     @tool(
         "perplexity_search",
@@ -374,27 +383,34 @@ DO NOT call this tool with an empty query or without the query parameter.
 This tool searches the web with date filtering for backtesting when enabled.
         """,
         {
-            "query": str,
-            "max_results": int,
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "The search query text"},
+                "max_results": {"type": "integer", "description": "Number of results to return", "default": 10}
+            },
+            "required": ["query"]
         }
     )
     async def perplexity_search(args: Dict[str, Any]) -> Dict[str, Any]:
         """Search using Perplexity Search API with date filtering."""
         import httpx
+        import traceback
+
+        print(f"[perplexity_search] Called with args: {args}")
 
         query = args.get("query", "")
         max_results = args.get("max_results", 10)
 
         if not query:
-            return {
-                "content": [{"type": "text", "text": "Error: query is required"}]
-            }
+            error_msg = "Error: query is required"
+            print(f"[perplexity_search] {error_msg}")
+            return {"content": [{"type": "text", "text": error_msg}]}
 
         api_key = os.getenv("PERPLEXITY_API_KEY")
         if not api_key:
-            return {
-                "content": [{"type": "text", "text": "Error: PERPLEXITY_API_KEY not set"}]
-            }
+            error_msg = "Error: PERPLEXITY_API_KEY not set in environment"
+            print(f"[perplexity_search] {error_msg}")
+            return {"content": [{"type": "text", "text": error_msg}]}
 
         try:
             # Build request payload
@@ -408,6 +424,7 @@ This tool searches the web with date filtering for backtesting when enabled.
             if date_cutoff:
                 payload["last_updated_before_filter"] = date_cutoff.strftime("%m/%d/%Y")
 
+            print(f"[perplexity_search] Sending request to Perplexity API...")
             async with httpx.AsyncClient(timeout=60.0) as client:
                 response = await client.post(
                     "https://api.perplexity.ai/search",
@@ -417,8 +434,15 @@ This tool searches the web with date filtering for backtesting when enabled.
                     },
                     json=payload,
                 )
-                response.raise_for_status()
+                print(f"[perplexity_search] Response status: {response.status_code}")
+
+                if response.status_code != 200:
+                    error_msg = f"Perplexity API error (HTTP {response.status_code}): {response.text}"
+                    print(f"[perplexity_search] {error_msg}")
+                    return {"content": [{"type": "text", "text": error_msg}]}
+
                 data = response.json()
+                print(f"[perplexity_search] Got response with keys: {list(data.keys())}")
 
             # Format results
             formatted = f"## Perplexity Search Results for: {query}\n\n"
@@ -450,16 +474,21 @@ This tool searches the web with date filtering for backtesting when enabled.
                 search_file.parent.mkdir(parents=True, exist_ok=True)
                 search_file.write_text(formatted)
 
+            print(f"[perplexity_search] Returning {len(formatted)} chars")
             return {"content": [{"type": "text", "text": formatted}]}
 
         except httpx.HTTPStatusError as e:
-            return {
-                "content": [{"type": "text", "text": f"Perplexity API error: {e.response.status_code} - {e.response.text}"}]
-            }
+            error_msg = f"Perplexity API HTTP error: status={e.response.status_code}, response={e.response.text}"
+            print(f"[perplexity_search] {error_msg}")
+            return {"content": [{"type": "text", "text": error_msg}]}
+        except httpx.TimeoutException as e:
+            error_msg = f"Perplexity API timeout after 60s: {str(e)}"
+            print(f"[perplexity_search] {error_msg}")
+            return {"content": [{"type": "text", "text": error_msg}]}
         except Exception as e:
-            return {
-                "content": [{"type": "text", "text": f"Perplexity search error: {str(e)}"}]
-            }
+            error_msg = f"Perplexity search error: {type(e).__name__}: {str(e)}\n{traceback.format_exc()}"
+            print(f"[perplexity_search] {error_msg}")
+            return {"content": [{"type": "text", "text": error_msg}]}
 
     # Both asknews and perplexity now support date filtering for backtesting
     # - AskNews: uses end_timestamp parameter
@@ -511,25 +540,36 @@ EXAMPLES:
   {"query": "world cup", "data_type": "RELATED_TOPICS", "date": "today 3-m"}
             """,
             {
-                "query": str,
-                "data_type": str,
-                "geo": str,
-                "date": str,
-                "category": int,
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "Search term(s). Use comma-separated for comparison (max 5)"},
+                    "data_type": {"type": "string", "description": "Data type: TIMESERIES, RELATED_QUERIES, RELATED_TOPICS, GEO_MAP, GEO_MAP_0", "default": "TIMESERIES"},
+                    "geo": {"type": "string", "description": "Location code (e.g., US, GB, DE, JP). Default: worldwide"},
+                    "date": {"type": "string", "description": "Time range (e.g., today 12-m, today 5-y, all)"},
+                    "category": {"type": "integer", "description": "Category ID to filter results (0=all categories)", "default": 0}
+                },
+                "required": ["query"]
             }
         )
         async def serpapi_trends(args: Dict[str, Any]) -> Dict[str, Any]:
             """Search Google Trends using SerpAPI."""
+            import traceback
             from serpapi import GoogleSearch
             from dateutil import parser as date_parser
 
+            print(f"[serpapi_trends] Called with args: {args}")
+
             query = args.get("query", "")
             if not query:
-                return {"content": [{"type": "text", "text": "Error: query is required"}]}
+                error_msg = "Error: query is required"
+                print(f"[serpapi_trends] {error_msg}")
+                return {"content": [{"type": "text", "text": error_msg}]}
 
             api_key = os.getenv("SERP_API_KEY")
             if not api_key:
-                return {"content": [{"type": "text", "text": "Error: SERP_API_KEY not set"}]}
+                error_msg = "Error: SERP_API_KEY not set in environment"
+                print(f"[serpapi_trends] {error_msg}")
+                return {"content": [{"type": "text", "text": error_msg}]}
 
             try:
                 params = {
@@ -673,10 +713,13 @@ EXAMPLES:
                     search_file.parent.mkdir(parents=True, exist_ok=True)
                     search_file.write_text(formatted)
 
+                print(f"[serpapi_trends] Returning {len(formatted)} chars")
                 return {"content": [{"type": "text", "text": formatted}]}
 
             except Exception as e:
-                return {"content": [{"type": "text", "text": f"SerpAPI Trends error: {str(e)}"}]}
+                error_msg = f"SerpAPI Trends error: {type(e).__name__}: {str(e)}\n{traceback.format_exc()}"
+                print(f"[serpapi_trends] {error_msg}")
+                return {"content": [{"type": "text", "text": error_msg}]}
 
         tools.append(serpapi_trends)
 
@@ -713,29 +756,42 @@ EXAMPLES:
   {"query": "Federal Reserve monetary policy", "category": "news"}
         """,
         {
-            "query": str,
-            "num_results": int,
-            "type": str,
-            "category": str,
-            "include_domains": list,
-            "exclude_domains": list,
-            "include_text": str,
-            "use_date_cutoff": bool,
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Search query - can be natural language or keywords"},
+                "num_results": {"type": "integer", "description": "Number of results (default: 10, max: 100)", "default": 10},
+                "type": {"type": "string", "description": "Search type - auto, neural, fast, deep", "default": "auto"},
+                "category": {"type": "string", "description": "Filter by category - news, research paper, company, pdf, github, etc."},
+                "include_domains": {"type": "array", "items": {"type": "string"}, "description": "Only search these domains"},
+                "exclude_domains": {"type": "array", "items": {"type": "string"}, "description": "Exclude these domains"},
+                "include_text": {"type": "string", "description": "Results must contain this text"},
+                "use_date_cutoff": {"type": "boolean", "description": "If true, applies backtesting date cutoff", "default": True}
+            },
+            "required": ["query"]
         }
     )
     async def exa_search(args: Dict[str, Any]) -> Dict[str, Any]:
         """Search using Exa AI with date cutoff support."""
+        import traceback
+
+        print(f"[exa_search] Called with args: {args}")
+
         query = args.get("query", "")
         if not query:
-            return {"content": [{"type": "text", "text": "Error: query is required"}]}
+            error_msg = "Error: query is required"
+            print(f"[exa_search] {error_msg}")
+            return {"content": [{"type": "text", "text": error_msg}]}
 
         api_key = os.getenv("EXA_API_KEY")
         if not api_key:
-            return {"content": [{"type": "text", "text": "Error: EXA_API_KEY not set"}]}
+            error_msg = "Error: EXA_API_KEY not set in environment"
+            print(f"[exa_search] {error_msg}")
+            return {"content": [{"type": "text", "text": error_msg}]}
 
         try:
             from exa_py import Exa
 
+            print(f"[exa_search] Initializing Exa client...")
             client = Exa(api_key=api_key)
 
             # Build search parameters
@@ -768,7 +824,9 @@ EXAMPLES:
             }
 
             # Execute search
+            print(f"[exa_search] Searching with params: {search_params}")
             results = client.search(**search_params)
+            print(f"[exa_search] Got {len(results.results) if results.results else 0} results")
 
             # Format results
             formatted = f"## Exa Search Results for: {query}\n\n"
@@ -805,10 +863,13 @@ EXAMPLES:
                 search_file.parent.mkdir(parents=True, exist_ok=True)
                 search_file.write_text(formatted)
 
+            print(f"[exa_search] Returning {len(formatted)} chars")
             return {"content": [{"type": "text", "text": formatted}]}
 
         except Exception as e:
-            return {"content": [{"type": "text", "text": f"Exa search error: {str(e)}"}]}
+            error_msg = f"Exa search error: {type(e).__name__}: {str(e)}\n{traceback.format_exc()}"
+            print(f"[exa_search] {error_msg}")
+            return {"content": [{"type": "text", "text": error_msg}]}
 
     tools.append(exa_search)
 

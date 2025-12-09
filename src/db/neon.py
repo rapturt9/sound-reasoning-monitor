@@ -81,12 +81,18 @@ async def save_monitor_call(
     if not pool:
         return None
 
-    # Build LangSmith URL if we have the run ID
+    # Build LangSmith URL - try to get from RunTree.get_url() for correct format
     langsmith_url = None
     if langsmith_run_id:
-        # Get project from env or parameter
-        project = langsmith_project or os.getenv("LANGSMITH_PROJECT", "default")
-        langsmith_url = f"https://smith.langchain.com/public/{langsmith_run_id}/r"
+        try:
+            from ..utils.langsmith_patch import _parent_run_tree
+            if _parent_run_tree and hasattr(_parent_run_tree, 'get_url'):
+                langsmith_url = _parent_run_tree.get_url()
+        except Exception:
+            pass
+        # Fallback to manual construction if get_url() didn't work
+        if not langsmith_url:
+            langsmith_url = f"https://smith.langchain.com/public/{langsmith_run_id}/r"
 
     try:
         async with pool.acquire() as conn:

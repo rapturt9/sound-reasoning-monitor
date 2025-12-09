@@ -26,16 +26,15 @@ class BaseAgent(ABC):
         self.model = model
 
     @abstractmethod
-    async def run(self, prompt: str, **kwargs) -> str:
+    async def run(self, **kwargs) -> Any:
         """
-        Run the agent with the given prompt.
+        Run the agent.
 
         Args:
-            prompt: The prompt to send to the agent
-            **kwargs: Additional arguments
+            **kwargs: Agent-specific arguments
 
         Returns:
-            Agent response text
+            Agent-specific result
         """
         pass
 

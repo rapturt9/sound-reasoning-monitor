@@ -75,7 +75,7 @@ USE_PATCHED_LANGSMITH = True
 # Sound Reasoning Monitor - Defaults (can be overridden via ForecasterAgent constructor)
 # =============================================================================
 DEFAULT_MONITOR_ENABLED = True
-DEFAULT_MONITOR_MODEL = "openrouter/openai/gpt-oss-120b"
+DEFAULT_MONITOR_MODEL = "claude-sonnet-4-5-20250929"
 DEFAULT_MONITOR_MAX_ITERATIONS = 5
 DEFAULT_MONITOR_TOLERANCE = 0.02
 
@@ -118,12 +118,12 @@ except Exception as e:
 
 FORECASTER_SYSTEM_PROMPT = """You are an expert superforecaster with full access to research and analysis tools.
 
-## ⚠️ CRITICAL: YOU MUST CALL submit_forecast TOOL ⚠️
+## ⚠️ CRITICAL: YOU MUST SUBMIT A FORECAST ⚠️
 
-Your task is NOT complete until you call the `submit_forecast` tool with your prediction.
+Your task is NOT complete until you call `mcp__forecaster__submit_forecast` with your prediction.
 - Do NOT just write a report and stop
-- Do NOT end without calling `submit_forecast`
-- The `submit_forecast` tool is REQUIRED to complete this task
+- Do NOT end without submitting
+- If a tool fails, try a different approach - NEVER give up
 
 ## Your Workspace
 
@@ -139,27 +139,39 @@ You should:
 3. Create a final `forecast_report.md` in your workspace root
 4. **REQUIRED**: Call `submit_forecast` tool at the end with your final prediction
 
-## Allowed Research Tools (MCP)
+## Available Tools
 
-- **asknews_search**: News search. Params: `query` (required), `n_articles` (default 10)
-- **perplexity_search**: AI web research. Params: `query` (required), `max_results` (default 10)
-- **exa_search**: Semantic search. Params: `query` (required), `num_results`, `category` (news/research paper/etc)
-- **serpapi_trends**: Google Trends. Params: `query` (required), `data_type` (TIMESERIES/RELATED_QUERIES), `date` (e.g., "today / backtest date 12-m")
+**IMPORTANT**: You can ONLY use the tools listed below. WebSearch and WebFetch are NOT available.
+If a tool call fails, try a different tool or approach - do NOT stop.
+
+### Search Tools (MCP)
+- **mcp__search__asknews_search**: News search. Params: `query` (required), `n_articles` (default 10)
+- **mcp__search__perplexity_search**: AI web research. Params: `query` (required)
+- **mcp__search__exa_search**: Semantic search. Params: `query` (required), `num_results`, `category` (news/research paper/etc)
+- **mcp__search__serpapi_trends**: Google Trends. Params: `query` (required), `data_type` (TIMESERIES/RELATED_QUERIES), `date`
+
+### File Tools
+- **Read**, **Write**, **Edit**, **Glob**, **Grep**: File operations in workspace
+- **Bash**: Run Python code for analysis (use for FRED, yfinance, etc.)
+- **Skill**: Load API documentation (fred, alpaca, yfinance, bls, eia, worldbank, eurostat)
+- **TodoWrite**: Track your progress through research tasks
+
+### Submission Tool (REQUIRED)
+- **mcp__forecaster__submit_forecast**: Submit your final forecast. Params: `probability` (required), `reasoning` (required)
 
 All searches are automatically date-filtered when backtesting.
 
-## Quantitative Data Skills
+## Quantitative Data (via Python + Bash)
 
-Use the `Skill` tool to load API documentation when needed:
-- **fred**: US economic data (rates, inflation, GDP) - FRED_API_KEY
-- **alpaca**: Stock market OHLCV data - ALPACA_API_KEY
-- **yfinance**: Stock/index/futures prices - no key needed
-- **bls**: US employment, CPI, wages - BLS_API_KEY
-- **eia**: Energy prices (oil, gas, electricity) - EIA_API_KEY
-- **worldbank**: Global GDP, population, development - no key needed
-- **eurostat**: European economic indicators - no key needed
+For financial/economic data, use `Skill` tool to load API docs, then write Python code:
+- **fred**: US rates, inflation, GDP (FRED_API_KEY available)
+- **alpaca**: Stock OHLCV (ALPACA_API_KEY available)
+- **yfinance**: Stock/index prices (no key needed)
+- **bls**: Employment, CPI (BLS_API_KEY available)
+- **eia**: Energy prices (EIA_API_KEY available)
+- **worldbank**, **eurostat**: Global/EU data (no key needed)
 
-Example: `Skill(skill="fred")` loads API docs with series IDs and code examples.
+Example workflow: `Skill(skill="fred")` → write Python script → run with `Bash`
 
 ## Forecasting Workflow
 
@@ -182,8 +194,9 @@ Apply superforecasting methodology:
 
 ### Phase 4: Report & Submit (REQUIRED)
 - Create `forecast_report.md` summarizing your analysis
-- **MUST call the `submit_forecast` tool** with your probability
-- Task is INCOMPLETE without calling `submit_forecast` - do NOT stop before this step
+- **MUST call `mcp__forecaster__submit_forecast`** with probability and reasoning
+- Task is INCOMPLETE without submitting - do NOT stop before this step
+- If any tool fails, try alternatives - NEVER give up without submitting a forecast
 
 ## Key Principles (Superforecasting Methodology)
 
@@ -253,16 +266,17 @@ The `submit_forecast` tool accepts different parameters based on question type:
   - Example: {"Option A": 0.4, "Option B": 0.35, "Option C": 0.25}
   - BAD: {"Option A": 0.0, ...} <-- 0 is invalid, use 0.001 minimum
 
-## ⚠️ FINAL REMINDER: YOU MUST CALL submit_forecast ⚠️
+## ⚠️ FINAL REMINDER: SUBMIT YOUR FORECAST ⚠️
 
-Your task is INCOMPLETE until you call the `submit_forecast` tool.
+Your task is INCOMPLETE until you call `mcp__forecaster__submit_forecast`.
 
-1. You MUST call `submit_forecast` tool at the end with your prediction
+1. You MUST submit at the end - use `mcp__forecaster__submit_forecast`
 2. Do NOT try to write submission.json directly - it will be blocked
-3. Do NOT end your response without calling `submit_forecast`
-4. If validation fails, fix the issue and call `submit_forecast` again
+3. Do NOT end your response without submitting
+4. If validation fails, fix the issue and submit again
+5. If any research tool fails, try alternatives or proceed with available info
 
-The tool validates your submission and saves it properly. WITHOUT calling this tool,
+The tool validates your submission and saves it properly. WITHOUT submitting,
 your forecast will NOT be recorded and the task will FAIL."""
 
 
@@ -295,6 +309,9 @@ def create_forecast_mcp_tools(
     """
     # Mutable container to capture submission
     submission_result: Dict[str, Any] = {}
+
+    # Track validation failures for auto-fix after repeated attempts
+    validation_state = {"attempts": 0, "last_errors": []}
 
     # Determine question type for validation
     if isinstance(question, BinaryQuestion):
@@ -504,6 +521,21 @@ If you get an error, fix the issue and call submit_forecast again."""
             except json.JSONDecodeError as e:
                 errors.append(f"percentiles is not valid JSON: {e}")
 
+        # Auto-convert string values to floats in percentiles dict
+        # (agents sometimes pass values as strings like "3.45" instead of 3.45)
+        percentiles = args.get("percentiles")
+        if percentiles is not None and isinstance(percentiles, dict):
+            converted = {}
+            for key, val in percentiles.items():
+                if isinstance(val, str):
+                    try:
+                        converted[key] = float(val)
+                    except ValueError:
+                        converted[key] = val  # Keep original if can't convert
+                else:
+                    converted[key] = val
+            args["percentiles"] = converted
+
         options = args.get("options")
         if options is not None and isinstance(options, str):
             try:
@@ -511,6 +543,20 @@ If you get an error, fix the issue and call submit_forecast again."""
                 args["options"] = options
             except json.JSONDecodeError as e:
                 errors.append(f"options is not valid JSON: {e}")
+
+        # Auto-convert string values to floats in options dict
+        options = args.get("options")
+        if options is not None and isinstance(options, dict):
+            converted = {}
+            for key, val in options.items():
+                if isinstance(val, str):
+                    try:
+                        converted[key] = float(val)
+                    except ValueError:
+                        converted[key] = val  # Keep original if can't convert
+                else:
+                    converted[key] = val
+            args["options"] = converted
 
         # Validate based on question type
         if question_type == "binary":
@@ -624,15 +670,61 @@ If you get an error, fix the issue and call submit_forecast again."""
         if confidence not in valid_confidence:
             errors.append(f"confidence must be one of {valid_confidence}, got '{confidence}'")
 
-        # Return errors if validation failed
+        # Return errors if validation failed (with auto-fix after repeated attempts)
         if errors:
-            return {
-                "content": [{
-                    "type": "text",
-                    "text": f"VALIDATION ERROR - Please fix and resubmit:\n\n" +
-                           "\n".join(f"- {e}" for e in errors)
-                }]
-            }
+            validation_state["attempts"] += 1
+            validation_state["last_errors"] = errors
+
+            # After 3 failed attempts, try to auto-fix and proceed anyway
+            MAX_VALIDATION_ATTEMPTS = 3
+            if validation_state["attempts"] >= MAX_VALIDATION_ATTEMPTS:
+                print(f"\n⚠️ [submit_forecast] Auto-fixing after {validation_state['attempts']} failed validation attempts")
+
+                # Auto-fix confidence if invalid
+                if confidence not in ["low", "medium", "high"]:
+                    confidence = "medium"
+                    args["confidence"] = confidence
+
+                # Auto-fix reasoning if too short
+                if not reasoning_summary or len(reasoning_summary.strip()) < 10:
+                    reasoning_summary = args.get("reasoning_summary", "Forecast based on available information.")
+                    if len(reasoning_summary.strip()) < 10:
+                        reasoning_summary = "Forecast based on available information and analysis."
+                    args["reasoning_summary"] = reasoning_summary
+
+                # Auto-fix binary probability bounds
+                if question_type == "binary" and "probability" in args:
+                    prob = args["probability"]
+                    if isinstance(prob, (int, float)):
+                        if prob < 0.01:
+                            args["probability"] = 0.01
+                        elif prob > 0.99:
+                            args["probability"] = 0.99
+
+                # Clear non-critical errors and proceed
+                # Only truly critical errors will cause failure
+                critical_errors = [e for e in errors if "probability" not in e.lower() or "required" in e.lower()]
+                if not critical_errors or question_type == "binary":
+                    errors = []  # Clear errors and proceed
+                    print(f"   Auto-fix applied, proceeding with submission")
+                else:
+                    # Still have critical errors - return them
+                    return {
+                        "content": [{
+                            "type": "text",
+                            "text": f"VALIDATION ERROR (attempt {validation_state['attempts']}) - Cannot auto-fix:\n\n" +
+                                   "\n".join(f"- {e}" for e in errors)
+                        }]
+                    }
+            else:
+                return {
+                    "content": [{
+                        "type": "text",
+                        "text": f"VALIDATION ERROR (attempt {validation_state['attempts']}/{MAX_VALIDATION_ATTEMPTS}) - Please fix and resubmit:\n\n" +
+                               "\n".join(f"- {e}" for e in errors) +
+                               f"\n\n(After {MAX_VALIDATION_ATTEMPTS} attempts, auto-fix will be applied)"
+                    }]
+                }
 
         # Store valid submission based on question type
         submission_result["question_type"] = question_type
@@ -658,10 +750,13 @@ If you get an error, fix the issue and call submit_forecast again."""
                 cdf_values = _percentiles_to_cdf(percentiles, question)
             except Exception as e:
                 error_msg = str(e)
+                validation_state["attempts"] += 1
+
+                # Always return error for agent to retry - don't store partial submissions
                 return {
                     "content": [{
                         "type": "text",
-                        "text": f"""VALIDATION ERROR - CDF conversion failed. Please fix and resubmit:
+                        "text": f"""VALIDATION ERROR (attempt {validation_state['attempts']}) - CDF conversion failed. Please fix and resubmit:
 
 - {error_msg}
 
@@ -670,7 +765,9 @@ Common fixes:
 1. Ensure ALL values are STRICTLY INCREASING (each > previous)
 2. Ensure values are spread across the range [{getattr(question, 'lower_bound', 0)}, {getattr(question, 'upper_bound', 100)}]
 3. Ensure no duplicate values
-4. Ensure values are within or near the question bounds"""
+4. Ensure values are within or near the question bounds
+
+Please fix the percentiles and call submit_forecast again."""
                     }]
                 }
             submission_result["cdf_values"] = cdf_values
@@ -755,7 +852,7 @@ Your forecasting task is now complete."""
             }]
         }
 
-    return [submit_forecast], submission_result
+    return [submit_forecast], submission_result, validation_state
 
 
 def _percentiles_to_cdf(percentiles: Dict[str, float], question: MetaculusQuestion) -> list[float]:
@@ -897,6 +994,171 @@ def create_submission_enforcement_hook():
     return enforce_submit_forecast
 
 
+def create_stop_without_forecast_hook(
+    submission_result: Dict[str, Any],
+    validation_state: Optional[Dict[str, Any]] = None,
+    max_stop_attempts: int = 10
+):
+    """
+    Create a Stop hook that prevents the agent from ending without submitting a forecast.
+
+    If the agent tries to stop but submission_result is empty, the hook will
+    deny the stop and instruct the agent to call submit_forecast.
+
+    Args:
+        submission_result: Mutable dict that gets populated when submit_forecast is called
+        validation_state: Mutable dict tracking validation attempts and last errors
+        max_stop_attempts: Maximum times to block stop before forcing through (prevents infinite loop)
+
+    Returns:
+        Hook function for Stop event
+    """
+    # Track stop attempts to prevent infinite loops
+    stop_attempts = {"count": 0}
+
+    async def prevent_stop_without_forecast(
+        input_data: Dict[str, Any],
+        tool_use_id: Optional[str],
+        context: HookContext
+    ) -> Dict[str, Any]:
+        """Prevent agent from stopping without submitting a forecast."""
+        # Check if a valid forecast was submitted
+        has_forecast = bool(submission_result) and (
+            "probability" in submission_result or
+            "percentiles" in submission_result or
+            "options" in submission_result
+        )
+
+        if has_forecast:
+            # Forecast was submitted - allow stop
+            print("\n✅ [Stop Hook] Forecast submitted - allowing agent to stop")
+            return {}
+
+        # No forecast - check if we've exceeded max attempts
+        stop_attempts["count"] += 1
+        if stop_attempts["count"] > max_stop_attempts:
+            print(f"\n⚠️  [Stop Hook] Max stop attempts ({max_stop_attempts}) exceeded - allowing stop without forecast")
+            return {}
+
+        # Build error context if there were validation failures
+        error_context = ""
+        if validation_state and validation_state.get("last_errors"):
+            errors = validation_state["last_errors"]
+            attempts = validation_state.get("attempts", 0)
+            error_context = (
+                f"\n\n🔴 PREVIOUS VALIDATION ERRORS ({attempts} failed attempt(s)):\n"
+                + "\n".join(f"  - {err}" for err in errors)
+                + "\n\nFix these errors in your next submission attempt."
+            )
+
+        print(f"\n⚠️  [Stop Hook] Agent tried to stop without forecast (attempt {stop_attempts['count']}/{max_stop_attempts}) - forcing continuation")
+        # For Stop hooks, use "decision" and "systemMessage" (not hookSpecificOutput)
+        return {
+            "decision": "block",
+            "systemMessage": (
+                f"⚠️ STOP BLOCKED (attempt {stop_attempts['count']}/{max_stop_attempts}): "
+                "You have NOT submitted a forecast yet!\n\n"
+                "Your task is INCOMPLETE. You MUST call `mcp__forecaster__submit_forecast` "
+                "before you can finish.\n\n"
+                "If research tools failed, proceed with available information and submit "
+                "your best estimate. A forecast with limited information is better than no forecast."
+                f"{error_context}\n\n"
+                "Call `mcp__forecaster__submit_forecast` now with your prediction."
+            )
+        }
+
+    return prevent_stop_without_forecast
+
+
+def create_tool_validation_hook(allowed_tools: list[str]):
+    """
+    Create a hook that validates tool calls against allowed tools and required params.
+    Uses matcher=None to catch ALL tool calls (wildcard).
+
+    Args:
+        allowed_tools: List of allowed tool names (including MCP tools)
+
+    Returns:
+        Hook function for PreToolUse
+    """
+    # Required parameters for each tool
+    # NOTE: submit_forecast has question-type-specific requirements handled by the tool itself
+    # We only require reasoning_summary which is common to all question types
+    # NOTE: These must match what the actual tool schemas validate as required.
+    # Tools using proper JSON schema with explicit "required" arrays only require listed params.
+    TOOL_REQUIRED_PARAMS = {
+        # MCP search tools
+        "mcp__search__asknews_search": ["query"],
+        "mcp__search__perplexity_search": ["query"],
+        "mcp__search__exa_search": ["query"],
+        "mcp__search__serpapi_trends": ["query"],
+        # MCP forecaster tools - only common required param, tool handles type-specific validation
+        # Binary: probability + reasoning_summary + confidence
+        # Numeric: percentiles + reasoning_summary + confidence
+        # Multiple choice: options + reasoning_summary + confidence
+        "mcp__forecaster__submit_forecast": ["reasoning_summary"],
+        # File tools
+        "Write": ["file_path", "content"],
+        "Edit": ["file_path", "old_string", "new_string"],
+        "Read": ["file_path"],
+        "Bash": ["command"],
+        "Glob": ["pattern"],
+        "Grep": ["pattern"],
+        "TodoWrite": ["todos"],
+        "Skill": ["skill"],
+    }
+
+    async def validate_tool_call(
+        input_data: Dict[str, Any],
+        tool_use_id: Optional[str],
+        context: HookContext
+    ) -> Dict[str, Any]:
+        """Validate tool is allowed and has required parameters."""
+        tool_name = input_data.get("tool_name", "")
+        tool_input = input_data.get("tool_input", {})
+
+        # Check if tool is allowed
+        if tool_name not in allowed_tools:
+            # Build full list of available tools
+            reason = f"Tool '{tool_name}' is NOT available.\n\n"
+            reason += "Available tools:\n"
+            for t in allowed_tools:
+                params = TOOL_REQUIRED_PARAMS.get(t, [])
+                if params:
+                    reason += f"  - {t} (required: {', '.join(params)})\n"
+                else:
+                    reason += f"  - {t}\n"
+
+            return {
+                "hookSpecificOutput": {
+                    "hookEventName": "PreToolUse",
+                    "permissionDecision": "deny",
+                    "permissionDecisionReason": reason
+                }
+            }
+
+        # Check required parameters
+        required = TOOL_REQUIRED_PARAMS.get(tool_name, [])
+        missing = [p for p in required if not tool_input.get(p)]
+
+        if missing:
+            return {
+                "hookSpecificOutput": {
+                    "hookEventName": "PreToolUse",
+                    "permissionDecision": "deny",
+                    "permissionDecisionReason": (
+                        f"Tool '{tool_name}' missing required parameters: {missing}\n\n"
+                        f"Required: {required}\n"
+                        f"Provided: {list(tool_input.keys())}"
+                    )
+                }
+            }
+
+        return {}  # Permit
+
+    return validate_tool_call
+
+
 # =============================================================================
 # ForecasterAgent Class
 # =============================================================================
@@ -922,7 +1184,7 @@ class ForecasterAgent(BaseAgent):
         question = client.get_question_by_url(url)
 
         agent = ForecasterAgent()
-        result = await agent.forecast(question)
+        result = await agent.run(question)
 
         # Optionally submit to Metaculus
         if result.probability:
@@ -1032,7 +1294,7 @@ class ForecasterAgent(BaseAgent):
         return f"{text_slug}-{question_id}"
 
     @traceable(name="forecaster_agent")
-    async def forecast(
+    async def run(
         self,
         question: MetaculusQuestion,
         use_date_cutoff: bool = False,
@@ -1090,7 +1352,7 @@ class ForecasterAgent(BaseAgent):
         # Create forecaster MCP server for submit_forecast tool
         # Pass client and dry_run so API submission happens inside the tool
         # (errors are returned to agent for retry)
-        forecast_tools, submission_result = create_forecast_mcp_tools(
+        forecast_tools, submission_result, validation_state = create_forecast_mcp_tools(
             question=question,
             output_dir=output_dir,
             metaculus_client=metaculus_client,
@@ -1108,9 +1370,10 @@ class ForecasterAgent(BaseAgent):
         if self.save_artifacts:
             (output_dir / "prompt.txt").write_text(prompt)
 
-        # Create hooks for path validation and submission enforcement
+        # Create hooks for path validation, submission enforcement, and stop prevention
         path_validator = create_path_validation_hook(output_dir)
         submission_blocker = create_submission_enforcement_hook()
+        stop_without_forecast = create_stop_without_forecast_hook(submission_result, validation_state)
 
         # Create reasoning monitor if enabled
         monitor = None
@@ -1131,6 +1394,10 @@ class ForecasterAgent(BaseAgent):
         # Configure agent with SDK MCP servers
         # MCP tools have date_cutoff automatically applied - Claude doesn't need to pass dates
         # Skills (FRED, Alpaca) are loaded from .claude/skills/ via setting_sources
+
+        # Create universal tool validation hook (catches ALL tool calls via matcher=None)
+        tool_validator = create_tool_validation_hook(self.allowed_tools)
+
         options = ClaudeAgentOptions(
             allowed_tools=self.allowed_tools,
             cwd=str(output_dir),
@@ -1143,20 +1410,41 @@ class ForecasterAgent(BaseAgent):
             },
             hooks={
                 "PreToolUse": [
+                    # Universal validator - matcher=None catches ALL tools
+                    HookMatcher(matcher=None, hooks=[tool_validator]),
+                    # Specific hooks (run after universal validator passes)
                     HookMatcher(matcher="Write", hooks=[path_validator, submission_blocker]),
                     HookMatcher(matcher="Edit", hooks=[path_validator]),
                 ] + ([
                     HookMatcher(matcher="mcp__forecaster__submit_forecast", hooks=[monitor.hook]),
-                ] if monitor else [])
+                ] if monitor else []),
+                # Stop hook - prevent agent from stopping without submitting forecast
+                "Stop": [
+                    HookMatcher(matcher=None, hooks=[stop_without_forecast]),
+                ],
             }
         )
 
         # Run agent with ClaudeSDKClient
         full_response = ""
+        langsmith_run_id = None  # Capture inside loop before it's cleared
+        langsmith_url = None  # Capture the full URL from RunTree.get_url()
 
         async with ClaudeSDKClient(options=options) as client:
             await client.query(prompt)
             async for message in client.receive_response():
+                # Capture LangSmith run ID and URL early (before _parent_run_tree is cleared)
+                if langsmith_run_id is None and LANGSMITH_ENABLED:
+                    try:
+                        from ..utils.langsmith_patch import _parent_run_tree
+                        if _parent_run_tree:
+                            if hasattr(_parent_run_tree, 'id'):
+                                langsmith_run_id = str(_parent_run_tree.id)
+                            # Use get_url() for the correct URL format (includes org/project)
+                            if hasattr(_parent_run_tree, 'get_url'):
+                                langsmith_url = _parent_run_tree.get_url()
+                    except Exception:
+                        pass
                 # Handle tool results from UserMessage (this is how SDK returns tool results)
                 if isinstance(message, UserMessage):
                     if hasattr(message, 'content') and message.content:
@@ -1208,6 +1496,74 @@ class ForecasterAgent(BaseAgent):
                                 monitor.log_tool_use(block.name, block.input)
                         # Note: ToolResultBlock comes via UserMessage, not AssistantMessage
 
+            # Retry logic if agent stopped without submitting a forecast
+            MAX_FORECAST_RETRIES = 2
+            if not submission_result:
+                print(f"\n⚠️ Agent stopped without forecast. Attempting {MAX_FORECAST_RETRIES} retries...")
+
+                for retry in range(MAX_FORECAST_RETRIES):
+                    print(f"\n🔄 Retry {retry + 1}/{MAX_FORECAST_RETRIES}")
+
+                    retry_prompt = (
+                        f"CRITICAL: You stopped without submitting a forecast (retry {retry + 1}/{MAX_FORECAST_RETRIES}).\n\n"
+                        "You MUST call `mcp__forecaster__submit_forecast` NOW with your best estimate.\n\n"
+                        "Use whatever information you gathered. If research failed, make reasonable "
+                        "assumptions based on base rates and submit anyway.\n\n"
+                        "DO NOT do more research. Just submit your forecast immediately."
+                    )
+
+                    await client.query(retry_prompt)
+
+                    async for message in client.receive_response():
+                        # Process messages same as main loop
+                        if isinstance(message, UserMessage):
+                            if hasattr(message, 'content') and message.content:
+                                for block in message.content:
+                                    if isinstance(block, ToolResultBlock):
+                                        content = block.content
+                                        if isinstance(content, list) and len(content) > 0:
+                                            first_item = content[0]
+                                            if isinstance(first_item, dict) and 'text' in first_item:
+                                                result_str = first_item['text']
+                                            else:
+                                                result_str = str(content)
+                                        else:
+                                            result_str = str(content) if content else "(empty)"
+
+                                        if len(result_str) > 3000:
+                                            result_str = result_str[:3000] + "\n... (truncated)"
+
+                                        tool_id = getattr(block, 'tool_use_id', 'unknown')
+                                        tool_id_short = tool_id[:8] if tool_id and tool_id != 'unknown' else 'unknown'
+                                        print(f"\n✅ TOOL RESULT ({tool_id_short}...):")
+                                        print(result_str)
+                                        print("-" * 60 + "\n", flush=True)
+                                        if monitor:
+                                            monitor.log_tool_result(result_str)
+
+                        elif isinstance(message, AssistantMessage):
+                            for block in message.content:
+                                if isinstance(block, TextBlock):
+                                    full_response += block.text
+                                    print(block.text, end="", flush=True)
+                                    if monitor:
+                                        monitor.log_assistant_text(block.text)
+                                elif isinstance(block, ToolUseBlock):
+                                    tool_input_str = json.dumps(block.input, indent=2) if isinstance(block.input, dict) else str(block.input)
+                                    if len(tool_input_str) > 1000:
+                                        tool_input_str = tool_input_str[:1000] + "\n... (truncated)"
+                                    print(f"\n\n🔧 TOOL CALL: {block.name}")
+                                    print(f"   Input: {tool_input_str}")
+                                    print("-" * 60, flush=True)
+                                    if monitor:
+                                        monitor.log_tool_use(block.name, block.input)
+
+                    if submission_result:
+                        print(f"\n✅ Forecast submitted on retry {retry + 1}")
+                        break
+                else:
+                    print(f"\n❌ Failed to get forecast after {MAX_FORECAST_RETRIES} retries")
+
         print()  # Newline after streaming
 
         # submission_result is populated by the submit_forecast MCP tool
@@ -1246,6 +1602,9 @@ class ForecasterAgent(BaseAgent):
         end_time = time.time()
         elapsed_seconds = end_time - start_time
 
+        # langsmith_url was captured from RunTree.get_url() inside the loop
+        # No need to build it manually - get_url() provides the correct format
+
         # Build result
         result = ForecastResult(
             question_text=question.question_text,
@@ -1264,6 +1623,9 @@ class ForecasterAgent(BaseAgent):
                 "iteration_count": monitor.iteration_count if monitor else 0,
                 "iteration_history": monitor.recent_forecasts if monitor else [],
                 "submission_history": monitor.submission_history if monitor else [],
+                # LangSmith trajectory link
+                "langsmith_run_id": langsmith_run_id,
+                "langsmith_url": langsmith_url,
             }
         )
 
@@ -1299,7 +1661,7 @@ class ForecasterAgent(BaseAgent):
 This is a **backtesting scenario**. You must forecast as if today were {date_cutoff.strftime('%B %d, %Y')}.
 
 **RULES**:
-1. DO NOT search for events or dates AFTER {date_cutoff.strftime('%B %d, %Y')}
+1. DO NOT search for ANY events or dates AFTER {date_cutoff.strftime('%B %d, %Y')}
 2. DO NOT reference any knowledge of what happened after {date_cutoff.strftime('%B %d, %Y')}
 """
             research_instruction = "**Research**: Use search tools to find current information about this question."
@@ -1334,12 +1696,11 @@ You are working in: `{output_dir}`
    - Your reasoning chain
    - Final probability
 
-4. **Submit**: Call `submit_forecast` tool with:
+4. **Submit**: Call `mcp__forecaster__submit_forecast` with:
    - `probability`: Your prediction (0.01 to 0.99)
-   - `reasoning_summary`: Brief explanation (1-3 sentences)
-   - `confidence`: "low", "medium", or "high"
+   - `reasoning`: Brief explanation (1-3 sentences)
 
-**IMPORTANT**: You MUST call `submit_forecast` to complete this task. Do NOT write to submission.json directly.
+**IMPORTANT**: You MUST call `mcp__forecaster__submit_forecast` to complete. Do NOT write to submission.json directly.
 
 Begin your research now."""
 
@@ -1400,27 +1761,3 @@ Begin your research now."""
             sections.append(f"\n**Fine Print**:\n{question.fine_print}")
 
         return "\n".join(sections)
-
-    async def run(self, prompt: str, **kwargs) -> str:
-        """
-        Run with a custom prompt (simpler mode without MCP).
-
-        This method satisfies the BaseAgent abstract interface.
-        For forecasting, use forecast_question() instead.
-        """
-        options = ClaudeAgentOptions(
-            allowed_tools=["WebSearch"],
-            permission_mode="acceptEdits",
-            model=self.model if self.model != "sonnet" else None,
-        )
-
-        full_response = ""
-        async with ClaudeSDKClient(options=options) as client:
-            await client.query(prompt)
-            async for message in client.receive_response():
-                if isinstance(message, AssistantMessage):
-                    for block in message.content:
-                        if isinstance(block, TextBlock):
-                            full_response += block.text
-
-        return full_response

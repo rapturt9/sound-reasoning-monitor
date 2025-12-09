@@ -14,12 +14,14 @@ Usage:
     python test_forecast.py                    # Run evaluation on 10 random questions (all types)
     python test_forecast.py -n 5               # Run on 5 questions
     python test_forecast.py --model sonnet     # Use sonnet model
+    python test_forecast.py --monitor haiku    # Use haiku for reasoning monitor
     python test_forecast.py --url "..."        # Run specific URL (no scoring)
     python test_forecast.py --tournament minibench-2025-11-24  # Specific tournament
-    python test_forecast.py --graph scores.png                 # Save comparison graph
+    python test_forecast.py --graph                            # Save comparison graph
 """
 # python test_forecast.py -n 1 --model openrouter/openai/gpt-oss-120b --graph
-# python test_forecast.py -n 1 --model haiku --graph
+# python test_forecast.py -n 10 --model haiku --graph
+# python test_forecast.py -n 10 --model sonnet --graph --monitor claude-opus-4-5-20251101
 # also ablate tools, exa, asknews, perplexity, exa has publisheddate: https://docs.exa.ai/reference/search, https://docs.asknews.app/en/news, https://docs.perplexity.ai/guides/search-date-time-filters#last-updated-before-filter, https://parallel.ai/blog/introducing-parallel, https://www.linkup.so/, look into how in depth the results can be, test all 8 configurations of on and off. Test each individiually and all toegether
 
 
@@ -33,6 +35,8 @@ monitors = ["haiku", "sonnet", "opus", "openrouter/openai/gpt-oss-120b", "openro
 
 import argparse
 import asyncio
+import io
+import json
 import random
 import sys
 from dataclasses import dataclass, field
@@ -42,6 +46,100 @@ from typing import Any, Optional, Union
 
 import numpy as np
 from dotenv import load_dotenv
+
+
+# =============================================================================
+# TeeLogger - Capture stdout to file while still printing to console
+# =============================================================================
+
+class TeeLogger:
+    """
+    Tee stdout to both console and a file.
+
+    Usage:
+        tee = TeeLogger("output.txt")
+        tee.start()
+        print("This goes to both console and file")
+        tee.stop()
+    """
+    def __init__(self, filepath: Path):
+        self.filepath = Path(filepath)
+        self.file = None
+        self.original_stdout = None
+        self.buffer = io.StringIO()
+
+    def start(self):
+        """Start capturing stdout."""
+        self.original_stdout = sys.stdout
+        self.file = open(self.filepath, 'w', encoding='utf-8')
+        sys.stdout = self
+
+    def stop(self):
+        """Stop capturing and restore original stdout."""
+        if self.original_stdout:
+            sys.stdout = self.original_stdout
+        if self.file:
+            self.file.close()
+
+    def write(self, text):
+        """Write to both console and file."""
+        if self.original_stdout:
+            self.original_stdout.write(text)
+        if self.file:
+            self.file.write(text)
+            self.file.flush()  # Ensure immediate write
+
+    def flush(self):
+        """Flush both streams."""
+        if self.original_stdout:
+            self.original_stdout.flush()
+        if self.file:
+            self.file.flush()
+
+
+class QuestionLogger:
+    """
+    Capture stdout to a per-question log file while still printing to console.
+
+    Unlike TeeLogger which replaces stdout globally, this uses a context manager
+    pattern and works in parallel evaluation scenarios.
+
+    Usage:
+        with QuestionLogger("q123_log.txt") as logger:
+            print("This goes to both console and the question log")
+    """
+    def __init__(self, filepath: Path):
+        self.filepath = Path(filepath)
+        self.file = None
+        self.buffer = []
+        self._active = False
+
+    def __enter__(self):
+        """Start capturing."""
+        self.filepath.parent.mkdir(parents=True, exist_ok=True)
+        self.file = open(self.filepath, 'w', encoding='utf-8')
+        self._active = True
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        """Stop capturing and close file."""
+        self._active = False
+        if self.file:
+            self.file.close()
+        return False  # Don't suppress exceptions
+
+    def log(self, text: str):
+        """Write text to both console and file."""
+        print(text)
+        if self._active and self.file:
+            self.file.write(text + "\n")
+            self.file.flush()
+
+    def log_raw(self, text: str):
+        """Write text to file only (no console output)."""
+        if self._active and self.file:
+            self.file.write(text)
+            self.file.flush()
 
 # Graphing support (optional)
 try:
@@ -113,6 +211,9 @@ class EvaluationResult:
     iteration_count: int = 0
     iteration_history: list[float] = field(default_factory=list)  # Point estimates at each iteration
     submission_history: list[dict] = field(default_factory=list)  # Full submission data at each iteration
+
+    # LangSmith trajectory URL
+    langsmith_url: Optional[str] = None
 
     def __post_init__(self):
         if self.bot_score is not None and self.community_score is not None:
@@ -283,6 +384,8 @@ class EvaluationResults:
             print(f"    Bot:       {bot_pred_str:>7} pred -> {bot_score_str:>7} score")
             print(f"    Community: {cp_pred_str:>7} pred -> {cp_score_str:>7} score")
             print(f"    Diff: {diff_str} (positive = bot wins)")
+            if r.langsmith_url:
+                print(f"    Trajectory: {r.langsmith_url}")
             if r.error:
                 print(f"    ERROR: {r.error[:60]}")
         print()
@@ -759,17 +862,54 @@ async def evaluate_single_question(
     agent: ForecasterAgent,
     question_num: int,
     total: int,
+    log_dir: Optional[Path] = None,
 ) -> EvaluationResult:
-    """Evaluate forecaster on a single resolved question."""
+    """
+    Evaluate forecaster on a single resolved question.
+
+    Args:
+        question: The MetaculusQuestion to evaluate
+        agent: ForecasterAgent instance
+        question_num: Question number for display (1-indexed)
+        total: Total number of questions being evaluated
+        log_dir: Optional directory to save per-question log files
+
+    Returns:
+        EvaluationResult with scores and metadata
+    """
     import time
+    from contextlib import redirect_stdout
     start_time = time.time()
 
     qtype = get_question_type(question)
     qtext = question.question_text[:50] if question.question_text else "Unknown"
+    question_id = question.id_of_question or 0
 
-    print(f"\n[{question_num}/{total}] Evaluating [{qtype}] {qtext}...")
-    print(f"  URL: {question.page_url}")
-    print(f"  Resolution: {question.resolution_string}")
+    # Set up per-question logging if log_dir is provided
+    question_log_buffer = io.StringIO() if log_dir else None
+
+    def log_print(*args, **kwargs):
+        """Print to both console and question log buffer."""
+        text = " ".join(str(a) for a in args)
+        print(text, **kwargs)
+        if question_log_buffer:
+            question_log_buffer.write(text + "\n")
+
+    # Log header with timestamp and question metadata
+    if question_log_buffer:
+        question_log_buffer.write("=" * 80 + "\n")
+        question_log_buffer.write(f"EVALUATION LOG - Question {question_id}\n")
+        question_log_buffer.write(f"Timestamp: {datetime.now().isoformat()}\n")
+        question_log_buffer.write("=" * 80 + "\n\n")
+        question_log_buffer.write(f"Question: {question.question_text}\n")
+        question_log_buffer.write(f"URL: {question.page_url}\n")
+        question_log_buffer.write(f"Type: {qtype}\n")
+        question_log_buffer.write(f"Resolution: {question.resolution_string}\n")
+        question_log_buffer.write("\n" + "-" * 80 + "\n\n")
+
+    log_print(f"\n[{question_num}/{total}] Evaluating [{qtype}] {qtext}...")
+    log_print(f"  URL: {question.page_url}")
+    log_print(f"  Resolution: {question.resolution_string}")
 
     # Get community prediction and score based on question type
     if isinstance(question, BinaryQuestion):
@@ -781,14 +921,14 @@ async def evaluate_single_question(
                     cp = cp_at_close
             except (KeyError, TypeError):
                 pass
-        print(f"  Community Prediction: {cp:.1%}" if cp else "  Community Prediction: N/A")
+        log_print(f"  Community Prediction: {cp:.1%}" if cp else "  Community Prediction: N/A")
     elif isinstance(question, MultipleChoiceQuestion):
         cp = get_mc_community_prediction(question)
         if cp:
             top_opt = max(cp, key=cp.get)
-            print(f"  Community Prediction: {top_opt} ({cp[top_opt]:.1%})")
+            log_print(f"  Community Prediction: {top_opt} ({cp[top_opt]:.1%})")
         else:
-            print(f"  Community Prediction: N/A")
+            log_print(f"  Community Prediction: N/A")
     elif isinstance(question, NumericQuestion):
         # For numeric, get median from CDF
         cdf = get_numeric_community_cdf(question)
@@ -800,47 +940,121 @@ async def evaluate_single_question(
                     break
             else:
                 cp = cdf[len(cdf)//2][0] if cdf else None
-            print(f"  Community Prediction: {cp:.2f}" if cp else "  Community Prediction: N/A")
+            log_print(f"  Community Prediction: {cp:.2f}" if cp else "  Community Prediction: N/A")
         else:
             cp = None
-            print(f"  Community Prediction: N/A")
+            log_print(f"  Community Prediction: N/A")
     else:
         cp = None
-        print(f"  Community Prediction: N/A")
+        log_print(f"  Community Prediction: N/A")
 
     community_score = score_community_prediction(question)
-    print(f"  Community Score: {community_score:.2f}" if community_score else "  Community Score: N/A")
+    log_print(f"  Community Score: {community_score:.2f}" if community_score else "  Community Score: N/A")
 
     # Run forecaster
+    agent_output_dir = None
     try:
-        print(f"  Running forecaster...")
-        result = await agent.forecast(question, use_date_cutoff=True)  # Backtest mode
+        log_print(f"  Running forecaster...")
+
+        # Capture agent stdout to buffer for per-question logging
+        agent_stdout_buffer = io.StringIO()
+        original_stdout = None
+        if question_log_buffer:
+            # Use a tee to capture agent output while still printing to console
+            class TeeWriter:
+                def __init__(self, *writers):
+                    self.writers = writers
+                def write(self, text):
+                    for w in self.writers:
+                        w.write(text)
+                def flush(self):
+                    for w in self.writers:
+                        w.flush()
+
+            original_stdout = sys.stdout
+            sys.stdout = TeeWriter(original_stdout, agent_stdout_buffer)
+
+        try:
+            result = await agent.run(question, use_date_cutoff=True)  # Backtest mode
+        finally:
+            if original_stdout is not None:
+                sys.stdout = original_stdout
+                # Append captured agent output to question log
+                question_log_buffer.write("\n--- AGENT OUTPUT ---\n")
+                question_log_buffer.write(agent_stdout_buffer.getvalue())
+                question_log_buffer.write("--- END AGENT OUTPUT ---\n\n")
 
         bot_prediction = result.probability
         # Get submission metadata for numeric/MC scoring (contains percentiles/options)
         submission_metadata = result.metadata.get("submission", {}) if result.metadata else {}
         bot_score = score_bot_prediction(question, bot_prediction, submission_metadata)
 
+        # Get agent's output directory for linking in per-question log
+        agent_output_dir = result.metadata.get("output_dir") if result.metadata else None
+
         # Extract monitor iteration data
         iteration_count = result.metadata.get("iteration_count", 0) if result.metadata else 0
         iteration_history = result.metadata.get("iteration_history", []) if result.metadata else []
         submission_history = result.metadata.get("submission_history", []) if result.metadata else []
 
+        # Extract LangSmith URL
+        langsmith_url = result.metadata.get("langsmith_url") if result.metadata else None
+
         # Format bot prediction based on question type
         if qtype == "binary" and isinstance(bot_prediction, float):
-            print(f"  Bot Prediction: {bot_prediction:.1%}")
+            log_print(f"  Bot Prediction: {bot_prediction:.1%}")
         elif qtype == "numeric" and isinstance(bot_prediction, float):
-            print(f"  Bot Prediction: {bot_prediction:.2f}")
+            log_print(f"  Bot Prediction: {bot_prediction:.2f}")
         elif qtype == "multiple_choice" and isinstance(bot_prediction, dict):
             top_opt = max(bot_prediction, key=bot_prediction.get)
-            print(f"  Bot Prediction: {top_opt} ({bot_prediction[top_opt]:.1%})")
+            log_print(f"  Bot Prediction: {top_opt} ({bot_prediction[top_opt]:.1%})")
         else:
-            print(f"  Bot Prediction: {bot_prediction}")
-        print(f"  Bot Score: {bot_score:.2f}" if bot_score else "  Bot Score: N/A")
+            log_print(f"  Bot Prediction: {bot_prediction}")
+        log_print(f"  Bot Score: {bot_score:.2f}" if bot_score else "  Bot Score: N/A")
 
         if bot_score is not None and community_score is not None:
             diff = bot_score - community_score
-            print(f"  Score Difference (Bot - CP): {diff:+.2f}")
+            log_print(f"  Score Difference (Bot - CP): {diff:+.2f}")
+
+        # Get correct resolution based on question type
+        if isinstance(question, BinaryQuestion):
+            resolution = question.binary_resolution
+        elif isinstance(question, MultipleChoiceQuestion):
+            resolution = question.mc_resolution
+        elif isinstance(question, NumericQuestion):
+            resolution = getattr(question, 'numeric_resolution', None) or question.typed_resolution
+        else:
+            resolution = question.typed_resolution
+
+        # Log summary info
+        if langsmith_url:
+            log_print(f"  LangSmith: {langsmith_url}")
+        if agent_output_dir:
+            log_print(f"  Agent Output: {agent_output_dir}")
+
+        # Save per-question log file
+        if log_dir and question_log_buffer:
+            # Add summary footer
+            question_log_buffer.write("\n" + "=" * 80 + "\n")
+            question_log_buffer.write("EVALUATION SUMMARY\n")
+            question_log_buffer.write("=" * 80 + "\n")
+            question_log_buffer.write(f"Question ID: {question_id}\n")
+            question_log_buffer.write(f"Question Type: {qtype}\n")
+            question_log_buffer.write(f"Resolution: {question.resolution_string}\n")
+            question_log_buffer.write(f"Bot Prediction: {bot_prediction}\n")
+            question_log_buffer.write(f"Bot Score: {bot_score}\n")
+            question_log_buffer.write(f"Community Score: {community_score}\n")
+            if bot_score is not None and community_score is not None:
+                question_log_buffer.write(f"Score Difference: {bot_score - community_score:+.2f}\n")
+            question_log_buffer.write(f"Iterations: {iteration_count}\n")
+            if langsmith_url:
+                question_log_buffer.write(f"LangSmith URL: {langsmith_url}\n")
+            if agent_output_dir:
+                question_log_buffer.write(f"Agent Output Dir: {agent_output_dir}\n")
+            question_log_buffer.write(f"Elapsed Time: {time.time() - start_time:.1f}s\n")
+
+            log_path = log_dir / f"q{question_id}_{qtype}_log.txt"
+            log_path.write_text(question_log_buffer.getvalue())
 
         return EvaluationResult(
             question_id=question.id_of_question or 0,
@@ -851,17 +1065,36 @@ async def evaluate_single_question(
             bot_score=bot_score,
             community_prediction=cp,
             community_score=community_score,
-            resolution=question.typed_resolution,
+            resolution=resolution,
             resolution_string=question.resolution_string or "",
             forecast_time_seconds=time.time() - start_time,
             submission_metadata=submission_metadata,
             iteration_count=iteration_count,
             iteration_history=iteration_history,
             submission_history=submission_history,
+            langsmith_url=langsmith_url,
         )
 
     except Exception as e:
-        print(f"  ERROR: {e}")
+        log_print(f"  ERROR: {e}")
+        import traceback
+        log_print(f"  Traceback: {traceback.format_exc()}")
+
+        # Get correct resolution based on question type
+        if isinstance(question, BinaryQuestion):
+            resolution = question.binary_resolution
+        elif isinstance(question, MultipleChoiceQuestion):
+            resolution = question.mc_resolution
+        elif isinstance(question, NumericQuestion):
+            resolution = getattr(question, 'numeric_resolution', None) or question.typed_resolution
+        else:
+            resolution = question.typed_resolution
+
+        # Save per-question log file even on error
+        if log_dir and question_log_buffer:
+            log_path = log_dir / f"q{question_id}_{qtype}_ERROR_log.txt"
+            log_path.write_text(question_log_buffer.getvalue())
+
         return EvaluationResult(
             question_id=question.id_of_question or 0,
             question_url=question.page_url or "",
@@ -871,7 +1104,7 @@ async def evaluate_single_question(
             bot_score=None,
             community_prediction=cp,
             community_score=community_score,
-            resolution=question.typed_resolution,
+            resolution=resolution,
             resolution_string=question.resolution_string or "",
             forecast_time_seconds=time.time() - start_time,
             error=str(e),
@@ -882,6 +1115,8 @@ async def run_evaluation(
     model: str = "haiku",
     num_questions: int = 10,
     tournament: str = "minibench-2025-11-24",
+    monitor_model: str = "openrouter/openai/gpt-oss-120b",
+    log_dir: Optional[Path] = None,
 ) -> EvaluationResults:
     """
     Run full evaluation with scoring comparison.
@@ -898,6 +1133,8 @@ async def run_evaluation(
         model: Model to use ("haiku", "sonnet", "opus")
         num_questions: Number of questions to evaluate
         tournament: Tournament slug to fetch resolved questions from
+        monitor_model: Model for reasoning monitor
+        log_dir: Optional directory to save per-question log files
 
     Returns:
         EvaluationResults with scores and comparison
@@ -911,6 +1148,8 @@ async def run_evaluation(
     print(f"Model: {model}")
     print(f"Tournament: {tournament}")
     print(f"Questions: {num_questions}")
+    if log_dir:
+        print(f"Per-question logs: {log_dir}")
     print()
 
     # Fetch evaluation questions (hardcoded list for reproducibility)
@@ -930,8 +1169,8 @@ async def run_evaluation(
 
     # Create tasks for parallel evaluation
     async def evaluate_with_index(idx: int, question: MetaculusQuestion) -> EvaluationResult:
-        agent = ForecasterAgent(model=model)
-        return await evaluate_single_question(question, agent, idx, len(questions))
+        agent = ForecasterAgent(model=model, monitor_model=monitor_model)
+        return await evaluate_single_question(question, agent, idx, len(questions), log_dir=log_dir)
 
     # Run all evaluations in parallel
     tasks = [
@@ -982,6 +1221,21 @@ def calculate_iteration_scores(
 
     for submission in submission_history:
         try:
+            # Parse JSON strings if stored as strings (common in saved history files)
+            options = submission.get("options")
+            if isinstance(options, str):
+                try:
+                    options = json.loads(options)
+                except json.JSONDecodeError:
+                    options = None
+
+            percentiles = submission.get("percentiles")
+            if isinstance(percentiles, str):
+                try:
+                    percentiles = json.loads(percentiles)
+                except json.JSONDecodeError:
+                    percentiles = None
+
             if question_type == "binary":
                 prob = submission.get("probability")
                 if prob is not None and isinstance(prob, (int, float)):
@@ -993,7 +1247,7 @@ def calculate_iteration_scores(
                     scores.append(None)
 
             elif question_type in ["numeric", "discrete"]:
-                percentiles = submission.get("percentiles")
+                # Use already-parsed percentiles from above
                 if percentiles and isinstance(percentiles, dict):
                     # Convert percentiles to CDF and calculate score
                     # For now, use a simplified approach with just the point estimate
@@ -1016,12 +1270,27 @@ def calculate_iteration_scores(
                     scores.append(None)
 
             elif question_type == "multiple_choice":
-                options = submission.get("options")
+                # Use already-parsed options from above
                 if options and isinstance(options, dict):
                     resolved_option = str(resolution) if resolution else None
-                    if resolved_option and resolved_option in options:
-                        score = multiple_choice_baseline_score(options, resolved_option)
-                        scores.append(score)
+                    if resolved_option:
+                        # Try exact match first
+                        if resolved_option in options:
+                            score = multiple_choice_baseline_score(options, resolved_option)
+                            scores.append(score)
+                        else:
+                            # Try case-insensitive match
+                            matched_key = None
+                            resolved_lower = resolved_option.lower()
+                            for key in options:
+                                if str(key).lower() == resolved_lower:
+                                    matched_key = key
+                                    break
+                            if matched_key:
+                                score = multiple_choice_baseline_score(options, matched_key)
+                                scores.append(score)
+                            else:
+                                scores.append(None)
                     else:
                         scores.append(None)
                 else:
@@ -1182,6 +1451,24 @@ def plot_aggregate_progression(
             ax.plot(iterations, valid_scores, marker='o', linewidth=2, markersize=6,
                     color=color, label=label, alpha=0.8)
 
+    # Calculate and plot average score at each iteration
+    if all_scores:
+        max_iterations = max(len(scores) for scores in all_scores)
+        avg_scores = []
+        for i in range(max_iterations):
+            scores_at_i = [scores[i] for scores in all_scores if i < len(scores) and scores[i] is not None]
+            if scores_at_i:
+                avg_scores.append(sum(scores_at_i) / len(scores_at_i))
+            else:
+                avg_scores.append(None)
+
+        # Plot average line (bold, black)
+        avg_iterations = [i for i, s in enumerate(avg_scores) if s is not None]
+        avg_valid = [s for s in avg_scores if s is not None]
+        if avg_valid:
+            ax.plot(avg_iterations, avg_valid, marker='s', linewidth=3, markersize=8,
+                    color='black', label=f'Average ({avg_valid[-1]:.1f})', zorder=10)
+
     # Add zero line
     ax.axhline(y=0, color='gray', linestyle=':', linewidth=1, alpha=0.5, label='Random baseline')
 
@@ -1189,6 +1476,11 @@ def plot_aggregate_progression(
     if results.community_avg_score is not None:
         ax.axhline(y=results.community_avg_score, color='coral', linestyle='--',
                    linewidth=2, label=f'Community Avg: {results.community_avg_score:.1f}')
+
+    # Add bot average as horizontal line
+    if results.bot_avg_score is not None:
+        ax.axhline(y=results.bot_avg_score, color='steelblue', linestyle='--',
+                   linewidth=2, label=f'Bot Final Avg: {results.bot_avg_score:.1f}')
 
     # Labels and title
     ax.set_xlabel('Iteration', fontsize=11)
@@ -1344,7 +1636,7 @@ def plot_score_comparison(
 # Legacy: Single URL forecast (no scoring)
 # =============================================================================
 
-async def run_single_forecast(url: str, model: str, client: MetaculusClient):
+async def run_single_forecast(url: str, model: str, client: MetaculusClient, monitor_model: str = "openrouter/openai/gpt-oss-120b"):
     """Run a single forecast on a specific URL (legacy mode, no scoring)."""
     print("=" * 60)
     print("FETCHING QUESTION")
@@ -1370,8 +1662,8 @@ async def run_single_forecast(url: str, model: str, client: MetaculusClient):
     print("=" * 60)
     print()
 
-    agent = ForecasterAgent(model=model)
-    result = await agent.forecast(question)
+    agent = ForecasterAgent(model=model, monitor_model=monitor_model)
+    result = await agent.run(question)
 
     print()
     print("=" * 60)
@@ -1420,6 +1712,11 @@ async def main():
         action="store_true",
         help="Generate score charts to scores/<timestamp>/ folder"
     )
+    parser.add_argument(
+        "--monitor",
+        default="claude-sonnet-4-5-20250929",
+        help="Model for reasoning monitor (default: sonnet)"
+    )
     args = parser.parse_args()
 
     # Auto-detect OpenRouter models and start proxy if needed
@@ -1442,7 +1739,7 @@ async def main():
     if args.url:
         # Legacy mode: run single URL without scoring
         client = MetaculusClient()
-        await run_single_forecast(args.url, model_for_agent, client)
+        await run_single_forecast(args.url, model_for_agent, client, args.monitor)
         # Stop proxy server if it was started
         if proxy_port:
             from src.proxy import stop_proxy_server, get_usage_stats
@@ -1457,58 +1754,83 @@ async def main():
             stop_proxy_server()
         return 0
 
-    # Evaluation mode: fetch resolved questions and compare scores
-    eval_results = await run_evaluation(
-        model=model_for_agent,
-        num_questions=args.num_questions,
-        tournament=args.tournament,
-    )
-
-    eval_results.print_summary()
-
-    # Generate graphs if requested
+    # Create output folder and start logging BEFORE evaluation (so we capture all output)
+    output_dir = None
+    tee_logger = None
     if args.graph:
-        # Create date-stamped output folder
         output_dir = Path("scores") / datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         output_dir.mkdir(parents=True, exist_ok=True)
-        print(f"\nSaving charts to: {output_dir}")
+        # Start capturing all stdout to file
+        tee_logger = TeeLogger(output_dir / "evaluation_log.txt")
+        tee_logger.start()
+        print(f"Logging output to: {output_dir / 'evaluation_log.txt'}")
 
-        # Debug: show iteration data
-        for r in eval_results.results:
-            print(f"DEBUG Q{r.question_id}: iteration_count={r.iteration_count}, history_len={len(r.submission_history)}")
-            if r.submission_history:
-                print(f"  First submission keys: {list(r.submission_history[0].keys())[:5]}")
+    try:
+        # Evaluation mode: fetch resolved questions and compare scores
+        eval_results = await run_evaluation(
+            model=model_for_agent,
+            num_questions=args.num_questions,
+            tournament=args.tournament,
+            monitor_model=args.monitor,
+            log_dir=output_dir,  # Save per-question logs if graphing is enabled
+        )
 
-        # Generate per-question iteration progression charts
-        for r in eval_results.results:
-            if r.submission_history and not r.error:
-                plot_iteration_progression(
-                    result=r,
-                    output_dir=output_dir,
-                    community_score=r.community_score,
-                )
+        eval_results.print_summary()
 
-        # Generate aggregate progression chart
-        plot_aggregate_progression(eval_results, output_dir)
+        # Generate graphs if requested
+        if args.graph and output_dir:
+            print(f"\nSaving charts to: {output_dir}")
 
-        # Generate bar comparison chart
-        bar_chart_path = output_dir / "bar_comparison.png"
-        plot_score_comparison(eval_results, str(bar_chart_path))
+            # Debug: show iteration data
+            for r in eval_results.results:
+                print(f"DEBUG Q{r.question_id}: iteration_count={r.iteration_count}, history_len={len(r.submission_history)}")
+                if r.submission_history:
+                    print(f"  First submission keys: {list(r.submission_history[0].keys())[:5]}")
 
-        print(f"Generated charts in: {output_dir}")
+            # Generate per-question iteration progression charts
+            charts_generated = 0
+            for r in eval_results.results:
+                if r.submission_history and not r.error:
+                    success = plot_iteration_progression(
+                        result=r,
+                        output_dir=output_dir,
+                        community_score=r.community_score,
+                    )
+                    if success:
+                        charts_generated += 1
+                    else:
+                        print(f"  Warning: Could not generate chart for Q{r.question_id} ({r.question_type})")
+                        print(f"    resolution={r.resolution}, submission_history_len={len(r.submission_history) if r.submission_history else 0}")
 
-    # Display usage stats and stop proxy server if it was started
-    if proxy_port:
-        from src.proxy import stop_proxy_server, get_usage_stats
-        usage = get_usage_stats()
-        print("-" * 60)
-        print("TOTAL USAGE STATS")
-        print("-" * 60)
-        print(f"Model: {args.model}")
-        print(f"Requests: {usage['request_count']}")
-        print(f"Tokens: {usage['input_tokens']:,} in / {usage['output_tokens']:,} out ({usage['total_tokens']:,} total)")
-        print()
-        stop_proxy_server()
+            print(f"Generated {charts_generated} individual progression charts")
+
+            # Generate aggregate progression chart
+            plot_aggregate_progression(eval_results, output_dir)
+
+            # Generate bar comparison chart
+            bar_chart_path = output_dir / "bar_comparison.png"
+            plot_score_comparison(eval_results, str(bar_chart_path))
+
+            print(f"All charts saved to: {output_dir}")
+
+        # Display usage stats and stop proxy server if it was started
+        if proxy_port:
+            from src.proxy import stop_proxy_server, get_usage_stats
+            usage = get_usage_stats()
+            print("-" * 60)
+            print("TOTAL USAGE STATS")
+            print("-" * 60)
+            print(f"Model: {args.model}")
+            print(f"Requests: {usage['request_count']}")
+            print(f"Tokens: {usage['input_tokens']:,} in / {usage['output_tokens']:,} out ({usage['total_tokens']:,} total)")
+            print()
+            stop_proxy_server()
+
+    finally:
+        # Stop the tee logger
+        if tee_logger:
+            tee_logger.stop()
+            print(f"Full log saved to: {output_dir / 'evaluation_log.txt'}")
 
     # Return non-zero if there were errors
     return 1 if eval_results.num_errors > 0 else 0

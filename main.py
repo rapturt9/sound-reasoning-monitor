@@ -87,7 +87,7 @@ async def cmd_forecast(args):
     print()
 
     agent = ForecasterAgent(model=model_for_agent)
-    result = await agent.forecast(question, use_date_cutoff=args.backtest)
+    result = await agent.run(question, use_date_cutoff=args.backtest)
 
     print()
     print("=" * 60)

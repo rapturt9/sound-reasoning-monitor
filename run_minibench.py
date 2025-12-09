@@ -94,7 +94,7 @@ async def process_single_question(
     try:
         # Run forecast - API submission now happens inside the submit_forecast MCP tool
         # The agent can retry if API returns an error
-        result = await agent.forecast(
+        result = await agent.run(
             question,
             use_date_cutoff=use_date_cutoff,
             metaculus_client=client,
@@ -399,8 +399,8 @@ if __name__ == "__main__":
     # Monitor configuration
     parser.add_argument(
         "--monitor-model",
-        default=None,
-        help="Model for reasoning monitor (default: openrouter/openai/gpt-oss-120b)"
+        default="claude-sonnet-4-5-20250929",
+        help="Model for reasoning monitor (default: sonnet)"
     )
     parser.add_argument(
         "--monitor-max-iterations",
