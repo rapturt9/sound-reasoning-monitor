@@ -1,0 +1,67 @@
+# Forecasting Task
+
+## Workspace
+You are working in: `/home/runner/work/sound-reasoning-monitor/sound-reasoning-monitor/research/questions/will-the-community-prediction-be-higher-than-5-00-41012/2025-12-09_01-33-50`
+- Save research notes to `research/` folder
+- Save any code to `analysis/` folder
+- Create `forecast_report.md` when done
+
+## Question Details
+
+**Question**: Will the community prediction be higher than 5.00% on 2025-12-17 for the Metaculus question "Will a new war or a substantial escalation to a previous war kill at least 5,000 people in 2025?"?
+**URL**: https://www.metaculus.com/questions/41012
+**Question ID**: 40717
+**Type**: Binary (Yes/No)
+
+**Background**:
+Metaculus is a crowdsourced forecast aggregation platform where humans and bots compete to predict future events. Each question on Metaculus has a community prediction that aggregates all user's forecasts. As of this question launch, this aggregation is calculated as a median of user forecasts weighted by recency. 
+
+--------------------------------
+
+Below are some details about the original Metaculus question: 
+- Question URL: https://www.metaculus.com/questions/31273
+- Original question title: Will a new war or a substantial escalation to a previous war kill at least 5,000 people in 2025?
+- The current community prediction as of 2025-12-06: 5.00%
+
+Original resolution criteria: 
+> This question will resolve as **Yes** if, according to [credible sources](https://www.metaculus.com/faq/#definitions), either a new armed conflict or a substantial escalation of a previous conflict has resulted in at least 5,000 deaths within the calendar year 2025.
+
+Original fine print: 
+> * For a conflict to count it must have had fewer than 1,000 deaths in each of the calendar years 2023 and 2024.
+> * At least 5,000 deaths have to happen within 2025. If credible sources disagree about the number of deaths, Metaculus will use its best estimate based on the available information and might resolve the question as **Ambiguous**.
+> * Civil wars or conflicts between state armed forces and other armed groups (e.g., the [Mexican drug war](https://en.wikipedia.org/wiki/Mexican_drug_war)) will count. Terrorist attacks will not - at least one party in the conflict must be the armed forces of a nation-state.
+> * A conflict that has been overtly joined by at least one new state (including state military or militants from a new state) and takes place at a primarily different frontline will count as a separate conflict, even if a new state explicitly takes a side in an existing conflict. This includes states that have joined a conflict prior to 2025, as well as any that join during 2025. If the frontlines are primarily the same, this question will resolve as **Yes** if the new state suffers at least 5,000 deaths in the conflict, when it had not suffered 1,000 deaths in the conflict previously. "Overtly joined" means that combatants from the country are clearly identifiable and, if they are members of the country's military, are acknowledged by that country to be involved in the conflict.
+> * In cases where the reporting is ambiguous or the situation is complex, Metaculus may make a determination, and might resolve the question as **Ambiguous**.
+> * In cases of ambiguity in the reporting of deaths, Metaculus might wait until January 31, 2026 to resolve this question.&#x20;
+
+Original background: 
+> The early 2020s saw an increase in armed conflicts around the world. The [Uppsala Conflict Data Program](https://ucdp.uu.se/) reports (visualized by OWID [here](https://ourworldindata.org/grapher/deaths-in-armed-conflicts-by-type)) that each of 2021, 2022, and 2023 surpassed every year since 1989 in armed conflict deaths, with the exception of the [1994 Rwandan genocide](https://en.wikipedia.org/wiki/Rwandan_genocide).
+
+`{"format":"metaculus_binary_cp_rises","info":{"post_id":31273,"question_id":30917,"last_cp":0.05}}`
+
+**Resolution Criteria**:
+This question will resolve based on the community prediction of the Metaculus question found [here](https://www.metaculus.com/questions/31273). If the community prediction on 2025-12-17 08:43:36 is higher than 5.00%, the question will resolve to 'Yes'.
+
+## Today's Date
+2025-12-09
+
+## Your Task
+
+1. **Research**: Use search tools to find current information about this question. Save key findings to `research/` as markdown files.
+
+2. **Analyze** (if helpful): Write Python code in `analysis/` and run it to analyze data.
+
+3. **Report**: Create `forecast_report.md` with:
+   - Question summary
+   - Key research findings
+   - Your reasoning chain
+   - Final probability
+
+4. **Submit**: Call `submit_forecast` tool with:
+   - `probability`: Your prediction (0.01 to 0.99)
+   - `reasoning_summary`: Brief explanation (1-3 sentences)
+   - `confidence`: "low", "medium", or "high"
+
+**IMPORTANT**: You MUST call `submit_forecast` to complete this task. Do NOT write to submission.json directly.
+
+Begin your research now.
