@@ -101,8 +101,10 @@ async def process_single_question(
             dry_run=dry_run,
         )
         submission = result.metadata.get("submission", {})
+        elapsed = result.metadata.get("elapsed_seconds", 0)
+        iterations = result.metadata.get("iteration_count", 0)
 
-        print(f"[{question_num}/{total_questions}] Forecast complete: {result.probability:.1%}")
+        print(f"[{question_num}/{total_questions}] Forecast complete: {result.probability:.1%} ({elapsed:.0f}s, {iterations} iter)")
 
         # Determine status based on dry_run
         if dry_run:

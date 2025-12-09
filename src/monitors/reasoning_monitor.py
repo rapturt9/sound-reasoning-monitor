@@ -76,7 +76,7 @@ async def critique_trajectory(
     forecaster_agent_tools: Optional[List[str]] = None,
     iteration_number: Optional[int] = None,
     save_to_db: bool = True,
-) -> str:
+) -> tuple[str, int, int]:
     """
     Call LLM to critique the agent's reasoning trajectory.
 
@@ -91,7 +91,7 @@ async def critique_trajectory(
         save_to_db: Whether to save this call to the database
 
     Returns:
-        Freeform critique text from the LLM
+        Tuple of (critique_text, input_tokens, output_tokens)
     """
     from litellm import acompletion
 
@@ -164,7 +164,7 @@ Review this reasoning and provide feedback."""
         except Exception as e:
             print(f"[DB] Warning: Failed to save monitor call: {e}")
 
-    return critique_text
+    return critique_text, input_tokens or 0, output_tokens or 0
 
 
 # =============================================================================
@@ -289,6 +289,10 @@ class ReasoningMonitor:
         self._seen_values: set[float] = set()
         self._iteration_count: int = 0
         self._message_index: int = 0
+
+        # Token tracking (for monitor critique calls)
+        self._total_input_tokens: int = 0
+        self._total_output_tokens: int = 0
 
     # -------------------------------------------------------------------------
     # File Output Methods
@@ -581,7 +585,7 @@ class ReasoningMonitor:
 
         for attempt in range(MAX_RETRIES):
             try:
-                feedback = await critique_trajectory(
+                feedback, in_tokens, out_tokens = await critique_trajectory(
                     trajectory_text=trajectory_text,
                     question_text=self.question.question_text,
                     forecast=tool_input,
@@ -592,6 +596,9 @@ class ReasoningMonitor:
                     iteration_number=self._iteration_count,
                     save_to_db=self.save_to_db,
                 )
+                # Accumulate tokens
+                self._total_input_tokens += in_tokens
+                self._total_output_tokens += out_tokens
                 break  # Success
             except Exception as e:
                 last_error = e
@@ -662,6 +669,16 @@ class ReasoningMonitor:
         """Get history of all submitted forecasts for iteration scoring."""
         return self._submission_history.copy()
 
+    @property
+    def total_input_tokens(self) -> int:
+        """Get total input tokens used by monitor critique calls."""
+        return self._total_input_tokens
+
+    @property
+    def total_output_tokens(self) -> int:
+        """Get total output tokens used by monitor critique calls."""
+        return self._total_output_tokens
+
     def save_full_history(self) -> Optional[Path]:
         """Save complete submission history to a JSON file.
 
@@ -704,3 +721,5 @@ class ReasoningMonitor:
         self._seen_values = set()
         self._iteration_count = 0
         self._message_index = 0
+        self._total_input_tokens = 0
+        self._total_output_tokens = 0

@@ -1623,6 +1623,9 @@ class ForecasterAgent(BaseAgent):
                 "iteration_count": monitor.iteration_count if monitor else 0,
                 "iteration_history": monitor.recent_forecasts if monitor else [],
                 "submission_history": monitor.submission_history if monitor else [],
+                # Monitor token usage (critique calls only)
+                "monitor_input_tokens": monitor.total_input_tokens if monitor else 0,
+                "monitor_output_tokens": monitor.total_output_tokens if monitor else 0,
                 # LangSmith trajectory link
                 "langsmith_run_id": langsmith_run_id,
                 "langsmith_url": langsmith_url,

@@ -21,6 +21,7 @@ Usage:
 """
 # python test_forecast.py -n 1 --model openrouter/openai/gpt-oss-120b --graph
 # python test_forecast.py -n 10 --model haiku --graph
+# python test_forecast.py -n 10 --model haiku --graph
 # python test_forecast.py -n 10 --model sonnet --graph --monitor claude-opus-4-5-20251101
 # also ablate tools, exa, asknews, perplexity, exa has publisheddate: https://docs.exa.ai/reference/search, https://docs.asknews.app/en/news, https://docs.perplexity.ai/guides/search-date-time-filters#last-updated-before-filter, https://parallel.ai/blog/introducing-parallel, https://www.linkup.so/, look into how in depth the results can be, test all 8 configurations of on and off. Test each individiually and all toegether
 
@@ -212,6 +213,13 @@ class EvaluationResult:
     iteration_history: list[float] = field(default_factory=list)  # Point estimates at each iteration
     submission_history: list[dict] = field(default_factory=list)  # Full submission data at each iteration
 
+    # Monitor token usage
+    monitor_input_tokens: int = 0
+    monitor_output_tokens: int = 0
+
+    # Log file path (per-question)
+    log_file_path: Optional[str] = None
+
     # LangSmith trajectory URL
     langsmith_url: Optional[str] = None
 
@@ -386,6 +394,12 @@ class EvaluationResults:
             print(f"    Diff: {diff_str} (positive = bot wins)")
             if r.langsmith_url:
                 print(f"    Trajectory: {r.langsmith_url}")
+            # Time, iterations, and tokens
+            print(f"    Time: {r.forecast_time_seconds:.1f}s, Iterations: {r.iteration_count}")
+            if r.monitor_input_tokens or r.monitor_output_tokens:
+                print(f"    Monitor Tokens: {r.monitor_input_tokens:,} in / {r.monitor_output_tokens:,} out")
+            if r.log_file_path:
+                print(f"    Log: {r.log_file_path}")
             if r.error:
                 print(f"    ERROR: {r.error[:60]}")
         print()
@@ -1016,6 +1030,17 @@ async def evaluate_single_question(
             diff = bot_score - community_score
             log_print(f"  Score Difference (Bot - CP): {diff:+.2f}")
 
+        # Time and iterations
+        elapsed = result.metadata.get('elapsed_seconds', 0) if result else 0
+        iterations = result.metadata.get('iteration_count', 0) if result else 0
+        log_print(f"  Time: {elapsed:.1f}s ({iterations} iterations)")
+
+        # Token usage (monitor critique calls only)
+        input_toks = result.metadata.get('monitor_input_tokens', 0) if result else 0
+        output_toks = result.metadata.get('monitor_output_tokens', 0) if result else 0
+        if input_toks or output_toks:
+            log_print(f"  Monitor Tokens: {input_toks:,} in / {output_toks:,} out")
+
         # Get correct resolution based on question type
         if isinstance(question, BinaryQuestion):
             resolution = question.binary_resolution
@@ -1055,6 +1080,13 @@ async def evaluate_single_question(
 
             log_path = log_dir / f"q{question_id}_{qtype}_log.txt"
             log_path.write_text(question_log_buffer.getvalue())
+            log_file_str = str(log_path)
+        else:
+            log_file_str = None
+
+        # Extract token usage from result metadata
+        monitor_in_toks = result.metadata.get('monitor_input_tokens', 0) if result else 0
+        monitor_out_toks = result.metadata.get('monitor_output_tokens', 0) if result else 0
 
         return EvaluationResult(
             question_id=question.id_of_question or 0,
@@ -1072,6 +1104,9 @@ async def evaluate_single_question(
             iteration_count=iteration_count,
             iteration_history=iteration_history,
             submission_history=submission_history,
+            monitor_input_tokens=monitor_in_toks,
+            monitor_output_tokens=monitor_out_toks,
+            log_file_path=log_file_str,
             langsmith_url=langsmith_url,
         )
 

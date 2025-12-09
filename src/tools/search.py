@@ -240,9 +240,14 @@ def create_search_mcp_tools(
     else:
         cutoff_timestamp = None
 
+    # Store cutoff info for tool descriptions
+    cutoff_info = date_cutoff.strftime('%Y-%m-%d') if date_cutoff else None
+
     @tool(
         "asknews_search",
-        """Search news articles using AskNews API.
+        f"""Search news articles using AskNews API.
+
+{"**BACKTESTING MODE**: Results filtered to before " + cutoff_info + " for fair evaluation." if cutoff_info else ""}
 
 REQUIRED PARAMETERS:
 - query (string): The search query text. THIS PARAMETER IS REQUIRED - you must provide a search query.
@@ -252,11 +257,11 @@ OPTIONAL PARAMETERS:
 - historical (bool): Search historical archives. Default: true
 
 EXAMPLE USAGE:
-  {"query": "Federal Reserve interest rates", "n_articles": 10}
-  {"query": "stock market earnings report", "historical": true}
+  {{"query": "Federal Reserve interest rates", "n_articles": 10}}
+  {{"query": "stock market earnings report", "historical": true}}
 
 IMPORTANT:
-- DO NOT call this tool with an empty input like {}
+- DO NOT call this tool with an empty input like {{}}
 - DO NOT call without the required 'query' parameter
 - DO NOT request more than 10 articles
 
@@ -367,7 +372,9 @@ This tool searches recent and historical news with date filtering for backtestin
 
     @tool(
         "perplexity_search",
-        """Search the web using Perplexity Search API.
+        f"""Search the web using Perplexity Search API.
+
+{"**BACKTESTING MODE**: Results filtered to before " + cutoff_info + " for fair evaluation." if cutoff_info else ""}
 
 REQUIRED PARAMETERS:
 - query (string): The search query text. THIS PARAMETER IS REQUIRED - you must provide a search query.
@@ -376,8 +383,8 @@ OPTIONAL PARAMETERS:
 - max_results (int): Number of results to return. Default: 10
 
 EXAMPLE USAGE:
-  {"query": "Federal Reserve monetary policy 2025", "max_results": 10}
-  {"query": "stock market analysis tech sector"}
+  {{"query": "Federal Reserve monetary policy 2025", "max_results": 10}}
+  {{"query": "stock market analysis tech sector"}}
 
 DO NOT call this tool with an empty query or without the query parameter.
 This tool searches the web with date filtering for backtesting when enabled.
@@ -504,9 +511,11 @@ This tool searches the web with date filtering for backtesting when enabled.
     if SERPAPI_ENGINES.get("google_trends"):
         @tool(
             "serpapi_trends",
-            """Search Google Trends for interest data and related queries.
+            f"""Search Google Trends for interest data and related queries.
 
 USE THIS FOR: Understanding search interest over time, comparing topics, finding related searches, gauging public interest in topics.
+
+{"**BACKTESTING MODE ACTIVE**: Date cutoff is " + cutoff_info + ". You CANNOT request data after this date. Any date ranges must end on or before " + cutoff_info + "." if cutoff_info else ""}
 
 REQUIRED PARAMETERS:
 - query (string): Search term(s). Use comma-separated for comparison (max 5): "bitcoin,ethereum,dogecoin"
@@ -529,15 +538,15 @@ OPTIONAL PARAMETERS:
   - "today 12-m": Past 12 months (default)
   - "today 5-y": Past 5 years
   - "all": 2004 to present
-  - Custom: "2023-01-01 2023-12-31"
+  - Custom: "2023-01-01 2023-12-31" {"(end date must be <= " + cutoff_info + ")" if cutoff_info else ""}
 - category (int): Category ID to filter results (0=all categories, default)
 
 EXAMPLES:
-  {"query": "artificial intelligence", "data_type": "TIMESERIES", "date": "today 12-m"}
-  {"query": "bitcoin,ethereum,solana", "data_type": "TIMESERIES"}
-  {"query": "climate change", "data_type": "RELATED_QUERIES"}
-  {"query": "election 2024", "geo": "US", "data_type": "GEO_MAP_0"}
-  {"query": "world cup", "data_type": "RELATED_TOPICS", "date": "today 3-m"}
+  {{"query": "artificial intelligence", "data_type": "TIMESERIES", "date": "today 12-m"}}
+  {{"query": "bitcoin,ethereum,solana", "data_type": "TIMESERIES"}}
+  {{"query": "climate change", "data_type": "RELATED_QUERIES"}}
+  {{"query": "election 2024", "geo": "US", "data_type": "GEO_MAP_0"}}
+  {{"query": "world cup", "data_type": "RELATED_TOPICS", "date": "today 3-m"}}
             """,
             {
                 "type": "object",
@@ -588,29 +597,53 @@ EXAMPLES:
 
                 # Handle date parameter with cutoff validation for backtesting
                 user_date = args.get("date")
+                cutoff_str = date_cutoff.strftime("%Y-%m-%d") if date_cutoff else None
+
                 if date_cutoff:
-                    # For backtesting: enforce date range ends before cutoff
-                    cutoff_str = date_cutoff.strftime("%Y-%m-%d")
+                    # For backtesting: STRICTLY enforce date range ends before cutoff
+                    cutoff_date_only = date_cutoff.date() if hasattr(date_cutoff, 'date') else date_cutoff
+
                     if user_date:
                         # Check if user specified a custom date range (e.g., "2023-01-01 2023-12-31")
                         if " " in user_date and not user_date.startswith("now") and not user_date.startswith("today"):
-                            # Custom range format: validate end date
+                            # Custom range format: validate end date STRICTLY
                             parts = user_date.split()
                             if len(parts) == 2:
                                 try:
-                                    end_date = date_parser.parse(parts[1])
-                                    if end_date.replace(tzinfo=timezone.utc) > date_cutoff:
-                                        return {"content": [{"type": "text", "text":
-                                            f"BACKTESTING ERROR: Date range end '{parts[1]}' is after cutoff {cutoff_str}. "
-                                            f"Use a date range ending before {cutoff_str} to avoid data leakage."}]}
-                                except:
-                                    pass
-                        # For relative dates like "today 12-m", we'll filter results after fetching
-                        params["date"] = user_date
+                                    end_date = date_parser.parse(parts[1]).date()
+                                    if end_date > cutoff_date_only:
+                                        error_msg = (
+                                            f"🚫 BACKTESTING DATE VIOLATION 🚫\n\n"
+                                            f"You requested data through {parts[1]}, but the cutoff date is {cutoff_str}.\n\n"
+                                            f"To avoid data leakage in backtesting:\n"
+                                            f"- Change your date range to end on or before {cutoff_str}\n"
+                                            f"- Example: Use '{parts[0]} {cutoff_str}' instead\n\n"
+                                            f"This is critical for fair forecast evaluation."
+                                        )
+                                        print(f"[serpapi_trends] REJECTED: {error_msg}")
+                                        return {"content": [{"type": "text", "text": error_msg}]}
+                                except Exception as parse_err:
+                                    print(f"[serpapi_trends] Date parse warning: {parse_err}")
+                                    # If we can't parse, reject to be safe
+                                    error_msg = (
+                                        f"🚫 BACKTESTING DATE VALIDATION ERROR 🚫\n\n"
+                                        f"Could not parse date range '{user_date}'. For backtesting safety:\n"
+                                        f"- Use explicit date format: 'YYYY-MM-DD YYYY-MM-DD'\n"
+                                        f"- End date must be <= {cutoff_str}\n"
+                                        f"- Or omit the date parameter to use the safe default range."
+                                    )
+                                    return {"content": [{"type": "text", "text": error_msg}]}
+                            params["date"] = user_date
+                        else:
+                            # For relative dates like "today 12-m", we'll filter results after fetching
+                            # BUT warn the user this may include future data that will be filtered
+                            print(f"[serpapi_trends] WARNING: Relative date '{user_date}' used with cutoff {cutoff_str}. Will filter results.")
+                            params["date"] = user_date
                     else:
                         # Default: use range ending at cutoff (1 year before cutoff to cutoff)
                         one_year_before = (date_cutoff.replace(year=date_cutoff.year - 1)).strftime("%Y-%m-%d")
                         params["date"] = f"{one_year_before} {cutoff_str}"
+                        print(f"[serpapi_trends] Using safe date range: {params['date']}")
                 elif user_date:
                     params["date"] = user_date
 
@@ -630,20 +663,45 @@ EXAMPLES:
                     formatted += "### Interest Over Time\n\n"
                     timeline = results["interest_over_time"].get("timeline_data", [])
 
-                    # Filter out data points after cutoff for backtesting
+                    # Filter out data points after cutoff for backtesting - STRICT mode
                     if date_cutoff:
                         filtered_timeline = []
+                        cutoff_date_only = date_cutoff.date() if hasattr(date_cutoff, 'date') else date_cutoff
+                        excluded_count = 0
+
                         for point in timeline:
-                            # Parse the date from the point (format varies: "Jan 1, 2024", "Jan 1 – 7, 2024", etc.)
+                            # Parse the date from the point (format varies: "Nov 26, 2025", "Nov 1 – 7, 2025", etc.)
                             date_str = point.get("date", "")
                             try:
-                                # Try to parse the start of the date range
-                                point_date = date_parser.parse(date_str.split("–")[0].split("-")[0].strip(), fuzzy=True)
-                                if point_date.replace(tzinfo=timezone.utc) <= date_cutoff:
+                                # Try to parse the date - handle both single dates and ranges
+                                # For ranges like "Nov 1 – 7, 2025", use the END of the range to be safe
+                                if "–" in date_str or "-" in date_str:
+                                    # Range format - extract the end date part
+                                    # "Nov 1 – 7, 2025" -> we need to check if day 7 is after cutoff
+                                    parts = date_str.replace("–", "-").split("-")
+                                    if len(parts) >= 2:
+                                        # Try to get the year from the last part
+                                        last_part = parts[-1].strip()
+                                        point_date = date_parser.parse(last_part, fuzzy=True).date()
+                                    else:
+                                        point_date = date_parser.parse(date_str, fuzzy=True).date()
+                                else:
+                                    point_date = date_parser.parse(date_str, fuzzy=True).date()
+
+                                if point_date <= cutoff_date_only:
                                     filtered_timeline.append(point)
-                            except:
-                                # If parsing fails, include the point (conservative)
-                                filtered_timeline.append(point)
+                                else:
+                                    excluded_count += 1
+                                    print(f"[serpapi_trends] FILTERED OUT: {date_str} (after cutoff {cutoff_str})")
+                            except Exception as e:
+                                # If parsing fails, EXCLUDE the point to be safe (strict mode)
+                                excluded_count += 1
+                                print(f"[serpapi_trends] FILTERED OUT (parse failed): {date_str} - {e}")
+
+                        if excluded_count > 0:
+                            print(f"[serpapi_trends] Filtered out {excluded_count} data points after cutoff {cutoff_str}")
+                            formatted += f"*Note: {excluded_count} data point(s) after {cutoff_str} were excluded for backtesting integrity.*\n\n"
+
                         timeline = filtered_timeline
 
                     for point in timeline[-20:]:  # Last 20 data points
@@ -729,7 +787,9 @@ EXAMPLES:
 
     @tool(
         "exa_search",
-        """Semantic web search using Exa AI - finds relevant content using neural embeddings.
+        f"""Semantic web search using Exa AI - finds relevant content using neural embeddings.
+
+{"**BACKTESTING MODE**: Results filtered to before " + cutoff_info + " for fair evaluation." if cutoff_info else ""}
 
 USE THIS FOR: Finding relevant articles, research papers, news, and web content with semantic understanding. Better than keyword search for nuanced queries.
 
@@ -750,10 +810,10 @@ DATE FILTERING (for backtesting):
 - The tool uses end_published_date internally to prevent data leakage from future articles.
 
 EXAMPLES:
-  {"query": "latest developments in quantum computing"}
-  {"query": "climate change policy analysis", "category": "news", "num_results": 15}
-  {"query": "transformer architecture deep learning", "category": "research paper", "include_domains": ["arxiv.org"]}
-  {"query": "Federal Reserve monetary policy", "category": "news"}
+  {{"query": "latest developments in quantum computing"}}
+  {{"query": "climate change policy analysis", "category": "news", "num_results": 15}}
+  {{"query": "transformer architecture deep learning", "category": "research paper", "include_domains": ["arxiv.org"]}}
+  {{"query": "Federal Reserve monetary policy", "category": "news"}}
         """,
         {
             "type": "object",
