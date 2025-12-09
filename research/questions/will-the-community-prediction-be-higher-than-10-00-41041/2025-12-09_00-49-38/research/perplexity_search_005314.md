@@ -1,0 +1,9 @@
+## Perplexity Research: MLB likely to suspend Emmanuel Clase before trial when will decision gambling policy administrative leave
+
+Based on the available search results, there is **no information about when MLB will make a decision regarding a suspension for Emmanuel Clase** or any timeline for that decision.
+
+What is currently known is that Clase and Luis L. Ortiz were both placed on non-disciplinary paid administrative leave by MLB during the investigation into the alleged betting scheme.[1](https://www.cbssports.com/mlb/news/mlb-betting-scandal-emmanuel-clase-luis-l-ortiz-pitch-rigging-doj-indictment/)[2](https://www.mlb.com/news/emmanuel-clase-luis-ortiz-indicted-in-new-york) Clase's leave was initially set through August 31, 2025, but was then extended "until further notice" on that date.[2](https://www.mlb.com/news/emmanuel-clase-luis-ortiz-indicted-in-new-york)
+
+The search results confirm that MLB is conducting its own investigation separate from the federal prosecution and has stated it will "continue to fully cooperate with both law enforcement and Major League Baseball as their investigations continue."[2](https://www.mlb.com/news/emmanuel-clase-luis-ortiz-indicted-in-new-york) However, there is no announced timeline for when MLB will issue any formal disciplinary decision or suspension related to the gambling allegations.
+
+The only reference to potential future discipline mentions that Clase and Ortiz "could face lifetime bans similar to the one delivered last year to San [Diego],"[3](https://www.espn.com/mlb/story/_/id/46906636/guardians-emmanuel-clase-luis-ortiz-indicted-pitch-rigging) suggesting that a lifetime ban is a possibility, but no decision date or announcement has been made.
