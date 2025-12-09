@@ -1,0 +1,15 @@
+{
+  "question_type": "multiple_choice",
+  "reasoning_summary": "Generic function word \"its\" shows historically flat, stable Google Trends interest with no seasonal patterns. No catalysts identified for Dec 9-20 period. Statistical analysis suggests 70% probability of remaining within \u00b13 threshold, with symmetric 15% tail risks for increase/decrease.",
+  "confidence": "medium",
+  "timestamp": "2025-12-09T00:21:15.949929",
+  "question_id": 40716,
+  "question_url": "https://www.metaculus.com/questions/41011",
+  "options": {
+    "Increases": 0.15,
+    "Doesn't change": 0.7,
+    "Decreases": 0.15
+  },
+  "probability": 0.7,
+  "most_likely_option": "Doesn't change"
+}
