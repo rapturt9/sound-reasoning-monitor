@@ -1,0 +1,15 @@
+{
+  "question_type": "multiple_choice",
+  "reasoning_summary": "HHS portrait controversy (Dec 6-8) drove peak interest. News cycles typically decay significantly over 10 days, favoring decrease. However, substantial baseline uncertainty exists: outcome depends heavily on whether Dec 9 is near peak, moderately elevated, or already declined. The \u00b13 threshold is significant. Additionally, ongoing political responses (legislators, advocacy groups) create non-trivial risk of follow-up developments driving renewed interest.",
+  "confidence": "medium",
+  "timestamp": "2025-12-09T06:12:33.342623",
+  "question_id": 40753,
+  "question_url": "https://www.metaculus.com/questions/41048",
+  "options": {
+    "Increases": 0.08,
+    "Doesn't change": 0.35,
+    "Decreases": 0.57
+  },
+  "probability": 0.57,
+  "most_likely_option": "Decreases"
+}

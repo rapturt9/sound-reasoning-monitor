@@ -1,0 +1,15 @@
+{
+  "question_type": "multiple_choice",
+  "reasoning_summary": "Without historical volatility data, this forecast has high uncertainty. The scandal is active (9 days old, 5-8 articles/day) with Dec 17 deadline in forecast period suggesting sustained interest. Over 12-day window, slight lean toward stability given short timeframe and ongoing developments, but increases (deadline spike) and decreases (holiday effects) both plausible. Probabilities are educated guesses lacking quantitative base rates.",
+  "confidence": "low",
+  "timestamp": "2025-12-09T06:14:37.749255",
+  "question_id": 40754,
+  "question_url": "https://www.metaculus.com/questions/41049",
+  "options": {
+    "Increases": 0.32,
+    "Doesn't change": 0.4,
+    "Decreases": 0.28
+  },
+  "probability": 0.4,
+  "most_likely_option": "Doesn't change"
+}
