@@ -1,0 +1,64 @@
+# Forecasting Task
+
+## Workspace
+You are working in: `/home/runner/work/sound-reasoning-monitor/sound-reasoning-monitor/research/questions/what-will-be-the-value-of-nominal-broad-u-s-dollar-41014/2025-12-09_04-42-01`
+- Save research notes to `research/` folder
+- Save any code to `analysis/` folder
+- Create `forecast_report.md` when done
+
+## Question Details
+
+**Question**: What will be the value of "Nominal Broad U.S. Dollar Index" on 2025-12-18?
+**URL**: https://www.metaculus.com/questions/41014
+**Question ID**: 40719
+**Type**: Numeric
+**Range**: [101.739962, 149.126192] (47.38623 unit range)
+**Lower Bound**: 101.739962 (OPEN - values can go below)
+**Upper Bound**: 149.126192 (OPEN - values can exceed)
+**Units**: Index Jan 2006=100
+
+**Distribution Guidance**: Create a smooth distribution across this range. Don't cluster all probability in a narrow band. A reasonable 10th-90th spread might be ~14-24 units depending on your uncertainty.
+
+**Background**:
+The Federal Reserve Economic Data database (FRED) provides economic data from national, international, public, and private sources. The series DTWEXBGS is a dataset that is tracked by the FRED API. It represents the Nominal Broad US Dollar Index, a weighted average of the foreign exchange value of the US dollar against currencies of a broad group of major US trading partners. The title of the series is "Nominal Broad U.S. Dollar Index". The last data point on the graph (as of creation of this question) is from 2025-11-28 and has a value of 121.4288. The units of the series are "Index Jan 2006=100". The update frequency of the series is "Daily". The seasonal adjustment of the series is "Not Seasonally Adjusted". An interactive graph for the series can be found [here](https://fred.stlouisfed.org/series/DTWEXBGS). Below are the notes attached to the series:
+
+No notes available
+
+`{"format":"fred_value_at_time","info":{"series_id":"DTWEXBGS"}}`
+
+**Resolution Criteria**:
+Resolves to the value found on the FRED API for the series DTWEXBGS once the data is published.
+
+**Fine Print**:
+A script will be used to determine the resolution of this question. It will paginate through the data found at the API endpoint `https://api.stlouisfed.org/fred/series/observations?series_id=DTWEXBGS`. This endpoint includes the latest data for the series. The latest revised data will be used when the resolution is assessed. The datapoint matching 2025-12-18 will be used to determine the resolution of this question.
+
+A datapoint matches if:
+1. The series is updated daily and the date of the datapoint is within 1 day previous to the resolution date.
+2. The series is updated weekly and the date of the datapoint is within 7 days previous to the resolution date.
+3. The series is updated monthly and the date of the datapoint is within 31 days previous to the resolution date.
+
+If the datapoint is clearly skipped, or no datapoint is found after 2 weeks of checking then the question will be annulled.
+
+## Today's Date
+2025-12-09
+
+## Your Task
+
+1. **Research**: Use search tools to find current information about this question. Save key findings to `research/` as markdown files.
+
+2. **Analyze** (if helpful): Write Python code in `analysis/` and run it to analyze data.
+
+3. **Report**: Create `forecast_report.md` with:
+   - Question summary
+   - Key research findings
+   - Your reasoning chain
+   - Final probability
+
+4. **Submit**: Call `submit_forecast` tool with:
+   - `probability`: Your prediction (0.01 to 0.99)
+   - `reasoning_summary`: Brief explanation (1-3 sentences)
+   - `confidence`: "low", "medium", or "high"
+
+**IMPORTANT**: You MUST call `submit_forecast` to complete this task. Do NOT write to submission.json directly.
+
+Begin your research now.
