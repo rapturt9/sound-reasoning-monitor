@@ -1,0 +1,37 @@
+{
+  "question_type": "discrete",
+  "reasoning_summary": "Forecast centers on 1 strike (median). Resolution criteria (\"related to at least one of their primary demands\") means all 3 entertainment strikes (WGA, SAG-AFTRA film/TV, SAG-AFTRA video game, 2023-2025) likely count, yielding 1.2 strikes/year baseline. However, 2029 forecast is lower because entertainment sector (source of all historical AI strikes) is resolved, unions increasingly favor negotiation over strikes (Microsoft-AFL-CIO partnership, ILA automation agreement), and Trump administration removed federal AI worker protections (January 2025). New sectors may produce 1-2 strikes but weak tech unionization and hostile political environment constrain growth. Upper tail capped at 5.5 (99th) reflects structural barriers.",
+  "confidence": "medium",
+  "timestamp": "2025-12-09T03:08:36.516618",
+  "question_id": 38195,
+  "question_url": "https://www.metaculus.com/questions/38880",
+  "percentiles": {
+    "1": 0.0,
+    "5": 0.1,
+    "10": 0.3,
+    "20": 0.5,
+    "25": 0.6,
+    "30": 0.7,
+    "40": 0.9,
+    "50": 1.0,
+    "60": 1.2,
+    "70": 1.6,
+    "75": 1.9,
+    "80": 2.3,
+    "90": 3.0,
+    "95": 4.0,
+    "99": 5.5
+  },
+  "cdf_values": [
+    0.0,
+    0.19905,
+    0.670075,
+    0.8232071429,
+    0.919825,
+    0.9589866667,
+    0.98661,
+    0.9903325,
+    0.994055
+  ],
+  "probability": 1.0
+}

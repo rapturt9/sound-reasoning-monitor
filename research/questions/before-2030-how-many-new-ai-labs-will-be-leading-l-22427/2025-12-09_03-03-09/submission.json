@@ -1,0 +1,18 @@
+{
+  "question_type": "multiple_choice",
+  "reasoning_summary": "Only one verified example: Mistral AI (founded May 2023, confirmed in top 5 by April 2024). With a single data point over 5.7 years ahead, uncertainty is very high. Distribution is wide: barriers are substantial (expensive training, compute scarcity), but technology evolution over 5+ years could dramatically change landscape\u2014costs may drop via efficiency gains or rise further. Both democratization and consolidation scenarios plausible.",
+  "confidence": "medium",
+  "timestamp": "2025-12-09T03:08:50.753466",
+  "question_id": 22427,
+  "question_url": "https://www.metaculus.com/questions/22427",
+  "options": {
+    "0 or 1": 0.2,
+    "2 or 3": 0.3,
+    "4 or 5": 0.25,
+    "6 or 7": 0.15,
+    "8 or 9": 0.07,
+    "10 or more": 0.03
+  },
+  "probability": 0.3,
+  "most_likely_option": "2 or 3"
+}

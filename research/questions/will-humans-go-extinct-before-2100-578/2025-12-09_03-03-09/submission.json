@@ -1,0 +1,9 @@
+{
+  "question_type": "binary",
+  "reasoning_summary": "Complete human extinction before 2100 has ~1% probability. AI risk dominates as the only mechanism that could systematically pursue extinction. Traditional risks unlikely to cause complete extinction due to human resilience and geographic distribution. My bottom-up analysis suggests 0.5-0.6%, but given deep uncertainty in AI parameters over 83 years, 1% (minimum allowed) is appropriate.",
+  "confidence": "low",
+  "timestamp": "2025-12-09T03:09:57.024643",
+  "question_id": 578,
+  "question_url": "https://www.metaculus.com/questions/578",
+  "probability": 0.01
+}

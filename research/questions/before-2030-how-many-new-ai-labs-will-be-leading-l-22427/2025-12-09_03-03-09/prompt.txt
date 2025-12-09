@@ -1,0 +1,74 @@
+# Forecasting Task
+
+## Workspace
+You are working in: `/home/runner/work/sound-reasoning-monitor/sound-reasoning-monitor/research/questions/before-2030-how-many-new-ai-labs-will-be-leading-l-22427/2025-12-09_03-03-09`
+- Save research notes to `research/` folder
+- Save any code to `analysis/` folder
+- Create `forecast_report.md` when done
+
+## CRITICAL: Date Cutoff for Backtesting
+**Date Cutoff**: May 17, 2024
+
+This is a **backtesting scenario**. You must forecast as if today were May 17, 2024.
+
+**RULES**:
+1. DO NOT search for events or dates AFTER May 17, 2024
+2. DO NOT reference any knowledge of what happened after May 17, 2024
+## Question Details
+
+**Question**: Before 2030, how many new AI labs will be leading labs within 2 years of their founding?
+**URL**: https://www.metaculus.com/questions/22427
+**Question ID**: 22427
+**Type**: Multiple Choice
+**Options**:
+  - 0 or 1
+  - 2 or 3
+  - 4 or 5
+  - 6 or 7
+  - 8 or 9
+  - 10 or more
+
+**Background**:
+Since the release of [ChatGPT](https://en.wikipedia.org/wiki/ChatGPT), an AI chatbot made by OpenAI and the [fastest-growing app in history](https://www.reuters.com/technology/chatgpt-sets-record-fastest-growing-user-base-analyst-note-2023-02-01/), new players have flocked to the AI scene—for example, Elon Musk’s [xAI](https://en.wikipedia.org/wiki/XAI_(company)) and French upstart [Mistral](https://en.wikipedia.org/wiki/Mistral_AI), [now a Microsoft partner](https://www.ft.com/content/cd6eb51a-3276-450f-87fd-97e8410db9eb). On top of this, AI labs have a history of splitting apart to form new labs. [Anthropic](https://en.wikipedia.org/wiki/Anthropic) was founded by OpenAI employees; [Udio](https://en.wikipedia.org/wiki/Udio) was founded by Google DeepMind employees. Demis Hassabis, Google DeepMind CEO, has even mused about leaving and raising billions of dollars to start a new lab, reportedly on account of frustrations with corporate politics ([Victor, 2024](https://www.theinformation.com/articles/googles-demis-hassabis-chafes-under-new-ai-push)).
+
+This question asks about how many new, leading AI labs there are likely to be by the end of the decade. This is an interesting question for various groups of people. On the one hand, many are concerned that the big tech companies like Google, Meta, and Microsoft are the big players in AI, and that this might mean [even more centralization of power](https://www.cnbc.com/2023/11/22/ai-is-giving-big-tech-inordinate-power-tech-execs-say.html) absent new competition. On the other hand, people concerned about [AI safety](https://en.wikipedia.org/wiki/AI_safety#Existential_safety) are concerned that a greater number of labs will mean intensified [race dynamics](https://forum.effectivealtruism.org/topics/ai-race) and a greater chance that at least one leading lab cuts corners on safety, to catastrophic effect.
+
+**Resolution Criteria**:
+This question resolves as the number of new AI labs that become leading labs within 2 years of their founding and before 2030.
+
+For the purposes of this question:
+
+- A “new” AI lab is one that was founded after question launch.
+
+- A “leading” AI lab is a top 5 lab based on model ELO,* as measured by [Chatbot Arena’s](https://chat.lmsys.org/?leaderboard) ELO rating. As of April 15, 2024, for example, the leading AI labs by this metric are OpenAI, Anthropic, Google DeepMind, Cohere, and Mistral AI.
+
+- A lab’s founding date will be taken to be the “Founded” date quoted on its Wikipedia page. If a lab doesn’t have a Wikipedia page, or that page doesn’t quote a founded date, then Metaculus admins will turn to [other sources](https://www.metaculus.com/help/faq/#definitions).<br /><br />
+
+*To be clear, we are considering the top five distinct labs that have the highest ranked models; we are not just considering the labs of the top five models, which could be less than five.
+
+**Fine Print**:
+If Chatbot Arena is no longer maintained, or becomes obsolete because LLMs are no longer the frontier paradigm in AI, then Metaculus admins will find an alternative way to define “leading lab”.
+
+## Today's Date
+2025-12-09
+
+## Your Task
+
+1. **Research**: Use search tools to find current information about this question. Save key findings to `research/` as markdown files.
+
+2. **Analyze** (if helpful): Write Python code in `analysis/` and run it to analyze data.
+
+3. **Report**: Create `forecast_report.md` with:
+   - Question summary
+   - Key research findings
+   - Your reasoning chain
+   - Final probability
+
+4. **Submit**: Call `submit_forecast` tool with:
+   - `probability`: Your prediction (0.01 to 0.99)
+   - `reasoning_summary`: Brief explanation (1-3 sentences)
+   - `confidence`: "low", "medium", or "high"
+
+**IMPORTANT**: You MUST call `submit_forecast` to complete this task. Do NOT write to submission.json directly.
+
+Begin your research now.
