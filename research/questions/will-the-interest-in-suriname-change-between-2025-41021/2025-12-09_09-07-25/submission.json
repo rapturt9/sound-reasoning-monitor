@@ -1,0 +1,15 @@
+{
+  "question_type": "multiple_choice",
+  "reasoning_summary": "Unable to verify Dec 9 starting value. Two equally likely scenarios: (1) interest stabilized at baseline by Dec 9, remains within \u00b13 through Dec 18, or (2) Dec 9 still elevated from royal visit/Dec 8 memorial, continues decay beyond 3 points by Dec 18. No scheduled events Dec 9-18 to drive increases.",
+  "confidence": "low",
+  "timestamp": "2025-12-09T09:11:03.590958",
+  "question_id": 40726,
+  "question_url": "https://www.metaculus.com/questions/41021",
+  "options": {
+    "Increases": 0.1,
+    "Doesn't change": 0.45,
+    "Decreases": 0.45
+  },
+  "probability": 0.45,
+  "most_likely_option": "Doesn't change"
+}
