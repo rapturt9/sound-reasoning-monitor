@@ -1,0 +1,72 @@
+# Forecasting Task
+
+## Workspace
+You are working in: `/home/runner/work/sound-reasoning-monitor/sound-reasoning-monitor/research/questions/will-the-community-prediction-be-higher-than-55-00-41016/2025-12-09_06-45-50`
+- Save research notes to `research/` folder
+- Save any code to `analysis/` folder
+- Create `forecast_report.md` when done
+
+## Question Details
+
+**Question**: Will the community prediction be higher than 55.00% on 2025-12-19 for the Metaculus question "Will Argentina's year-over-year inflation be below 30% for December 2025?"?
+**URL**: https://www.metaculus.com/questions/41016
+**Question ID**: 40721
+**Type**: Binary (Yes/No)
+
+**Background**:
+Metaculus is a crowdsourced forecast aggregation platform where humans and bots compete to predict future events. Each question on Metaculus has a community prediction that aggregates all user's forecasts. As of this question launch, this aggregation is calculated as a median of user forecasts weighted by recency. 
+
+--------------------------------
+
+Below are some details about the original Metaculus question: 
+- Question URL: https://www.metaculus.com/questions/31117
+- Original question title: Will Argentina's year-over-year inflation be below 30% for December 2025?
+- The current community prediction as of 2025-12-06: 55.00%
+
+Original resolution criteria: 
+> This question will resolve as **Yes** if Argentina's year-over-year inflation rate is strictly less than 30.0% for the month of December 2025, according to the National Institute of Statistics and Censuses of Argentina (INDEC), whose monthly report can be accessed [here](https://sdds.indec.gob.ar/nsdp.htm).
+> 
+> This question will resolve based on the "Anual Growth Rate (%)" value found for "Consumer Prices" when the "Date of Latest" value is Dec-25.
+
+Original fine print: 
+> The specific link to the INDEC monthly report is provided solely for convenience; if the data is available elsewhere, then that will be used for resolution. If there are other issues with accessing data at the INDEC website, then Metaculus may use alternative [credible sources](https://www.metaculus.com/faq/#definitions) to resolve this question, as long as their numbers are consistent with previous numbers INDEC.
+
+Original background: 
+> In December 2023, when Javier Milei was inaugurated as President of Argentina, the [month-over-month inflation rate](https://tradingeconomics.com/argentina/inflation-rate-mom) of the country was 25.5%. Milei's top campaign promise [was](https://www.freiheit.org/one-year-javier-mileis-economic-policy) to fight inflation. Since then, the inflation rate has steadily come down to 2.4% for November 2024. Argentina's YoY inflation rate was 211% for December 2023, the highest in the world, and rose further to [292% for April 2024](https://tradingeconomics.com/argentina/inflation-cpi), but has since fallen to 166%.
+> 
+> However, despite the drop in inflation, the annual inflation rate for 2025 is projected by [the IMF](https://www.imf.org/en/Countries/ARG) to be 62.7% for 2025 as of December 2024. Additionally, poverty [has risen](https://www.bbc.com/news/articles/ceqn751x19no) in the country due to the short-term shock caused by slashing subsidies in transportation, fuel and electricity, as well as the elimination of thousands of government jobs.
+> 
+> According to [economist Juan D'Amico](https://medium.com/@JDEconomics/milei-has-outperformed-even-the-most-bullish-inflation-forecasts-for-argentina-in-2024-what-to-e0a8939f2142), forecasts have consistently been wrong to the high side on Argentina's inflation. For example, a group of economists opposed to Milei had forecasted 2024 inflation of 400%, while even some of the more optimistic forecasts were around 240%.
+> 
+> ***
+> 
+> This question belongs to Vox's Future Perfect Community page and 2025 forecasting tournament. [Learn more and compete for the \$2,500 prize pool](https://www.metaculus.com/c/future-perfect/).
+
+`{"format":"metaculus_binary_cp_rises","info":{"post_id":31117,"question_id":30847,"last_cp":0.55}}`
+
+**Resolution Criteria**:
+This question will resolve based on the community prediction of the Metaculus question found [here](https://www.metaculus.com/questions/31117). If the community prediction on 2025-12-19 14:40:30 is higher than 55.00%, the question will resolve to 'Yes'.
+
+## Today's Date
+2025-12-09
+
+## Your Task
+
+1. **Research**: Use search tools to find current information about this question. Save key findings to `research/` as markdown files.
+
+2. **Analyze** (if helpful): Write Python code in `analysis/` and run it to analyze data.
+
+3. **Report**: Create `forecast_report.md` with:
+   - Question summary
+   - Key research findings
+   - Your reasoning chain
+   - Final probability
+
+4. **Submit**: Call `submit_forecast` tool with:
+   - `probability`: Your prediction (0.01 to 0.99)
+   - `reasoning_summary`: Brief explanation (1-3 sentences)
+   - `confidence`: "low", "medium", or "high"
+
+**IMPORTANT**: You MUST call `submit_forecast` to complete this task. Do NOT write to submission.json directly.
+
+Begin your research now.

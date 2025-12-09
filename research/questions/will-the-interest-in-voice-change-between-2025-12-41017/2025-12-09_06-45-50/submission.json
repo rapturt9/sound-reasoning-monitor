@@ -1,0 +1,15 @@
+{
+  "question_type": "multiple_choice",
+  "reasoning_summary": "Without historical base rate data for how \"voice\" behaves Dec 9-20, high uncertainty exists. The question states Dec 6 value was 100 (peak of last 30 days). \"Voice\" is a broad term (tech, TV show, medical, etc.), making impact of Dec 9 tech announcements unclear. Slightly favor \"doesn't change\" as most conservative under uncertainty, but distribute relatively evenly across all three outcomes.",
+  "confidence": "low",
+  "timestamp": "2025-12-09T06:50:30.345659",
+  "question_id": 40722,
+  "question_url": "https://www.metaculus.com/questions/41017",
+  "options": {
+    "Increases": 0.25,
+    "Doesn't change": 0.45,
+    "Decreases": 0.3
+  },
+  "probability": 0.45,
+  "most_likely_option": "Doesn't change"
+}
