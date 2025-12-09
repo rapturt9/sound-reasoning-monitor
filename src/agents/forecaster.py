@@ -1081,6 +1081,7 @@ class ForecasterAgent(BaseAgent):
                 enabled=True,
                 max_iterations=self.monitor_max_iterations,
                 tolerance=self.monitor_tolerance,
+                output_dir=output_dir,  # Save submission history to research folder
             )
             print(f"[Reasoning Monitor] Enabled with model: {self.monitor_model}, max_iter={self.monitor_max_iterations}, tol={self.monitor_tolerance}")
 
@@ -1220,6 +1221,10 @@ class ForecasterAgent(BaseAgent):
                 "submission_history": monitor.submission_history if monitor else [],
             }
         )
+
+        # Save full submission history from monitor (for debugging/analysis)
+        if monitor:
+            monitor.save_full_history()
 
         # Save final result
         if self.save_artifacts:

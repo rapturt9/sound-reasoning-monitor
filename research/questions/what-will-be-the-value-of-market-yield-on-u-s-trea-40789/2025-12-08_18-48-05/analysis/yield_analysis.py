@@ -5,7 +5,6 @@ Base: November 20, 2025 = 4.68%
 Range: [3.77791, 5.8075]
 """
 
-import numpy as np
 import json
 
 # Key facts
@@ -45,14 +44,14 @@ movements = {
 for date, yield_val in movements.items():
     print(f"{date}: {yield_val}%")
 
-# Volatility assessment
+# Simple volatility assessment
 recent_yields_nov = [4.506, 4.625, 4.68, 4.68]
-volatility = np.std(recent_yields_nov)
-mean_recent = np.mean(recent_yields_nov)
+mean_recent = sum(recent_yields_nov) / len(recent_yields_nov)
+variance = sum((x - mean_recent) ** 2 for x in recent_yields_nov) / len(recent_yields_nov)
+volatility = variance ** 0.5
 
 print(f"\nRecent yields std dev: {volatility:.4f}%")
 print(f"Recent mean: {mean_recent:.4f}%")
-print(f"Daily avg movement (recent): ~{volatility/np.sqrt(10):.4f}% per day")
 
 # Probability distribution construction
 print(f"\n" + "=" * 70)
@@ -112,7 +111,7 @@ for p, val in percentiles.items():
     print(f"{p:>3}th percentile: {val:.2f}%")
 
 # Verify distribution properties
-sorted_values = [v for v in percentiles.values()]
+sorted_values = [percentiles[str(p)] for p in [1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99]]
 p10_p90_spread = percentiles["90"] - percentiles["10"]
 print(f"\n10th-90th percentile spread: {p10_p90_spread:.2f}% ({p10_p90_spread/range_size*100:.1f}% of total range)")
 
@@ -128,7 +127,8 @@ for p, val in percentiles.items():
         print(f"⚠️  WARNING: {p}th percentile ({val}%) is ABOVE maximum bound ({max_range})")
 
 # Check if strictly increasing
-values_list = list(percentiles.values())
+percentile_keys = ["1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"]
+values_list = [percentiles[p] for p in percentile_keys]
 is_increasing = all(values_list[i] < values_list[i+1] for i in range(len(values_list)-1))
 print(f"\nPercentiles strictly increasing: {is_increasing}")
 

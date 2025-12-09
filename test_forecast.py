@@ -18,8 +18,8 @@ Usage:
     python test_forecast.py --tournament minibench-2025-11-24  # Specific tournament
     python test_forecast.py --graph scores.png                 # Save comparison graph
 """
-# python test_forecast.py -n 1 --model openrouter/openai/gpt-oss-120b --graph scores.png
-# python test_forecast.py -n 1 --model haiku --graph scores.png
+# python test_forecast.py -n 1 --model openrouter/openai/gpt-oss-120b --graph
+# pythontest_forecast.py -n 1 --model haiku --graph
 # also ablate tools, exa, asknews, perplexity, exa has publisheddate: https://docs.exa.ai/reference/search, https://docs.asknews.app/en/news, https://docs.perplexity.ai/guides/search-date-time-filters#last-updated-before-filter, https://parallel.ai/blog/introducing-parallel, https://www.linkup.so/, look into how in depth the results can be, test all 8 configurations of on and off. Test each individiually and all toegether
 
 

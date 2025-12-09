@@ -1,0 +1,287 @@
+================================================================================
+COMPLETE FILE INDEX - 20-Year Treasury Yield Forecast
+================================================================================
+
+PROJECT: 20-Year Treasury Yield (DGS20) Forecast
+TARGET DATE: December 4, 2025
+SUBMISSION DATE: December 8, 2025
+BACKTESTING CUTOFF: November 24, 2025
+
+CENTRAL FORECAST: 4.67% (50th percentile)
+CONFIDENCE LEVEL: Medium
+
+================================================================================
+PRIMARY DOCUMENTS (START HERE)
+================================================================================
+
+1. README.md
+   - Complete index and navigation guide
+   - Quick reference for all deliverables
+   - Context and usage instructions
+   - Links to all supporting materials
+
+2. SUBMISSION_SUMMARY.txt ⭐ EXECUTIVE SUMMARY
+   - One-page overview of forecast
+   - Key methodology points
+   - Distribution summary table
+   - Confidence justification
+   → Read this for quick understanding (5 min)
+
+3. submission.json
+   - Official submission to forecasting system
+   - All 15 percentiles with values
+   - CDF array for probability distribution
+   - Metadata and timestamp
+
+================================================================================
+DETAILED ANALYSIS DOCUMENTS
+================================================================================
+
+4. FINAL_REPORT.md
+   - Comprehensive 10-section analysis
+   - Base-rate historical analysis (18 months)
+   - Detailed scenario breakdowns
+   - Evidence synthesis with sources
+   - Confidence calibration reasoning
+   - Resolution mechanics
+   - Appendix with data sources
+   → Read this for complete understanding (20 min)
+
+5. forecast_report.md
+   - Earlier analysis document
+   - Scenario probabilities explained
+   - Key uncertainties identified
+   - Analyst views cited
+   → Supplement to FINAL_REPORT.md
+
+================================================================================
+RESEARCH MATERIALS (Supporting Evidence)
+================================================================================
+
+research/key_findings.md
+   - Comprehensive literature review
+   - 18-month DGS20 historical values compiled
+   - Supporting factors (labor weakness, Fed caution, etc.)
+   - Disconfirming factors (inflation, deficits, tariffs)
+   - Analyst consensus views
+   - Fed policy trajectory analysis
+
+research/asknews_search_184812.md
+   - Search results: US Treasury 20-year yield 2025
+
+research/asknews_search_184813.md
+   - Search results: Federal Reserve interest rates November 2025
+
+research/asknews_search_184814.md
+   - Search results: Treasury bond market yield trends 2025
+
+research/asknews_search_184817.md
+   - Search results: DGS20 20-year Treasury yield November 2025
+
+research/asknews_search_184818.md
+   - Search results: Long-term Treasury yields December 2025 forecast
+
+research/asknews_search_185039.md
+   - Search results: 20-year Treasury yield volatility daily changes
+
+research/asknews_search_185041.md
+   - Search results: Fiscal cliff and inflation concerns
+
+research/asknews_search_185043.md
+   - Search results: Deflation risks and recession concerns
+
+================================================================================
+TECHNICAL ANALYSIS CODE
+================================================================================
+
+analysis/rigorous_analysis.py
+   - Complete Python analysis script
+   - Part 1: Base-rate grounding from 18-month historical data
+   - Part 2: Evidence balance - supporting and disconfirming factors
+   - Part 3: Scenario analysis with quantified probabilities
+   - Part 4: Percentile distribution derivation
+   - Part 5: Confidence calibration reasoning
+   - Output: rigorous_distribution.json
+
+analysis/yield_analysis.py
+   - Initial analysis script (simpler version)
+   - Scenario framework and probabilities
+   - Simple percentile distribution
+   - Output: yield_distribution.json
+
+analysis/final_forecast.json
+   - Early distribution attempt
+   - Later superseded by final_forecast_v2.json
+
+analysis/final_forecast_v2.json ✓ FINAL VERSION
+   - Base-rate statistics from 18-month analysis
+   - Scenario summary (55/25/15/5 probabilities)
+   - Disconfirming evidence list
+   - Reasoning summary
+
+analysis/rigorous_distribution.json
+   - Intermediate distribution format
+   - Scenario-weighted percentiles
+
+analysis/yield_distribution.json
+   - Initial distribution output
+   - Simple scenario-based
+
+================================================================================
+QUICK REFERENCE TABLES
+================================================================================
+
+FORECAST PERCENTILES:
+   1st:   4.27%
+   5th:   4.42%
+  10th:   4.49%
+  20th:   4.57%
+  25th:   4.59%
+  30th:   4.61%
+  40th:   4.64%
+  50th:   4.67% ← CENTRAL ESTIMATE
+  60th:   4.69%
+  70th:   4.72%
+  75th:   4.73%
+  80th:   4.75%
+  90th:   4.80%
+  95th:   4.86%
+  99th:   4.94%
+
+SCENARIO FRAMEWORK:
+  Stable (55%):     4.68% - Range-bound trading
+  Easing (25%):     4.56% - Labor weakness drives lower
+  Hawkish (15%):    4.82% - Inflation/fiscal concern
+  Shock (5%):       4.40% or 5.0%+ - Major unexpected event
+
+BASE-RATE STATISTICS:
+  Historical Period:        June 2024 - November 2025 (18 months)
+  Number of Observations:   18 monthly snapshots
+  Range:                    4.15% to 4.80%
+  Mean:                     4.53%
+  Monthly Volatility:       9.0 basis points
+  Estimated 10-day Vol:     6.3 basis points
+  Typical 95% CI:           ±12.7 basis points
+
+EVIDENCE BALANCE:
+  Supporting Lower:         Labor weakness, cautious Fed, strong demand
+  Disconfirming:            3% inflation, 5-7% deficits, $1T+ issuance
+
+REAL YIELD ANCHOR:
+  Observed (Zero Hedge):    2.0-2.5% real yields
+  Current Inflation:        3.0% (realized)
+  Implied Expectations:     ~2.0-2.5% (market-priced)
+  Supports Nominal Range:   4.6-4.7%
+
+================================================================================
+DOCUMENT PURPOSES
+================================================================================
+
+For Understanding the Forecast:
+  → Start: SUBMISSION_SUMMARY.txt (5 min)
+  → Then: FINAL_REPORT.md (15 min)
+  → Optional: README.md (navigation guide)
+
+For Implementation Details:
+  → analysis/rigorous_analysis.py (commented code)
+  → analysis/final_forecast_v2.json (output format)
+
+For Supporting Evidence:
+  → research/key_findings.md (comprehensive review)
+  → research/asknews_search_*.md (raw sources)
+
+For Technical Verification:
+  → submission.json (official submission)
+  → All percentile values verified strictly increasing
+
+================================================================================
+METHODOLOGY SUMMARY
+================================================================================
+
+Stage 1: Research & Data Gathering
+  ✓ 5 AskNews searches performed (before Nov 24, 2025 cutoff)
+  ✓ 8 research files created with findings
+  ✓ 10+ news sources analyzed
+  ✓ 18 months of historical DGS20 data compiled
+
+Stage 2: Base-Rate Analysis
+  ✓ Computed historical volatility (9.0 bps/month)
+  ✓ Extrapolated to 10-day basis (6.3 bps)
+  ✓ Established typical movement range (±13 bps)
+  ✓ Identified mean-reversion tendency
+
+Stage 3: Scenario Framework
+  ✓ Defined 4 mutually exclusive scenarios
+  ✓ Assigned realistic probabilities (55/25/15/5)
+  ✓ Calibrated volatility within each scenario
+  ✓ Incorporated supporting & disconfirming evidence
+
+Stage 4: Distribution Derivation
+  ✓ Built mixture distribution from scenarios
+  ✓ Computed 15-point percentile distribution
+  ✓ Verified strict monotonicity
+  ✓ Calibrated spreads to volatility regime
+
+Stage 5: Confidence Calibration
+  ✓ Assessed Fed decision uncertainty
+  ✓ Evaluated data availability constraints
+  ✓ Balanced base-rate tightness vs forecast spread
+  ✓ Determined "medium" confidence appropriate
+
+Stage 6: Documentation & Submission
+  ✓ Created comprehensive supporting documents
+  ✓ Generated machine-readable formats
+  ✓ Submitted to forecasting system
+  ✓ Verified all deliverables complete
+
+================================================================================
+RESOLUTION MECHANICS
+================================================================================
+
+Question ID: 40448 / 40789
+FRED Series: DGS20
+Resolution Date: December 4, 2025
+Data Source: Federal Reserve Economic Data (FRED)
+Update Frequency: Daily
+Resolution Criteria: 
+  - Latest daily value on Dec 4
+  - Or within 1 business day previous if Dec 4 is holiday
+  - Latest revised data will be used
+
+Expected Publishing Timeline:
+  Dec 4: Data released to FRED
+  Forecast resolves to published value
+
+Status: AWAITING RESOLUTION
+  Forecast submitted: 2025-12-08T18:53:30
+  Expected resolution: 2025-12-04 (past current date)
+
+================================================================================
+CONTACT & VERIFICATION
+================================================================================
+
+Base Value (Nov 20, 2025):     4.68% (FRED DGS20)
+Forecast Date:                 December 4, 2025
+Forecast Lead Time:            10 calendar days
+Central Estimate:              4.67%
+Confidence:                    Medium
+Submission Status:             ✅ COMPLETE
+
+All files created:             ✓ YES
+All percentiles verified:      ✓ YES
+Reasoning documented:          ✓ YES
+Supporting evidence provided:  ✓ YES
+
+================================================================================
+END OF INDEX
+================================================================================
+
+Created: December 8, 2025
+Last Updated: December 8, 2025 18:54 UTC
+Backtesting Period: November 24, 2025 cutoff
+
+For questions or clarifications, refer to FINAL_REPORT.md sections:
+  - Base-Rate Analysis (section 2)
+  - Scenario Analysis (section 3)
+  - Evidence Synthesis (section 4)
+  - Uncertainty & Risks (section 5)

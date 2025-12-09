@@ -1,0 +1,25 @@
+{
+  "central_estimate": 4.65,
+  "base_value": 4.68,
+  "days_forward": 10,
+  "target_date": "2025-12-04",
+  "percentiles": {
+    "1": 4.1,
+    "5": 4.25,
+    "10": 4.35,
+    "20": 4.45,
+    "25": 4.5,
+    "30": 4.55,
+    "40": 4.6,
+    "50": 4.65,
+    "60": 4.7,
+    "70": 4.75,
+    "75": 4.8,
+    "80": 4.85,
+    "90": 4.95,
+    "95": 5.1,
+    "99": 5.4
+  },
+  "confidence": "medium",
+  "reasoning": "Central estimate of 4.65% reflects modest decline from Nov 20 value of 4.68%. This is based on: (1) Cautious Fed positioning with uncertain December decision, (2) Weak labor market suggesting potential for further easing, (3) 10-day horizon is too short for major directional moves, (4) General market range-bound trading. Distribution reflects uncertainty around Fed decision and labor market trajectory."
+}

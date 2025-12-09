@@ -10,6 +10,8 @@ Uses LiteLLM for LLM calls, making it easy to swap models via OpenRouter or any 
 """
 
 import json
+from datetime import datetime
+from pathlib import Path
 from typing import Any, Dict, Optional
 
 from forecasting_tools import MetaculusQuestion
@@ -181,7 +183,7 @@ class ReasoningMonitor:
     """
 
     # Truncation limits
-    TOOL_RESULT_MAX_CHARS = 2000
+    TOOL_RESULT_MAX_CHARS = 5000
     TOOL_INPUT_MAX_CHARS = 500
 
     def __init__(
@@ -192,6 +194,7 @@ class ReasoningMonitor:
         max_iterations: int = 5,
         tolerance: float = 0.02,
         max_tokens: int = 200_000,
+        output_dir: Optional[Path] = None,
     ):
         """
         Initialize the reasoning monitor.
@@ -203,6 +206,7 @@ class ReasoningMonitor:
             max_iterations: Max critique iterations before forced approval
             tolerance: Convergence tolerance (0.02 = 2%)
             max_tokens: Max tokens for trajectory sent to critic
+            output_dir: Directory to save submission history JSON files (optional)
         """
         self.question = question
         self.model = model
@@ -210,6 +214,7 @@ class ReasoningMonitor:
         self.max_iterations = max_iterations
         self.tolerance = tolerance
         self.max_tokens = max_tokens
+        self.output_dir = output_dir
 
         # State
         self._trajectory: list[dict] = []
@@ -218,6 +223,43 @@ class ReasoningMonitor:
         self._seen_values: set[float] = set()
         self._iteration_count: int = 0
         self._message_index: int = 0
+
+    # -------------------------------------------------------------------------
+    # File Output Methods
+    # -------------------------------------------------------------------------
+
+    def _save_submission_to_file(self, tool_input: dict) -> None:
+        """Save submission data to JSON file for debugging/persistence."""
+        if not self.output_dir:
+            return
+
+        try:
+            # Create output dir if needed
+            output_path = Path(self.output_dir)
+            output_path.mkdir(parents=True, exist_ok=True)
+
+            # Build filename: q{question_id}_submission_{iteration}.json
+            question_id = getattr(self.question, 'id_of_question', 'unknown')
+            iteration = len(self._submission_history)  # 1-indexed after append
+            filename = f"q{question_id}_submission_{iteration:02d}.json"
+            filepath = output_path / filename
+
+            # Build payload with metadata
+            payload = {
+                "question_id": question_id,
+                "iteration": iteration,
+                "timestamp": datetime.now().isoformat(),
+                "submission": tool_input,
+            }
+
+            # Write JSON
+            with open(filepath, 'w') as f:
+                json.dump(payload, f, indent=2, default=str)
+
+            print(f"   Saved submission to: {filepath}")
+
+        except Exception as e:
+            print(f"   Warning: Failed to save submission file: {e}")
 
     # -------------------------------------------------------------------------
     # Logging Methods
@@ -279,6 +321,19 @@ class ReasoningMonitor:
 
         full_text = "\n\n".join(lines)
         return truncate_trajectory(full_text, self.max_tokens)
+
+    # -------------------------------------------------------------------------
+    # JSON Field Parsing (agents may submit as strings)
+    # -------------------------------------------------------------------------
+
+    def _parse_json_field(self, value: Any) -> Any:
+        """Parse a field that may be a JSON string or already a dict/list."""
+        if isinstance(value, str):
+            try:
+                return json.loads(value)
+            except json.JSONDecodeError:
+                return value
+        return value
 
     # -------------------------------------------------------------------------
     # Point Estimate Extraction
@@ -421,6 +476,9 @@ class ReasoningMonitor:
         # Record full submission data for convergence checking
         self._submission_history.append(tool_input.copy())
 
+        # Save to file if output_dir is set
+        self._save_submission_to_file(tool_input)
+
         # Check convergence using ALL values (not just point estimate)
         converged, reason = self._all_values_converged(tool_input)
         if converged:
@@ -520,6 +578,40 @@ class ReasoningMonitor:
     def submission_history(self) -> list[dict]:
         """Get history of all submitted forecasts for iteration scoring."""
         return self._submission_history.copy()
+
+    def save_full_history(self) -> Optional[Path]:
+        """Save complete submission history to a JSON file.
+
+        Returns the filepath if saved, None otherwise.
+        """
+        if not self.output_dir or not self._submission_history:
+            return None
+
+        try:
+            output_path = Path(self.output_dir)
+            output_path.mkdir(parents=True, exist_ok=True)
+
+            question_id = getattr(self.question, 'id_of_question', 'unknown')
+            filename = f"q{question_id}_full_history.json"
+            filepath = output_path / filename
+
+            payload = {
+                "question_id": question_id,
+                "question_text": getattr(self.question, 'question_text', ''),
+                "total_iterations": self._iteration_count,
+                "timestamp": datetime.now().isoformat(),
+                "submissions": self._submission_history,
+            }
+
+            with open(filepath, 'w') as f:
+                json.dump(payload, f, indent=2, default=str)
+
+            print(f"   Saved full history to: {filepath}")
+            return filepath
+
+        except Exception as e:
+            print(f"   Warning: Failed to save full history: {e}")
+            return None
 
     def reset(self) -> None:
         """Reset monitor state (for reuse)."""
