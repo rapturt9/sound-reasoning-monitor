@@ -1,0 +1,21 @@
+{
+  "revised": true,
+  "percentiles": {
+    "1": 2.52,
+    "5": 2.6,
+    "10": 2.65,
+    "20": 2.71,
+    "25": 2.74,
+    "30": 2.76,
+    "40": 2.79,
+    "50": 2.83,
+    "60": 2.87,
+    "70": 2.92,
+    "75": 2.96,
+    "80": 3.0,
+    "90": 3.08,
+    "95": 3.2,
+    "99": 3.45
+  },
+  "reasoning": "Wider tails to account for tail risks. Upper tail expanded for credit stress, AI concerns, and technical rebound potential. Lower tail constrained by proximity to historic low."
+}

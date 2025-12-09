@@ -1,0 +1,9 @@
+{
+  "question_type": "binary",
+  "reasoning_summary": "Current prediction is 11%, only 1 percentage point above the 10% threshold. This thin margin is critical. With 22 days until resolution and no qualifying DOJ announcement yet, time decay creates strong downward pressure - forecasters should rationally reduce probabilities as time runs out without the event occurring. Recent negative news (Schiff investigation stalled, DOJ investigating investigators) reinforces this. However, some forecasters may maintain baseline uncertainty about last-minute announcements. Balanced near 50-50, with slight edge to downward movement from time decay and thin margin.",
+  "confidence": "medium",
+  "timestamp": "2025-12-09T08:12:53.330622",
+  "question_id": 40724,
+  "question_url": "https://www.metaculus.com/questions/41019",
+  "probability": 0.47
+}

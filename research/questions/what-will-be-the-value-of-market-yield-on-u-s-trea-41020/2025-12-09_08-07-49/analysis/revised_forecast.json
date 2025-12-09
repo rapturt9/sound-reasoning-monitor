@@ -1,0 +1,56 @@
+{
+  "forecast_date": "2025-12-17",
+  "analysis_date": "2025-12-09",
+  "current_value": 1.89,
+  "central_forecast": 1.8519999999999999,
+  "forecast_std": 0.14241452366849447,
+  "percentiles": {
+    "1": 1.5207,
+    "5": 1.6177,
+    "10": 1.6695,
+    "20": 1.7321,
+    "25": 1.7559,
+    "30": 1.7773,
+    "40": 1.8159,
+    "50": 1.852,
+    "60": 1.8881,
+    "70": 1.9267,
+    "75": 1.9481,
+    "80": 1.9719,
+    "90": 2.0345,
+    "95": 2.0863,
+    "99": 2.1833
+  },
+  "historical_stats": {
+    "period": "2025-10-22 to 2025-12-08",
+    "n_days": 30,
+    "min": 1.68,
+    "max": 1.89,
+    "mean": 1.8183333333333336,
+    "daily_vol": 0.028772078692984145,
+    "period_vol_normal": 0.08137972781056826,
+    "period_vol_with_event": 0.14241452366849447
+  },
+  "scenarios": {
+    "Dovish Outcome (25%)": {
+      "weight": 0.25,
+      "target": 1.75,
+      "description": "Fed cuts + dovish guidance, move toward Trading Econ forecast"
+    },
+    "Mild Decline (30%)": {
+      "weight": 0.3,
+      "target": 1.82,
+      "description": "Fed cuts 25bp, balanced messaging, modest decline"
+    },
+    "Status Quo (25%)": {
+      "weight": 0.25,
+      "target": 1.89,
+      "description": "Fed cuts but hawkish on future, stays near current"
+    },
+    "Hawkish Outcome (20%)": {
+      "weight": 0.2,
+      "target": 1.98,
+      "description": "Hawkish Fed or inflation concerns, further rise"
+    }
+  }
+}
