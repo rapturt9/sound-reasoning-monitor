@@ -1,0 +1,10 @@
+{
+  "question_id": 40448,
+  "iteration": 3,
+  "timestamp": "2025-12-09T10:36:28.607263",
+  "submission": {
+    "percentiles": "{\"1\": 4.487018684608669, \"5\": 4.546062749784145, \"10\": 4.577538922449882, \"20\": 4.615654101418076, \"25\": 4.63013422687698, \"30\": 4.643137827066167, \"40\": 4.666621657266012, \"50\": 4.688571428571429, \"60\": 4.710521199876845, \"70\": 4.73400503007669, \"75\": 4.747008630265877, \"80\": 4.761488755724781, \"90\": 4.799603934692975, \"95\": 4.831080107358712, \"99\": 4.890124172534188}",
+    "reasoning_summary": "Treasury yields stable at 4.67% (Nov 21), trading in narrow 4.65-4.73% band. Fed expected to hold in December (cut uncertain). Sticky inflation and macro uncertainty support equilibrium. Long-term average 5.54%, current below average justified by lower growth environment. Mean reversion likely over 10-day horizon. Central estimate 4.6886% with tight distribution.",
+    "confidence": "medium-high"
+  }
+}

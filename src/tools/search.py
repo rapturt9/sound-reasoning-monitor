@@ -15,6 +15,14 @@ from claude_agent_sdk import tool, create_sdk_mcp_server
 
 
 # =============================================================================
+# SerpAPI Configuration - Enable/disable specific engines
+# =============================================================================
+SERPAPI_ENGINES = {
+    "google_trends": True,      # Google Trends (interest over time, related queries)
+}
+
+
+# =============================================================================
 # Core Search Functions (can be tested independently)
 # =============================================================================
 
@@ -456,7 +464,355 @@ This tool searches the web with date filtering for backtesting when enabled.
     # Both asknews and perplexity now support date filtering for backtesting
     # - AskNews: uses end_timestamp parameter
     # - Perplexity: uses last_updated_before_filter parameter
-    return [asknews_search, perplexity_search]
+
+    # Start with base tools
+    tools = [asknews_search, perplexity_search]
+
+    # =============================================================================
+    # SerpAPI Tools (conditionally added based on SERPAPI_ENGINES config)
+    # =============================================================================
+
+    if SERPAPI_ENGINES.get("google_trends"):
+        @tool(
+            "serpapi_trends",
+            """Search Google Trends for interest data and related queries.
+
+USE THIS FOR: Understanding search interest over time, comparing topics, finding related searches, gauging public interest in topics.
+
+REQUIRED PARAMETERS:
+- query (string): Search term(s). Use comma-separated for comparison (max 5): "bitcoin,ethereum,dogecoin"
+
+OPTIONAL PARAMETERS:
+- data_type (string): What data to retrieve:
+  - "TIMESERIES" (default): Interest over time graph data with timestamps and values 0-100
+  - "RELATED_QUERIES": What people also search for (rising trends & top queries)
+  - "RELATED_TOPICS": Related topics with growth percentages (rising & top)
+  - "GEO_MAP": Regional interest comparison (requires multiple queries)
+  - "GEO_MAP_0": Interest by region for single query (shows which regions search most)
+- geo (string): Location code (e.g., "US", "GB", "DE", "JP"). Default: worldwide
+- date (string): Time range options:
+  - "now 1-H": Past hour
+  - "now 4-H": Past 4 hours
+  - "now 1-d": Past day
+  - "now 7-d": Past 7 days
+  - "today 1-m": Past 30 days
+  - "today 3-m": Past 90 days
+  - "today 12-m": Past 12 months (default)
+  - "today 5-y": Past 5 years
+  - "all": 2004 to present
+  - Custom: "2023-01-01 2023-12-31"
+- category (int): Category ID to filter results (0=all categories, default)
+
+EXAMPLES:
+  {"query": "artificial intelligence", "data_type": "TIMESERIES", "date": "today 12-m"}
+  {"query": "bitcoin,ethereum,solana", "data_type": "TIMESERIES"}
+  {"query": "climate change", "data_type": "RELATED_QUERIES"}
+  {"query": "election 2024", "geo": "US", "data_type": "GEO_MAP_0"}
+  {"query": "world cup", "data_type": "RELATED_TOPICS", "date": "today 3-m"}
+            """,
+            {
+                "query": str,
+                "data_type": str,
+                "geo": str,
+                "date": str,
+                "category": int,
+            }
+        )
+        async def serpapi_trends(args: Dict[str, Any]) -> Dict[str, Any]:
+            """Search Google Trends using SerpAPI."""
+            from serpapi import GoogleSearch
+            from dateutil import parser as date_parser
+
+            query = args.get("query", "")
+            if not query:
+                return {"content": [{"type": "text", "text": "Error: query is required"}]}
+
+            api_key = os.getenv("SERP_API_KEY")
+            if not api_key:
+                return {"content": [{"type": "text", "text": "Error: SERP_API_KEY not set"}]}
+
+            try:
+                params = {
+                    "engine": "google_trends",
+                    "q": query,
+                    "api_key": api_key,
+                }
+
+                # Add optional parameters
+                if args.get("data_type"):
+                    params["data_type"] = args["data_type"]
+                if args.get("geo"):
+                    params["geo"] = args["geo"]
+                if args.get("category"):
+                    params["cat"] = args["category"]
+
+                # Handle date parameter with cutoff validation for backtesting
+                user_date = args.get("date")
+                if date_cutoff:
+                    # For backtesting: enforce date range ends before cutoff
+                    cutoff_str = date_cutoff.strftime("%Y-%m-%d")
+                    if user_date:
+                        # Check if user specified a custom date range (e.g., "2023-01-01 2023-12-31")
+                        if " " in user_date and not user_date.startswith("now") and not user_date.startswith("today"):
+                            # Custom range format: validate end date
+                            parts = user_date.split()
+                            if len(parts) == 2:
+                                try:
+                                    end_date = date_parser.parse(parts[1])
+                                    if end_date.replace(tzinfo=timezone.utc) > date_cutoff:
+                                        return {"content": [{"type": "text", "text":
+                                            f"BACKTESTING ERROR: Date range end '{parts[1]}' is after cutoff {cutoff_str}. "
+                                            f"Use a date range ending before {cutoff_str} to avoid data leakage."}]}
+                                except:
+                                    pass
+                        # For relative dates like "today 12-m", we'll filter results after fetching
+                        params["date"] = user_date
+                    else:
+                        # Default: use range ending at cutoff (1 year before cutoff to cutoff)
+                        one_year_before = (date_cutoff.replace(year=date_cutoff.year - 1)).strftime("%Y-%m-%d")
+                        params["date"] = f"{one_year_before} {cutoff_str}"
+                elif user_date:
+                    params["date"] = user_date
+
+                search = GoogleSearch(params)
+                results = search.get_dict()
+
+                # Format results based on data_type
+                data_type = args.get("data_type", "TIMESERIES")
+                formatted = f"## Google Trends Results for: {query}\n\n"
+                if date_cutoff:
+                    formatted += f"*Date cutoff: {date_cutoff.strftime('%Y-%m-%d')}*\n\n"
+
+                if "error" in results:
+                    return {"content": [{"type": "text", "text": f"SerpAPI error: {results['error']}"}]}
+
+                if data_type == "TIMESERIES" and "interest_over_time" in results:
+                    formatted += "### Interest Over Time\n\n"
+                    timeline = results["interest_over_time"].get("timeline_data", [])
+
+                    # Filter out data points after cutoff for backtesting
+                    if date_cutoff:
+                        filtered_timeline = []
+                        for point in timeline:
+                            # Parse the date from the point (format varies: "Jan 1, 2024", "Jan 1 – 7, 2024", etc.)
+                            date_str = point.get("date", "")
+                            try:
+                                # Try to parse the start of the date range
+                                point_date = date_parser.parse(date_str.split("–")[0].split("-")[0].strip(), fuzzy=True)
+                                if point_date.replace(tzinfo=timezone.utc) <= date_cutoff:
+                                    filtered_timeline.append(point)
+                            except:
+                                # If parsing fails, include the point (conservative)
+                                filtered_timeline.append(point)
+                        timeline = filtered_timeline
+
+                    for point in timeline[-20:]:  # Last 20 data points
+                        date_str = point.get("date", "")
+                        values = point.get("values", [])
+                        if values:
+                            val_strs = [f"{v.get('query', 'N/A')}: {v.get('value', 'N/A')}" for v in values]
+                            formatted += f"- {date_str}: {', '.join(val_strs)}\n"
+
+                    # Add averages if present
+                    averages = results["interest_over_time"].get("averages", [])
+                    if averages:
+                        formatted += "\n**Averages:**\n"
+                        for avg in averages:
+                            formatted += f"- {avg.get('query', 'N/A')}: {avg.get('value', 'N/A')}\n"
+
+                elif data_type == "RELATED_QUERIES" and "related_queries" in results:
+                    formatted += "### Related Queries\n\n"
+                    related = results["related_queries"]
+
+                    if "rising" in related:
+                        formatted += "**Rising (trending up):**\n"
+                        for item in related["rising"][:10]:
+                            formatted += f"- {item.get('query', 'N/A')}: {item.get('value', 'N/A')}\n"
+
+                    if "top" in related:
+                        formatted += "\n**Top (most searched):**\n"
+                        for item in related["top"][:10]:
+                            formatted += f"- {item.get('query', 'N/A')}: {item.get('value', 'N/A')}\n"
+
+                elif data_type == "RELATED_TOPICS" and "related_topics" in results:
+                    formatted += "### Related Topics\n\n"
+                    topics = results["related_topics"]
+
+                    if "rising" in topics:
+                        formatted += "**Rising:**\n"
+                        for item in topics["rising"][:10]:
+                            topic = item.get("topic", {})
+                            formatted += f"- {topic.get('title', 'N/A')} ({topic.get('type', '')}): {item.get('value', 'N/A')}\n"
+
+                    if "top" in topics:
+                        formatted += "\n**Top:**\n"
+                        for item in topics["top"][:10]:
+                            topic = item.get("topic", {})
+                            formatted += f"- {topic.get('title', 'N/A')} ({topic.get('type', '')}): {item.get('value', 'N/A')}\n"
+
+                elif data_type == "GEO_MAP" and "compared_breakdown_by_region" in results:
+                    formatted += "### Compared Breakdown by Region\n\n"
+                    for region in results["compared_breakdown_by_region"][:15]:
+                        formatted += f"**{region.get('location', 'N/A')}:**\n"
+                        for val in region.get("values", []):
+                            formatted += f"  - {val.get('query', 'N/A')}: {val.get('value', 'N/A')}\n"
+
+                elif data_type == "GEO_MAP_0" and "interest_by_region" in results:
+                    formatted += "### Interest by Region\n\n"
+                    for region in results["interest_by_region"][:15]:
+                        formatted += f"- {region.get('location', 'N/A')}: {region.get('value', 'N/A')}\n"
+
+                else:
+                    # Fallback: return raw structure info
+                    formatted += f"Data type: {data_type}\n"
+                    formatted += f"Available keys: {list(results.keys())}\n"
+
+                # Save to file if output_dir specified
+                if output_dir:
+                    search_file = output_dir / "research" / f"serpapi_trends_{datetime.now().strftime('%H%M%S')}.md"
+                    search_file.parent.mkdir(parents=True, exist_ok=True)
+                    search_file.write_text(formatted)
+
+                return {"content": [{"type": "text", "text": formatted}]}
+
+            except Exception as e:
+                return {"content": [{"type": "text", "text": f"SerpAPI Trends error: {str(e)}"}]}
+
+        tools.append(serpapi_trends)
+
+    # =============================================================================
+    # Exa Search Tool (semantic web search with date cutoff support)
+    # =============================================================================
+
+    @tool(
+        "exa_search",
+        """Semantic web search using Exa AI - finds relevant content using neural embeddings.
+
+USE THIS FOR: Finding relevant articles, research papers, news, and web content with semantic understanding. Better than keyword search for nuanced queries.
+
+REQUIRED PARAMETERS:
+- query (string): Search query - can be natural language or keywords
+
+OPTIONAL PARAMETERS:
+- num_results (int): Number of results (default: 10, max: 100)
+- type (string): Search type - "auto" (default), "neural", "fast", "deep"
+- category (string): Filter by category - "news", "research paper", "company", "pdf", "github", etc.
+- include_domains (array): Only search these domains (e.g., ["arxiv.org", "nature.com"])
+- exclude_domains (array): Exclude these domains
+- include_text (string): Results must contain this text
+- use_date_cutoff (bool): If true, applies backtesting date cutoff. Default: true when cutoff is set.
+
+DATE FILTERING (for backtesting):
+- When a date cutoff is configured for backtesting, results will automatically be filtered to only include content published before that date.
+- The tool uses end_published_date internally to prevent data leakage from future articles.
+
+EXAMPLES:
+  {"query": "latest developments in quantum computing"}
+  {"query": "climate change policy analysis", "category": "news", "num_results": 15}
+  {"query": "transformer architecture deep learning", "category": "research paper", "include_domains": ["arxiv.org"]}
+  {"query": "Federal Reserve monetary policy", "category": "news"}
+        """,
+        {
+            "query": str,
+            "num_results": int,
+            "type": str,
+            "category": str,
+            "include_domains": list,
+            "exclude_domains": list,
+            "include_text": str,
+            "use_date_cutoff": bool,
+        }
+    )
+    async def exa_search(args: Dict[str, Any]) -> Dict[str, Any]:
+        """Search using Exa AI with date cutoff support."""
+        query = args.get("query", "")
+        if not query:
+            return {"content": [{"type": "text", "text": "Error: query is required"}]}
+
+        api_key = os.getenv("EXA_API_KEY")
+        if not api_key:
+            return {"content": [{"type": "text", "text": "Error: EXA_API_KEY not set"}]}
+
+        try:
+            from exa_py import Exa
+
+            client = Exa(api_key=api_key)
+
+            # Build search parameters
+            search_params = {
+                "query": query,
+                "num_results": args.get("num_results", 10),
+                "type": args.get("type", "auto"),
+            }
+
+            # Add optional parameters
+            if args.get("category"):
+                search_params["category"] = args["category"]
+            if args.get("include_domains"):
+                search_params["include_domains"] = args["include_domains"]
+            if args.get("exclude_domains"):
+                search_params["exclude_domains"] = args["exclude_domains"]
+            if args.get("include_text"):
+                search_params["include_text"] = [args["include_text"]]
+
+            # Apply date cutoff for backtesting (like Perplexity)
+            use_cutoff = args.get("use_date_cutoff", True)
+            if date_cutoff and use_cutoff:
+                # Format: ISO 8601 - YYYY-MM-DDTHH:MM:SS.sssZ
+                search_params["end_published_date"] = date_cutoff.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+            # Request contents (text and highlights)
+            search_params["contents"] = {
+                "text": {"max_characters": 1500},
+                "highlights": True,
+            }
+
+            # Execute search
+            results = client.search(**search_params)
+
+            # Format results
+            formatted = f"## Exa Search Results for: {query}\n\n"
+            if date_cutoff and use_cutoff:
+                formatted += f"*Date cutoff: {date_cutoff.strftime('%Y-%m-%d')}*\n\n"
+
+            if not results.results:
+                formatted += "No results found.\n"
+            else:
+                for i, result in enumerate(results.results, 1):
+                    formatted += f"### {i}. {result.title}\n"
+                    formatted += f"**URL**: {result.url}\n"
+                    if hasattr(result, 'published_date') and result.published_date:
+                        formatted += f"**Published**: {result.published_date}\n"
+                    if hasattr(result, 'author') and result.author:
+                        formatted += f"**Author**: {result.author}\n"
+
+                    # Add highlights if available
+                    if hasattr(result, 'highlights') and result.highlights:
+                        formatted += f"**Key Points**:\n"
+                        for highlight in result.highlights[:3]:
+                            formatted += f"  - {highlight}\n"
+
+                    # Add text snippet
+                    if hasattr(result, 'text') and result.text:
+                        text_preview = result.text[:500] + "..." if len(result.text) > 500 else result.text
+                        formatted += f"**Summary**: {text_preview}\n"
+
+                    formatted += "\n"
+
+            # Save to file if output_dir specified
+            if output_dir:
+                search_file = output_dir / "research" / f"exa_search_{datetime.now().strftime('%H%M%S')}.md"
+                search_file.parent.mkdir(parents=True, exist_ok=True)
+                search_file.write_text(formatted)
+
+            return {"content": [{"type": "text", "text": formatted}]}
+
+        except Exception as e:
+            return {"content": [{"type": "text", "text": f"Exa search error: {str(e)}"}]}
+
+    tools.append(exa_search)
+
+    return tools
 
 
 def create_search_server(

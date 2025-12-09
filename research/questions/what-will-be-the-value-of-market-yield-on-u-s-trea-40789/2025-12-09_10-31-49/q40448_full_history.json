@@ -1,0 +1,33 @@
+{
+  "question_id": 40448,
+  "question_text": "What will be the value of \"Market Yield on U.S. Treasury Securities at 20-Year Constant Maturity, Quoted on an Investment Basis\" on 2025-12-04?",
+  "total_iterations": 4,
+  "timestamp": "2025-12-09T10:41:20.396092",
+  "submissions": [
+    {
+      "percentiles": "{\"1\": \"4.2696\", \"5\": \"4.3924\", \"10\": \"4.4578\", \"20\": \"4.5370\", \"25\": \"4.5671\", \"30\": \"4.5942\", \"40\": \"4.6430\", \"50\": \"4.6886\", \"60\": \"4.7342\", \"70\": \"4.7830\", \"75\": \"4.8101\", \"80\": \"4.8402\", \"90\": \"4.9194\", \"95\": \"4.9848\", \"99\": \"5.1076\"}",
+      "reasoning_summary": "Treasury yields were extremely stable in November 2025 (4.65-4.73% range, latest 4.67%). Based on mean reversion and low observed volatility (0.033% daily std dev), forecast the 20-year yield at 4.6886% on December 4, with tight distribution reflecting short 13-day horizon and equilibrium pricing.",
+      "confidence": "high"
+    },
+    {
+      "percentiles": "{\"1\": 4.2696, \"5\": 4.3924, \"10\": 4.4578, \"20\": 4.5370, \"25\": 4.5671, \"30\": 4.5942, \"40\": 4.6430, \"50\": 4.6886, \"60\": 4.7342, \"70\": 4.7830, \"75\": 4.8101, \"80\": 4.8402, \"90\": 4.9194, \"95\": 4.9848, \"99\": 5.1076}",
+      "reasoning_summary": "Treasury yields were extremely stable in November 2025 (4.65-4.73% range, latest 4.67%). Based on mean reversion and low observed volatility (0.033% daily std dev), forecast the 20-year yield at 4.6886% on December 4, with tight distribution reflecting short 13-day horizon and equilibrium pricing.",
+      "confidence": "high"
+    },
+    {
+      "percentiles": "{\"1\": 4.487018684608669, \"5\": 4.546062749784145, \"10\": 4.577538922449882, \"20\": 4.615654101418076, \"25\": 4.63013422687698, \"30\": 4.643137827066167, \"40\": 4.666621657266012, \"50\": 4.688571428571429, \"60\": 4.710521199876845, \"70\": 4.73400503007669, \"75\": 4.747008630265877, \"80\": 4.761488755724781, \"90\": 4.799603934692975, \"95\": 4.831080107358712, \"99\": 4.890124172534188}",
+      "reasoning_summary": "Treasury yields stable at 4.67% (Nov 21), trading in narrow 4.65-4.73% band. Fed expected to hold in December (cut uncertain). Sticky inflation and macro uncertainty support equilibrium. Long-term average 5.54%, current below average justified by lower growth environment. Mean reversion likely over 10-day horizon. Central estimate 4.6886% with tight distribution.",
+      "confidence": "medium-high"
+    },
+    {
+      "percentiles": "{\"1\": 4.498137683494251, \"5\": 4.547341568134104, \"10\": 4.57357197696768, \"20\": 4.605334946936035, \"25\": 4.617401840035843, \"30\": 4.62823828298248, \"40\": 4.647808339153595, \"50\": 4.6661, \"60\": 4.684391660846405, \"70\": 4.7039617170175205, \"75\": 4.7147981599641575, \"80\": 4.726865053063965, \"90\": 4.75862802303232, \"95\": 4.784858431865897, \"99\": 4.834062316505749}",
+      "reasoning_summary": "Macro-adjusted forecast (4.6661%) incorporates 35% Fed cut probability from baseline 4.6886%. Forward volatility (0.0722%) conservatively scaled (0.80\u00d7 factor) for mean reversion and no catalysts Nov 24-Dec 4. Current daily volatility (0.025%) is low vs 3-yr average. FRED weekly (4.68%) matches daily data. 95% CI: 4.53%-4.80%.",
+      "confidence": "medium"
+    },
+    {
+      "percentiles": "{\"1\": 4.427862242232515, \"5\": 4.496208223100834, \"10\": 4.529977731104154, \"20\": 4.570869959485382, \"25\": 4.586405098327272, \"30\": 4.600356133140939, \"40\": 4.625550981329884, \"50\": 4.6491, \"60\": 4.672649018670116, \"70\": 4.697843866859061, \"75\": 4.711794901672728, \"80\": 4.727330040514618, \"90\": 4.768222268895846, \"95\": 4.801991776899166, \"99\": 4.8703377577674845}",
+      "reasoning_summary": "Central estimate 4.6491% derived from November mean (4.6886%) adjusted for 35% Fed cut probability (historical 20yr response: -15bps if cut, +2bps if hold). Long-run volatility 1.50% monthly vs current 0.35% (23% of historical = below-average regime). Forward std (0.093%) justified by strong negative autocorrelation (-0.44, stability factor 0.775). Data releases (ISM, PCE) add modest event risk. 95% CI: 4.47%-4.83%.",
+      "confidence": "medium"
+    }
+  ]
+}

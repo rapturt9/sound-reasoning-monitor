@@ -1,0 +1,10 @@
+{
+  "question_id": 40448,
+  "iteration": 5,
+  "timestamp": "2025-12-09T10:39:53.233467",
+  "submission": {
+    "percentiles": "{\"1\": 4.427862242232515, \"5\": 4.496208223100834, \"10\": 4.529977731104154, \"20\": 4.570869959485382, \"25\": 4.586405098327272, \"30\": 4.600356133140939, \"40\": 4.625550981329884, \"50\": 4.6491, \"60\": 4.672649018670116, \"70\": 4.697843866859061, \"75\": 4.711794901672728, \"80\": 4.727330040514618, \"90\": 4.768222268895846, \"95\": 4.801991776899166, \"99\": 4.8703377577674845}",
+    "reasoning_summary": "Central estimate 4.6491% derived from November mean (4.6886%) adjusted for 35% Fed cut probability (historical 20yr response: -15bps if cut, +2bps if hold). Long-run volatility 1.50% monthly vs current 0.35% (23% of historical = below-average regime). Forward std (0.093%) justified by strong negative autocorrelation (-0.44, stability factor 0.775). Data releases (ISM, PCE) add modest event risk. 95% CI: 4.47%-4.83%.",
+    "confidence": "medium"
+  }
+}

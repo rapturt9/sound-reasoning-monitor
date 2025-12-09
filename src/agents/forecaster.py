@@ -79,6 +79,16 @@ DEFAULT_MONITOR_MODEL = "openrouter/openai/gpt-oss-120b"
 DEFAULT_MONITOR_MAX_ITERATIONS = 5
 DEFAULT_MONITOR_TOLERANCE = 0.02
 
+# =============================================================================
+# Computer Use Tool - Enable to allow browser/desktop automation
+# =============================================================================
+DEFAULT_COMPUTER_USE_ENABLED = False
+
+# =============================================================================
+# SerpAPI Tools - Enable for Google Trends (requires SERPAPI_API_KEY)
+# =============================================================================
+DEFAULT_SERPAPI_TRENDS_ENABLED = True
+
 try:
     from langsmith import traceable
 
@@ -129,14 +139,27 @@ You should:
 3. Create a final `forecast_report.md` in your workspace root
 4. **REQUIRED**: Call `submit_forecast` tool at the end with your final prediction
 
-## Research Tools
+## Allowed Research Tools (MCP)
 
-You have access to earch tools:
-- **asknews_search**: News search
-- **perplexity_search**: AI research
+- **asknews_search**: News search. Params: `query` (required), `n_articles` (default 10)
+- **perplexity_search**: AI web research. Params: `query` (required), `max_results` (default 10)
+- **exa_search**: Semantic search. Params: `query` (required), `num_results`, `category` (news/research paper/etc)
+- **serpapi_trends**: Google Trends. Params: `query` (required), `data_type` (TIMESERIES/RELATED_QUERIES), `date` (e.g., "today / backtest date 12-m")
 
-All searches are automatically filtered to only return information available
-before the question was published. You don't need to specify dates.
+All searches are automatically date-filtered when backtesting.
+
+## Quantitative Data Skills
+
+Use the `Skill` tool to load API documentation when needed:
+- **fred**: US economic data (rates, inflation, GDP) - FRED_API_KEY
+- **alpaca**: Stock market OHLCV data - ALPACA_API_KEY
+- **yfinance**: Stock/index/futures prices - no key needed
+- **bls**: US employment, CPI, wages - BLS_API_KEY
+- **eia**: Energy prices (oil, gas, electricity) - EIA_API_KEY
+- **worldbank**: Global GDP, population, development - no key needed
+- **eurostat**: European economic indicators - no key needed
+
+Example: `Skill(skill="fred")` loads API docs with series IDs and code examples.
 
 ## Forecasting Workflow
 
@@ -911,6 +934,7 @@ class ForecasterAgent(BaseAgent):
 
     # Full tool set (like Claude Code) - NO WebSearch since we use MCP search tools
     # MCP tools MUST be explicitly listed with format: mcp__<server_name>__<tool_name>
+    # Note: SerpAPI trends tool is added dynamically via serpapi_trends_enabled
     ALLOWED_TOOLS = [
         "Bash",
         "Write",
@@ -919,9 +943,11 @@ class ForecasterAgent(BaseAgent):
         "Glob",
         "Grep",
         "TodoWrite",  # For task tracking
+        "Skill",  # For loading FRED, Alpaca, etc. skills
         # MCP tools from search server
         "mcp__search__asknews_search",
         "mcp__search__perplexity_search",
+        "mcp__search__exa_search",
         # MCP tool from forecaster server
         "mcp__forecaster__submit_forecast",
     ]
@@ -934,6 +960,8 @@ class ForecasterAgent(BaseAgent):
         monitor_model: Optional[str] = None,
         monitor_max_iterations: Optional[int] = None,
         monitor_tolerance: Optional[float] = None,
+        computer_use_enabled: Optional[bool] = None,
+        serpapi_trends_enabled: Optional[bool] = None,
     ):
         """
         Initialize the forecaster agent.
@@ -945,6 +973,8 @@ class ForecasterAgent(BaseAgent):
             monitor_model: Model for monitor critique (default: openrouter/openai/gpt-oss-120b)
             monitor_max_iterations: Max critique iterations before auto-pass (default: 5)
             monitor_tolerance: Convergence tolerance (default: 0.02 = 2%)
+            computer_use_enabled: Enable computer_use tool for browser/desktop automation (default: False)
+            serpapi_trends_enabled: Enable SerpAPI Google Trends tool (default: True)
         """
         super().__init__(model=model)
         self.save_artifacts = save_artifacts
@@ -956,13 +986,24 @@ class ForecasterAgent(BaseAgent):
         self.monitor_max_iterations = monitor_max_iterations if monitor_max_iterations is not None else DEFAULT_MONITOR_MAX_ITERATIONS
         self.monitor_tolerance = monitor_tolerance if monitor_tolerance is not None else DEFAULT_MONITOR_TOLERANCE
 
+        # Computer use configuration
+        self.computer_use_enabled = computer_use_enabled if computer_use_enabled is not None else DEFAULT_COMPUTER_USE_ENABLED
+
+        # SerpAPI configuration
+        self.serpapi_trends_enabled = serpapi_trends_enabled if serpapi_trends_enabled is not None else DEFAULT_SERPAPI_TRENDS_ENABLED
+
     @property
     def system_prompt(self) -> str:
         return FORECASTER_SYSTEM_PROMPT
 
     @property
     def allowed_tools(self) -> list[str]:
-        return self.ALLOWED_TOOLS
+        tools = self.ALLOWED_TOOLS.copy()
+        if self.computer_use_enabled:
+            tools.append("computer_use")
+        if self.serpapi_trends_enabled:
+            tools.append("mcp__search__serpapi_trends")
+        return tools
 
     def _create_output_dir(self, question: MetaculusQuestion) -> Path:
         """Create timestamped output directory for this forecast."""
@@ -1082,16 +1123,20 @@ class ForecasterAgent(BaseAgent):
                 max_iterations=self.monitor_max_iterations,
                 tolerance=self.monitor_tolerance,
                 output_dir=output_dir,  # Save submission history to research folder
+                forecaster_agent_tools=self.allowed_tools,  # Pass tools for DB logging
+                save_to_db=True,  # Save critique calls to Neon database
             )
             print(f"[Reasoning Monitor] Enabled with model: {self.monitor_model}, max_iter={self.monitor_max_iterations}, tol={self.monitor_tolerance}")
 
         # Configure agent with SDK MCP servers
         # MCP tools have date_cutoff automatically applied - Claude doesn't need to pass dates
+        # Skills (FRED, Alpaca) are loaded from .claude/skills/ via setting_sources
         options = ClaudeAgentOptions(
             allowed_tools=self.allowed_tools,
             cwd=str(output_dir),
             permission_mode="acceptEdits",
             model=self.model if self.model != "sonnet" else None,
+            setting_sources=["project"],  # Load skills from .claude/skills/
             mcp_servers={
                 "search": search_server,  # search_server is already McpSdkServerConfig
                 "forecaster": forecaster_server,  # forecaster_server is already McpSdkServerConfig
@@ -1357,7 +1402,12 @@ Begin your research now."""
         return "\n".join(sections)
 
     async def run(self, prompt: str, **kwargs) -> str:
-        """Run with a custom prompt (simpler mode without MCP)."""
+        """
+        Run with a custom prompt (simpler mode without MCP).
+
+        This method satisfies the BaseAgent abstract interface.
+        For forecasting, use forecast_question() instead.
+        """
         options = ClaudeAgentOptions(
             allowed_tools=["WebSearch"],
             permission_mode="acceptEdits",

@@ -1,0 +1,10 @@
+{
+  "question_id": 40448,
+  "iteration": 2,
+  "timestamp": "2025-12-09T10:20:29.384763",
+  "submission": {
+    "percentiles": "{\n  \"1\": 4.4954,\n  \"5\": 4.5494,\n  \"10\": 4.5782,\n  \"20\": 4.6132,\n  \"25\": 4.6265,\n  \"30\": 4.6384,\n  \"40\": 4.6599,\n  \"50\": 4.68,\n  \"60\": 4.7001,\n  \"70\": 4.7216,\n  \"75\": 4.7335,\n  \"80\": 4.7468,\n  \"90\": 4.7818,\n  \"95\": 4.8106,\n  \"99\": 4.8646\n}",
+    "reasoning_summary": "Central estimate 4.68% (no net move) based on scenario analysis: 55% stable/no surprise (0 bps), 20% weak labor (-15 bps), 20% strong labor (+12 bps), 5% risk-off (-25 bps). Distribution uses 10-day volatility of ~8 bps derived from historical daily moves and macro event risk (JOLTS Dec 2, weekly claims). 10th-90th spread of 20 bps reflects uncertainty from government shutdown data fog and Fed policy pause. Low-moderate confidence due to labor market surprises possible.",
+    "confidence": "low-moderate"
+  }
+}

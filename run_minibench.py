@@ -244,6 +244,7 @@ async def run_minibench(
                 monitor_model=monitor_model,
                 monitor_max_iterations=monitor_max_iterations,
                 monitor_tolerance=monitor_tolerance,
+                serpapi_trends_enabled=True,
             )
             task = process_single_question(
                 question=question,
@@ -282,6 +283,7 @@ async def run_minibench(
             monitor_model=monitor_model,
             monitor_max_iterations=monitor_max_iterations,
             monitor_tolerance=monitor_tolerance,
+            serpapi_trends_enabled=True,
         )
         for i, question in enumerate(questions, 1):
             result = await process_single_question(

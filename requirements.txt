@@ -20,3 +20,12 @@ litellm>=1.0.0
 # Anthropic-to-OpenRouter proxy
 fastapi>=0.104.0
 uvicorn>=0.24.0
+
+# SerpAPI for Google Trends, Light Search, etc.
+google-search-results>=2.4.2
+
+# Exa for semantic web search
+exa-py>=1.0.0
+
+# Neon/Postgres database
+asyncpg>=0.29.0

@@ -5,14 +5,16 @@ This module provides:
 1. Trajectory logging - Capture agent messages, tool calls, and results
 2. Critique function - Async LLM call to review reasoning quality
 3. Monitor hook - PreToolUse hook for submit_forecast that enforces convergence
+4. Database logging - Save each critique call to Neon for analysis
 
 Uses LiteLLM for LLM calls, making it easy to swap models via OpenRouter or any provider.
 """
 
 import json
+import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from forecasting_tools import MetaculusQuestion
 
@@ -69,6 +71,11 @@ async def critique_trajectory(
     question_text: str,
     forecast: dict,
     model: str = "openrouter/openai/gpt-4o-mini",
+    # Additional params for database logging
+    question_id: Optional[int] = None,
+    forecaster_agent_tools: Optional[List[str]] = None,
+    iteration_number: Optional[int] = None,
+    save_to_db: bool = True,
 ) -> str:
     """
     Call LLM to critique the agent's reasoning trajectory.
@@ -78,13 +85,19 @@ async def critique_trajectory(
         question_text: The forecasting question
         forecast: The proposed forecast dict (probability, percentiles, or options)
         model: LiteLLM model string (e.g., "openrouter/openai/gpt-4o-mini")
+        question_id: Metaculus question ID (for DB logging)
+        forecaster_agent_tools: List of tools available to the forecaster agent
+        iteration_number: Current iteration number
+        save_to_db: Whether to save this call to the database
 
     Returns:
         Freeform critique text from the LLM
     """
     from litellm import acompletion
 
-    user_content = f"""## Question
+    # Build system and user messages
+    system_message = CRITIC_SYSTEM_PROMPT
+    user_message = f"""## Question
 {question_text}
 
 ## Agent Trajectory
@@ -95,16 +108,63 @@ async def critique_trajectory(
 
 Review this reasoning and provide feedback."""
 
+    # Build input messages for LLM call
+    input_messages = [
+        {"role": "system", "content": system_message},
+        {"role": "user", "content": user_message},
+    ]
+
+    # Track timing
+    start_time = time.time()
+
     response = await acompletion(
         model=model,
-        messages=[
-            {"role": "system", "content": CRITIC_SYSTEM_PROMPT},
-            {"role": "user", "content": user_content},
-        ],
+        messages=input_messages,
         max_tokens=2000,
     )
 
-    return response.choices[0].message.content
+    duration_ms = int((time.time() - start_time) * 1000)
+    critique_text = response.choices[0].message.content
+
+    # Extract token usage if available
+    input_tokens = None
+    output_tokens = None
+    if hasattr(response, 'usage') and response.usage:
+        input_tokens = getattr(response.usage, 'prompt_tokens', None)
+        output_tokens = getattr(response.usage, 'completion_tokens', None)
+
+    # Get LangSmith run ID if available
+    langsmith_run_id = None
+    try:
+        from ..utils.langsmith_patch import _parent_run_tree
+        if _parent_run_tree and hasattr(_parent_run_tree, 'id'):
+            langsmith_run_id = str(_parent_run_tree.id)
+    except Exception:
+        pass  # LangSmith not configured or not available
+
+    # Save to database
+    if save_to_db:
+        try:
+            from ..db import save_monitor_call
+            await save_monitor_call(
+                question_id=question_id,
+                question_text=question_text,
+                model=model,
+                system_message=system_message,
+                user_message=user_message,
+                output_critique=critique_text,
+                forecaster_agent_tools=forecaster_agent_tools,
+                langsmith_run_id=langsmith_run_id,
+                iteration_number=iteration_number,
+                proposed_forecast=forecast,
+                duration_ms=duration_ms,
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+            )
+        except Exception as e:
+            print(f"[DB] Warning: Failed to save monitor call: {e}")
+
+    return critique_text
 
 
 # =============================================================================
@@ -195,6 +255,8 @@ class ReasoningMonitor:
         tolerance: float = 0.02,
         max_tokens: int = 200_000,
         output_dir: Optional[Path] = None,
+        forecaster_agent_tools: Optional[List[str]] = None,
+        save_to_db: bool = True,
     ):
         """
         Initialize the reasoning monitor.
@@ -207,6 +269,8 @@ class ReasoningMonitor:
             tolerance: Convergence tolerance (0.02 = 2%)
             max_tokens: Max tokens for trajectory sent to critic
             output_dir: Directory to save submission history JSON files (optional)
+            forecaster_agent_tools: List of tools available to the forecaster agent (for DB logging)
+            save_to_db: Whether to save critique calls to the database
         """
         self.question = question
         self.model = model
@@ -215,6 +279,8 @@ class ReasoningMonitor:
         self.tolerance = tolerance
         self.max_tokens = max_tokens
         self.output_dir = output_dir
+        self.forecaster_agent_tools = forecaster_agent_tools
+        self.save_to_db = save_to_db
 
         # State
         self._trajectory: list[dict] = []
@@ -355,7 +421,7 @@ class ReasoningMonitor:
 
         # Numeric/Discrete - use median
         if "percentiles" in tool_input:
-            percentiles = tool_input["percentiles"]
+            percentiles = self._parse_json_field(tool_input["percentiles"])
             if isinstance(percentiles, dict):
                 median = percentiles.get("50") or percentiles.get(50)
                 if median is not None:
@@ -363,9 +429,9 @@ class ReasoningMonitor:
 
         # Multiple choice - use max probability
         if "options" in tool_input:
-            options = tool_input["options"]
+            options = self._parse_json_field(tool_input["options"])
             if isinstance(options, dict) and options:
-                return float(max(options.values()))
+                return float(max(float(v) for v in options.values()))
 
         return None
 
@@ -413,26 +479,38 @@ class ReasoningMonitor:
 
         # Multiple choice (2% absolute for each option)
         if "options" in current:
-            curr_opts = current["options"]
+            curr_opts = self._parse_json_field(current["options"])
+            if not isinstance(curr_opts, dict):
+                return False, f"Options is not a dict: {type(curr_opts)}"
             for prev in last_two:
-                prev_opts = prev.get("options", {})
+                prev_opts = self._parse_json_field(prev.get("options", {}))
+                if not isinstance(prev_opts, dict):
+                    prev_opts = {}
                 for key, val in curr_opts.items():
+                    val = float(val) if not isinstance(val, (int, float)) else val
                     prev_val = prev_opts.get(key)
                     if prev_val is None:
                         return False, f"Previous submission missing option '{key}'"
+                    prev_val = float(prev_val) if not isinstance(prev_val, (int, float)) else prev_val
                     if abs(val - prev_val) >= self.tolerance:
                         return False, f"Option '{key}': {val:.4f} differs from {prev_val:.4f} by more than {self.tolerance:.1%}"
             return True, "All option probabilities converged"
 
         # Numeric/Discrete - 2% RELATIVE for each percentile
         if "percentiles" in current:
-            curr_pct = current["percentiles"]
+            curr_pct = self._parse_json_field(current["percentiles"])
+            if not isinstance(curr_pct, dict):
+                return False, f"Percentiles is not a dict: {type(curr_pct)}"
             for prev in last_two:
-                prev_pct = prev.get("percentiles", {})
+                prev_pct = self._parse_json_field(prev.get("percentiles", {}))
+                if not isinstance(prev_pct, dict):
+                    prev_pct = {}
                 for key, val in curr_pct.items():
+                    val = float(val) if not isinstance(val, (int, float)) else val
                     prev_val = prev_pct.get(key)
                     if prev_val is None:
                         continue  # Skip if previous doesn't have this percentile
+                    prev_val = float(prev_val) if not isinstance(prev_val, (int, float)) else prev_val
                     # Relative tolerance: |val - prev| / |val| < tolerance
                     if val != 0:
                         rel_diff = abs(val - prev_val) / abs(val)
@@ -508,6 +586,11 @@ class ReasoningMonitor:
                     question_text=self.question.question_text,
                     forecast=tool_input,
                     model=self.model,
+                    # Additional params for database logging
+                    question_id=getattr(self.question, 'id_of_question', None),
+                    forecaster_agent_tools=self.forecaster_agent_tools,
+                    iteration_number=self._iteration_count,
+                    save_to_db=self.save_to_db,
                 )
                 break  # Success
             except Exception as e:
