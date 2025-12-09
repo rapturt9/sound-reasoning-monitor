@@ -1,0 +1,15 @@
+{
+  "question_type": "multiple_choice",
+  "reasoning_summary": "Most likely decreases due to post-Texas Supreme Court peak (Dec 4-5) and holiday season slowdown, but significant uncertainty exists. Indiana Senate drama (Dec 9-12) with Trump pressure and violent threats could sustain interest, potentially offsetting decline. Lacks base rate data on typical volatility, making precise prediction difficult.",
+  "confidence": "medium",
+  "timestamp": "2025-12-09T03:33:00.512734",
+  "question_id": 40718,
+  "question_url": "https://www.metaculus.com/questions/41013",
+  "options": {
+    "Increases": 0.2,
+    "Doesn't change": 0.35,
+    "Decreases": 0.45
+  },
+  "probability": 0.45,
+  "most_likely_option": "Decreases"
+}

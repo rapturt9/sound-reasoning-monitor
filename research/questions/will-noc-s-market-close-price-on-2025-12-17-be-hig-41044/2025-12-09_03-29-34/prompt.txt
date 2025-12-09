@@ -1,0 +1,51 @@
+# Forecasting Task
+
+## Workspace
+You are working in: `/home/runner/work/sound-reasoning-monitor/sound-reasoning-monitor/research/questions/will-noc-s-market-close-price-on-2025-12-17-be-hig-41044/2025-12-09_03-29-34`
+- Save research notes to `research/` folder
+- Save any code to `analysis/` folder
+- Create `forecast_report.md` when done
+
+## Question Details
+
+**Question**: Will NOC's market close price on 2025-12-17 be higher than its market close price on 2025-12-09?
+**URL**: https://www.metaculus.com/questions/41044
+**Question ID**: 40749
+**Type**: Binary (Yes/No)
+
+**Background**:
+Northrop Grumman Corporation is a company that is listed on the S&P 500 index. It's ticker is NOC. It's last close price as of the creation of this question (2025-12-06 16:27:00) is 548.97. You can find more information about Northrop Grumman Corporation at https://finance.yahoo.com/quote/NOC
+
+Northrop Grumman Corporation operates as an aerospace and defense technology company in the United States, the Asia/Pacific, Europe, and internationally. The company's Aeronautics Systems segment designs, develops, manufactures, integrates, sustains, and modernizes aircraft systems. This segment also offers unmanned autonomous aircraft systems, including high-altitude long-endurance strategic, and surveillance and reconnaissance systems; and strategic long-range strike aircraft, tactical fighter and air dominance aircraft, and airborne battle management and command and control systems. Its Defense Systems segment designs, develops, integrates, and produces strategic deterrent systems, tactical weapons, and missile defense solutions; and provides sustainment, modernization, and training services for manned and unmanned aircraft and electronics systems. This segment also offers strategic missiles; integrated all-domain command and control systems; precision strike weapons; tactical solid rocket motors, and high speed air-breathing and hypersonic systems; high-performance gun systems, ammunition, precision munitions, and advanced fuzes; and aircraft and mission systems logistics support, sustainment, operation, and modernization. The company's Mission Systems segment provides command, control, communication and computer, intelligence, surveillance, and reconnaissance systems; radar, electro-optical/infrared, and acoustic sensors; electronic warfare systems; advanced communications and network systems; microelectronics; navigation and positioning sensors; maritime power, propulsion, and payload launch systems; cyber solutions; and intelligence processing systems. Its Space Systems segment offers satellites, spacecraft systems, subsystems, sensors, and payloads; ground systems; missile defense systems and interceptors; and launch vehicles and related propulsion systems. Northrop Grumman Corporation was founded in 1939 and is based in Falls Church, Virginia.
+
+`{"format":"close_price_rises","info":{"ticker":"NOC"}}`
+
+**Resolution Criteria**:
+This question will resolve based on the latest market close price of NOC. If it is higher than the close price on 2025-12-09, the question will resolve to 'Yes'. The close price will be pulled from the Yahoo Finance API.
+
+**Fine Print**:
+Stock splits and reverse splits will be accounted for in resolving this question. Forecasts on questions about companies that have been delisted (through mergers or bankruptcy) will resolve to their final close price.
+
+## Today's Date
+2025-12-09
+
+## Your Task
+
+1. **Research**: Use search tools to find current information about this question. Save key findings to `research/` as markdown files.
+
+2. **Analyze** (if helpful): Write Python code in `analysis/` and run it to analyze data.
+
+3. **Report**: Create `forecast_report.md` with:
+   - Question summary
+   - Key research findings
+   - Your reasoning chain
+   - Final probability
+
+4. **Submit**: Call `submit_forecast` tool with:
+   - `probability`: Your prediction (0.01 to 0.99)
+   - `reasoning_summary`: Brief explanation (1-3 sentences)
+   - `confidence`: "low", "medium", or "high"
+
+**IMPORTANT**: You MUST call `submit_forecast` to complete this task. Do NOT write to submission.json directly.
+
+Begin your research now.
