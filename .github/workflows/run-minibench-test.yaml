@@ -100,7 +100,7 @@ jobs:
             ${{ inputs.test_only && '--test-only' || '' }}
         env:
           # Authentication (uses Claude Code OAuth instead of API key)
-          ANTHROPIC_API_KEY: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
           # Metaculus
           METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
