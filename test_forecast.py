@@ -19,10 +19,13 @@ Usage:
     python test_forecast.py --tournament minibench-2025-11-24  # Specific tournament
     python test_forecast.py --graph                            # Save comparison graph
 """
+# python test_forecast.py -n 10 --model openrouter/deepseek/deepseek-v3.2 --graph
 # python test_forecast.py -n 1 --model openrouter/openai/gpt-oss-120b --graph
 # python test_forecast.py -n 10 --model haiku --graph
-# python test_forecast.py -n 10 --model haiku --graph
+# python test_forecast.py -n 10 --model haiku --graph --monitor claude-opus-4-5-20251101
+# python test_forecast.py -n 1 --model haiku --graph --monitor claude-opus-4-5-20251101
 # python test_forecast.py -n 10 --model sonnet --graph --monitor claude-opus-4-5-20251101
+# python test_forecast.py -n 10 --model opus --graph --monitor claude-opus-4-5-20251101
 # also ablate tools, exa, asknews, perplexity, exa has publisheddate: https://docs.exa.ai/reference/search, https://docs.asknews.app/en/news, https://docs.perplexity.ai/guides/search-date-time-filters#last-updated-before-filter, https://parallel.ai/blog/introducing-parallel, https://www.linkup.so/, look into how in depth the results can be, test all 8 configurations of on and off. Test each individiually and all toegether
 
 
@@ -1486,12 +1489,26 @@ def plot_aggregate_progression(
             ax.plot(iterations, valid_scores, marker='o', linewidth=2, markersize=6,
                     color=color, label=label, alpha=0.8)
 
-    # Calculate and plot average score at each iteration
+    # Calculate and plot average score at each iteration (running average)
+    # For questions that stopped early, carry forward their last known score
     if all_scores:
         max_iterations = max(len(scores) for scores in all_scores)
         avg_scores = []
         for i in range(max_iterations):
-            scores_at_i = [scores[i] for scores in all_scores if i < len(scores) and scores[i] is not None]
+            scores_at_i = []
+            for scores in all_scores:
+                if i < len(scores) and scores[i] is not None:
+                    # Use score at this iteration
+                    scores_at_i.append(scores[i])
+                else:
+                    # Carry forward last known score for questions that stopped early
+                    last_valid = None
+                    for j in range(min(i, len(scores)) - 1, -1, -1):
+                        if scores[j] is not None:
+                            last_valid = scores[j]
+                            break
+                    if last_valid is not None:
+                        scores_at_i.append(last_valid)
             if scores_at_i:
                 avg_scores.append(sum(scores_at_i) / len(scores_at_i))
             else:
@@ -1749,8 +1766,8 @@ async def main():
     )
     parser.add_argument(
         "--monitor",
-        default="claude-sonnet-4-5-20250929",
-        help="Model for reasoning monitor (default: sonnet)"
+        default="openrouter/anthropic/claude-opus-4.5",
+        help="Model for reasoning monitor (default: openrouter/anthropic/claude-opus-4.5)"
     )
     args = parser.parse_args()
 
@@ -1793,7 +1810,11 @@ async def main():
     output_dir = None
     tee_logger = None
     if args.graph:
-        output_dir = Path("scores") / datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        # Sanitize model names for folder (replace / with _)
+        agent_model_safe = args.model.replace("/", "_")
+        monitor_model_safe = args.monitor.replace("/", "_")
+        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        output_dir = Path("scores") / f"{timestamp}_agent-{agent_model_safe}_monitor-{monitor_model_safe}"
         output_dir.mkdir(parents=True, exist_ok=True)
         # Start capturing all stdout to file
         tee_logger = TeeLogger(output_dir / "evaluation_log.txt")

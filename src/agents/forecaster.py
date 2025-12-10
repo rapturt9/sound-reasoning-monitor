@@ -75,7 +75,7 @@ USE_PATCHED_LANGSMITH = True
 # Sound Reasoning Monitor - Defaults (can be overridden via ForecasterAgent constructor)
 # =============================================================================
 DEFAULT_MONITOR_ENABLED = True
-DEFAULT_MONITOR_MODEL = "claude-sonnet-4-5-20250929"
+DEFAULT_MONITOR_MODEL = "openrouter/anthropic/claude-opus-4.5"
 DEFAULT_MONITOR_MAX_ITERATIONS = 5
 DEFAULT_MONITOR_TOLERANCE = 0.02
 
@@ -142,7 +142,7 @@ You should:
 ## Available Tools
 
 **IMPORTANT**: You can ONLY use the tools listed below. WebSearch and WebFetch are NOT available.
-If a tool call fails, try a different tool or approach - do NOT stop.
+If a tool call fails, try a different tool or fix the error (change the parameters) - do NOT stop.
 
 ### Search Tools (MCP)
 - **mcp__search__asknews_search**: News search. Params: `query` (required), `n_articles` (default 10)
@@ -152,9 +152,9 @@ If a tool call fails, try a different tool or approach - do NOT stop.
 
 ### File Tools
 - **Read**, **Write**, **Edit**, **Glob**, **Grep**: File operations in workspace
-- **Bash**: Run Python code for analysis (use for FRED, yfinance, etc.)
+- **Bash**: Run Python code for analysis (use for creating forecasting models)
 - **Skill**: Load API documentation (fred, alpaca, yfinance, bls, eia, worldbank, eurostat)
-- **TodoWrite**: Track your progress through research tasks
+- **TodoWrite**: Track your progress through research tasks. Params: `todos` (required)
 
 ### Submission Tool (REQUIRED)
 - **mcp__forecaster__submit_forecast**: Submit your final forecast. Params: `probability` (required), `reasoning` (required)
@@ -930,11 +930,14 @@ def create_path_validation_hook(allowed_dir: Path):
         try:
             target_path = Path(file_path).resolve()
         except Exception:
+            reason = f"Invalid file path: {file_path}"
             return {
+                "decision": "block",
+                "systemMessage": reason,
                 "hookSpecificOutput": {
                     "hookEventName": "PreToolUse",
                     "permissionDecision": "deny",
-                    "permissionDecisionReason": f"Invalid file path: {file_path}"
+                    "permissionDecisionReason": reason
                 }
             }
 
@@ -942,15 +945,18 @@ def create_path_validation_hook(allowed_dir: Path):
         try:
             target_path.relative_to(allowed_dir_resolved)
         except ValueError:
+            reason = (
+                f"Write access denied. You can only write to: {allowed_dir}\n"
+                f"Attempted path: {file_path}\n"
+                f"Use paths relative to your workspace or absolute paths within it."
+            )
             return {
+                "decision": "block",
+                "systemMessage": reason,
                 "hookSpecificOutput": {
                     "hookEventName": "PreToolUse",
                     "permissionDecision": "deny",
-                    "permissionDecisionReason": (
-                        f"Write access denied. You can only write to: {allowed_dir}\n"
-                        f"Attempted path: {file_path}\n"
-                        f"Use paths relative to your workspace or absolute paths within it."
-                    )
+                    "permissionDecisionReason": reason
                 }
             }
 
@@ -976,17 +982,20 @@ def create_submission_enforcement_hook():
             tool_input = input_data.get("tool_input", {})
             file_path = tool_input.get("file_path", "")
             if "submission.json" in file_path:
+                reason = (
+                    "Cannot write to submission.json directly. "
+                    "Use the `submit_forecast` tool instead with:\n"
+                    "- probability: float (0.01 to 0.99)\n"
+                    "- reasoning_summary: str (brief explanation)\n"
+                    "- confidence: 'low' | 'medium' | 'high'"
+                )
                 return {
+                    "decision": "block",
+                    "systemMessage": reason,
                     "hookSpecificOutput": {
                         "hookEventName": "PreToolUse",
                         "permissionDecision": "deny",
-                        "permissionDecisionReason": (
-                            "Cannot write to submission.json directly. "
-                            "Use the `submit_forecast` tool instead with:\n"
-                            "- probability: float (0.01 to 0.99)\n"
-                            "- reasoning_summary: str (brief explanation)\n"
-                            "- confidence: 'low' | 'medium' | 'high'"
-                        )
+                        "permissionDecisionReason": reason
                     }
                 }
         return {}
@@ -1116,6 +1125,7 @@ def create_tool_validation_hook(allowed_tools: list[str]):
         """Validate tool is allowed and has required parameters."""
         tool_name = input_data.get("tool_name", "")
         tool_input = input_data.get("tool_input", {})
+        print(f"[PreToolUse Hook] Called for tool: {tool_name}, input: {tool_input}")
 
         # Check if tool is allowed
         if tool_name not in allowed_tools:
@@ -1130,6 +1140,8 @@ def create_tool_validation_hook(allowed_tools: list[str]):
                     reason += f"  - {t}\n"
 
             return {
+                "decision": "block",
+                "systemMessage": reason,
                 "hookSpecificOutput": {
                     "hookEventName": "PreToolUse",
                     "permissionDecision": "deny",
@@ -1142,15 +1154,18 @@ def create_tool_validation_hook(allowed_tools: list[str]):
         missing = [p for p in required if not tool_input.get(p)]
 
         if missing:
+            reason = (
+                f"Tool '{tool_name}' missing required parameters: {missing}\n\n"
+                f"Required: {required}\n"
+                f"Provided: {list(tool_input.keys())}"
+            )
             return {
+                "decision": "block",
+                "systemMessage": reason,
                 "hookSpecificOutput": {
                     "hookEventName": "PreToolUse",
                     "permissionDecision": "deny",
-                    "permissionDecisionReason": (
-                        f"Tool '{tool_name}' missing required parameters: {missing}\n\n"
-                        f"Required: {required}\n"
-                        f"Provided: {list(tool_input.keys())}"
-                    )
+                    "permissionDecisionReason": reason
                 }
             }
 
@@ -1232,7 +1247,7 @@ class ForecasterAgent(BaseAgent):
             model: Model to use ("sonnet", "opus", "haiku", or full model ID)
             save_artifacts: Whether to save artifacts to research/questions/
             monitor_enabled: Enable reasoning monitor (default: True)
-            monitor_model: Model for monitor critique (default: openrouter/openai/gpt-oss-120b)
+            monitor_model: Model for monitor critique (default: openrouter/anthropic/claude-opus-4.5)
             monitor_max_iterations: Max critique iterations before auto-pass (default: 5)
             monitor_tolerance: Convergence tolerance (default: 0.02 = 2%)
             computer_use_enabled: Enable computer_use tool for browser/desktop automation (default: False)
@@ -1497,7 +1512,7 @@ class ForecasterAgent(BaseAgent):
                         # Note: ToolResultBlock comes via UserMessage, not AssistantMessage
 
             # Retry logic if agent stopped without submitting a forecast
-            MAX_FORECAST_RETRIES = 2
+            MAX_FORECAST_RETRIES = 4
             if not submission_result:
                 print(f"\n⚠️ Agent stopped without forecast. Attempting {MAX_FORECAST_RETRIES} retries...")
 
@@ -1567,7 +1582,7 @@ class ForecasterAgent(BaseAgent):
         print()  # Newline after streaming
 
         # submission_result is populated by the submit_forecast MCP tool
-        # Fall back to reading from file if MCP didn't populate it (shouldn't happen)
+        # Fall back to reading from file if MCP didn't populate it
         if not submission_result:
             submission_path = output_dir / "submission.json"
             if submission_path.exists():
@@ -1576,12 +1591,42 @@ class ForecasterAgent(BaseAgent):
                 except json.JSONDecodeError:
                     submission_result = {}
 
+            # If still empty, look for monitor's submission files (q*_submission_*.json)
+            # These are saved even when monitor denies - use most recent one
+            if not submission_result:
+                import glob
+                submission_files = sorted(
+                    glob.glob(str(output_dir / "q*_submission_*.json")),
+                    key=lambda x: int(x.split("_")[-1].replace(".json", ""))  # Sort by iteration number
+                )
+                if submission_files:
+                    latest_file = submission_files[-1]
+                    try:
+                        with open(latest_file) as f:
+                            data = json.load(f)
+                        # Extract the submission dict from the wrapper
+                        if "submission" in data:
+                            submission_result = data["submission"]
+                            # Parse JSON string fields if needed
+                            for key in ["percentiles", "options"]:
+                                if key in submission_result and isinstance(submission_result[key], str):
+                                    submission_result[key] = json.loads(submission_result[key])
+                            print(f"⚠️ Using fallback submission from: {latest_file}")
+                    except (json.JSONDecodeError, KeyError) as e:
+                        print(f"⚠️ Failed to read fallback submission: {e}")
+
         # Validate that agent actually submitted a forecast
         # If agent failed (e.g., "Credit balance is too low"), don't default to 0.5
-        if not submission_result or "probability" not in submission_result:
+        # Valid submissions must have one of: probability (binary), percentiles (numeric), or options (multiple choice)
+        valid_keys = ["probability", "percentiles", "options"]
+        has_valid_submission = submission_result and any(key in submission_result for key in valid_keys)
+        if not has_valid_submission:
             raise RuntimeError(
                 f"Agent did not submit a valid forecast. "
                 f"Submission result: {submission_result}. "
+                f"Expected one of: 'probability' (float 0-1 for binary questions), "
+                f"'percentiles' (dict with keys 1,5,10,20,25,30,40,50,60,70,75,80,90,95,99 for numeric questions), "
+                f"or 'options' (dict mapping option names to probabilities summing to 1.0 for multiple choice). "
                 f"Check agent output for errors (e.g., 'Credit balance is too low')."
             )
 
@@ -1594,7 +1639,17 @@ class ForecasterAgent(BaseAgent):
             detailed_reasoning = full_response
 
         # Extract result from submission (validated above)
-        probability = submission_result["probability"]
+        # For binary: use probability directly
+        # For numeric: use median (50th percentile) as representative value
+        # For multiple choice: use max probability option's probability
+        if "probability" in submission_result:
+            probability = submission_result["probability"]
+        elif "percentiles" in submission_result:
+            probability = submission_result["percentiles"].get("50", submission_result["percentiles"].get(50, 0.5))
+        elif "options" in submission_result:
+            probability = max(submission_result["options"].values()) if submission_result["options"] else 0.5
+        else:
+            probability = 0.5  # Fallback (shouldn't reach here due to validation above)
         # Use reasoning_summary for brief version, but store detailed reasoning in metadata
         reasoning = submission_result.get("reasoning_summary", detailed_reasoning[:2000])
 

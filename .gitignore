@@ -1,5 +1,6 @@
 .env
+test.env
 *.pyc
 /venv
-/research
 /scores
+/research/questions
