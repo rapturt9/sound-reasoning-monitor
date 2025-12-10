@@ -401,8 +401,8 @@ if __name__ == "__main__":
     # Monitor configuration
     parser.add_argument(
         "--monitor-model",
-        default="claude-sonnet-4-5-20250929",
-        help="Model for reasoning monitor (default: sonnet)"
+        default="openrouter/anthropic/claude-opus-4.5",
+        help="Model for reasoning monitor (default: openrouter/anthropic/claude-opus-4.5)"
     )
     parser.add_argument(
         "--monitor-max-iterations",
@@ -423,7 +423,7 @@ if __name__ == "__main__":
     print("MINIBENCH FORECASTER")
     print("=" * 60)
     print(f"Agent model: {args.model}")
-    print(f"Monitor model: {args.monitor_model or '(default: openrouter/openai/gpt-oss-120b)'}")
+    print(f"Monitor model: {args.monitor_model}")
     print(f"Monitor max iterations: {args.monitor_max_iterations or '(default: 5)'}")
     print(f"Monitor tolerance: {args.monitor_tolerance or '(default: 0.02)'}")
     print(f"Dry run: {args.dry_run}")
