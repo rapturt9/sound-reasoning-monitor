@@ -11,17 +11,19 @@ Uses stratified random sampling to ensure at least 1 question of each type:
 - Numeric/Discrete: Continuous or discrete value predictions
 
 Usage:
-    python test_forecast.py                    # Run evaluation on 10 random questions (all types)
-    python test_forecast.py -n 5               # Run on 5 questions
-    python test_forecast.py --model sonnet     # Use sonnet model
-    python test_forecast.py --monitor haiku    # Use haiku for reasoning monitor
-    python test_forecast.py --url "..."        # Run specific URL (no scoring)
+    python test_forecast.py                              # Run evaluation on 10 random questions (all types)
+    python test_forecast.py -n 5                         # Run on 5 questions
+    python test_forecast.py --model sonnet               # Use sonnet model
+    python test_forecast.py --monitor haiku              # Use haiku for reasoning monitor
+    python test_forecast.py --search-mode websearch      # Use WebSearch (default)
+    python test_forecast.py --search-mode mcp            # Use MCP tools instead
+    python test_forecast.py --url "..."                  # Run specific URL (no scoring)
     python test_forecast.py --tournament minibench-2025-11-24  # Specific tournament
-    python test_forecast.py --graph                            # Save comparison graph
+    python test_forecast.py --graph                      # Save comparison graph
 """
 # python test_forecast.py -n 10 --model openrouter/deepseek/deepseek-v3.2 --graph
 # python test_forecast.py -n 1 --model openrouter/openai/gpt-oss-120b --graph
-# python test_forecast.py -n 10 --model haiku --graph
+# python test_forecast.py -n 1 --model haiku --graph --max-turns 2
 # python test_forecast.py -n 10 --model haiku --graph --monitor claude-opus-4-5-20251101
 # python test_forecast.py -n 1 --model haiku --graph --monitor claude-opus-4-5-20251101
 # python test_forecast.py -n 10 --model sonnet --graph --monitor claude-opus-4-5-20251101
@@ -1150,11 +1152,13 @@ async def evaluate_single_question(
 
 
 async def run_evaluation(
-    model: str = "haiku",
+    model: str = "opus",
     num_questions: int = 10,
     tournament: str = "minibench-2025-11-24",
     monitor_model: str = "openrouter/openai/gpt-oss-120b",
     log_dir: Optional[Path] = None,
+    max_turns: Optional[int] = None,
+    search_mode: str = "websearch",
 ) -> EvaluationResults:
     """
     Run full evaluation with scoring comparison.
@@ -1173,6 +1177,8 @@ async def run_evaluation(
         tournament: Tournament slug to fetch resolved questions from
         monitor_model: Model for reasoning monitor
         log_dir: Optional directory to save per-question log files
+        max_turns: Maximum conversation turns before forcing submission
+        search_mode: Search tool mode - "websearch" (default) or "mcp"
 
     Returns:
         EvaluationResults with scores and comparison
@@ -1207,7 +1213,7 @@ async def run_evaluation(
 
     # Create tasks for parallel evaluation
     async def evaluate_with_index(idx: int, question: MetaculusQuestion) -> EvaluationResult:
-        agent = ForecasterAgent(model=model, monitor_model=monitor_model)
+        agent = ForecasterAgent(model=model, monitor_model=monitor_model, max_turns=max_turns)
         return await evaluate_single_question(question, agent, idx, len(questions), log_dir=log_dir)
 
     # Run all evaluations in parallel
@@ -1688,7 +1694,7 @@ def plot_score_comparison(
 # Legacy: Single URL forecast (no scoring)
 # =============================================================================
 
-async def run_single_forecast(url: str, model: str, client: MetaculusClient, monitor_model: str = "openrouter/openai/gpt-oss-120b"):
+async def run_single_forecast(url: str, model: str, client: MetaculusClient, monitor_model: str = "openrouter/openai/gpt-oss-120b", max_turns: Optional[int] = None, search_mode: str = "websearch"):
     """Run a single forecast on a specific URL (legacy mode, no scoring)."""
     print("=" * 60)
     print("FETCHING QUESTION")
@@ -1714,7 +1720,7 @@ async def run_single_forecast(url: str, model: str, client: MetaculusClient, mon
     print("=" * 60)
     print()
 
-    agent = ForecasterAgent(model=model, monitor_model=monitor_model)
+    agent = ForecasterAgent(model=model, monitor_model=monitor_model, max_turns=max_turns)
     result = await agent.run(question)
 
     print()
@@ -1751,8 +1757,8 @@ async def main():
     )
     parser.add_argument(
         "--model",
-        default="haiku",
-        help="Model to use: sonnet, opus, haiku, or any OpenRouter model (e.g., openrouter/openai/gpt-oss-120b)"
+        default="opus",
+        help="Model to use: opus, sonnet, haiku, or any OpenRouter model (e.g., openrouter/openai/gpt-oss-120b)"
     )
     parser.add_argument(
         "--tournament",
@@ -1766,8 +1772,20 @@ async def main():
     )
     parser.add_argument(
         "--monitor",
-        default="openrouter/anthropic/claude-opus-4.5",
-        help="Model for reasoning monitor (default: openrouter/anthropic/claude-opus-4.5)"
+        default="claude-opus-4-5",
+        help="Model for reasoning monitor (default: claude-opus-4-5)"
+    )
+    parser.add_argument(
+        "--max-turns",
+        type=int,
+        default=None,
+        help="Maximum conversation turns before forcing submission (optional, for testing)"
+    )
+    parser.add_argument(
+        "--search-mode",
+        choices=["mcp", "websearch"],
+        default="websearch",
+        help="Search tool mode: 'websearch' (default, uses built-in WebSearch tool) or 'mcp' (uses AskNews/Perplexity/Exa MCP tools)"
     )
     args = parser.parse_args()
 
@@ -1791,7 +1809,7 @@ async def main():
     if args.url:
         # Legacy mode: run single URL without scoring
         client = MetaculusClient()
-        await run_single_forecast(args.url, model_for_agent, client, args.monitor)
+        await run_single_forecast(args.url, model_for_agent, client, args.monitor, max_turns=args.max_turns, search_mode=args.search_mode)
         # Stop proxy server if it was started
         if proxy_port:
             from src.proxy import stop_proxy_server, get_usage_stats
@@ -1829,6 +1847,8 @@ async def main():
             tournament=args.tournament,
             monitor_model=args.monitor,
             log_dir=output_dir,  # Save per-question logs if graphing is enabled
+            max_turns=args.max_turns,
+            search_mode=args.search_mode,
         )
 
         eval_results.print_summary()

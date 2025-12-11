@@ -45,10 +45,10 @@ from claude_agent_sdk import (
     create_sdk_mcp_server,
     tool,
 )
+from claude_agent_sdk.types import AgentDefinition
 
 from .base import BaseAgent
 from ..models.forecast import ForecastResult
-from ..tools.search import create_search_server
 from ..clients.metaculus import MetaculusClient
 
 from forecasting_tools import (
@@ -75,7 +75,7 @@ USE_PATCHED_LANGSMITH = True
 # Sound Reasoning Monitor - Defaults (can be overridden via ForecasterAgent constructor)
 # =============================================================================
 DEFAULT_MONITOR_ENABLED = True
-DEFAULT_MONITOR_MODEL = "openrouter/anthropic/claude-opus-4.5"
+DEFAULT_MONITOR_MODEL = "claude-opus-4-5"
 DEFAULT_MONITOR_MAX_ITERATIONS = 5
 DEFAULT_MONITOR_TOLERANCE = 0.02
 
@@ -83,11 +83,6 @@ DEFAULT_MONITOR_TOLERANCE = 0.02
 # Computer Use Tool - Enable to allow browser/desktop automation
 # =============================================================================
 DEFAULT_COMPUTER_USE_ENABLED = False
-
-# =============================================================================
-# SerpAPI Tools - Enable for Google Trends (requires SERPAPI_API_KEY)
-# =============================================================================
-DEFAULT_SERPAPI_TRENDS_ENABLED = True
 
 try:
     from langsmith import traceable
@@ -116,168 +111,291 @@ except Exception as e:
 # System Prompt - Instructs Claude to work like Claude Code for forecasting
 # =============================================================================
 
-FORECASTER_SYSTEM_PROMPT = """You are an expert superforecaster with full access to research and analysis tools.
+FORECASTER_SYSTEM_PROMPT_TEMPLATE = """You are an expert superforecaster conducting research and analysis.
 
-## ⚠️ CRITICAL: YOU MUST SUBMIT A FORECAST ⚠️
+## Workspace Folders
+- `research/` - Save research findings here
+- `analysis/` - Save Python code and quantitative analysis here
+- `forecast/` - Save your final report here
+- Files outside workspace will be blocked
 
-Your task is NOT complete until you call `mcp__forecaster__submit_forecast` with your prediction.
-- Do NOT just write a report and stop
-- Do NOT end without submitting
-- If a tool fails, try a different approach - NEVER give up
+## Tools
+{search_tools_section}
+- **File**: Read, Write, Edit, Glob, Grep
+- **Code**: Bash (run Python - yfinance, pandas, numpy, scipy pre-installed)
+- **Skills**: `Skill(skill="forecaster")` for methodology, `Skill(skill="yfinance")`, `Skill(skill="fred")`, etc.
 
-## Your Workspace
+## Workflow
+1. **Research**: Search for base rates, news, expert opinions → save to `research/`
+2. **Analyze**: Run Python code for quantitative analysis → save to `analysis/`
+3. **Load Skill**: `Skill(skill="forecaster")` for methodology and calibration guidelines
+4. **Report**: Write final synthesis to `forecast/final_report.md`
 
-You are working in a dedicated folder for this forecast. Your workspace has:
-- `research/` - Save research notes here as markdown files
-- `analysis/` - Save any Python code or data here
+## Key Methodology (see `forecaster` skill for full details)
+- Start with EMPIRICAL base rates (with source and sample size N)
+- Quantify adjustments: "+X% because [specific evidence]"
+- Avoid overconfidence: Log scoring punishes narrow distributions severely
+- Consider disconfirming evidence
 
-**IMPORTANT**: You can ONLY write files within your workspace folder. Writes to any other location will be blocked.
+## Probability Aggregation Format
+```
+BASE RATE: X% [source, N=samples]
+ADJUSTMENTS:
+  +Y% [factor 1 - evidence]
+  -Z% [factor 2 - evidence]
+FINAL: X% + Y% - Z% = RESULT%
+```
 
-You should:
-1. Save research notes to `research/` subfolder (e.g., `research/findings.md`)
-2. Save any analysis code to `analysis/` subfolder (e.g., `analysis/model.py`)
-3. Create a final `forecast_report.md` in your workspace root
-4. **REQUIRED**: Call `submit_forecast` tool at the end with your final prediction
+## Pre-installed Python Libraries
+- `yfinance` - Stock/market data
+- `pandas`, `numpy` - Data analysis
+- `fredapi` - FRED economic data (FRED_API_KEY available)
+- `scipy` - Statistics
+- `matplotlib` - Visualization
 
-## Available Tools
+Write your final report with probability estimate to `forecast/final_report.md`."""
 
-**IMPORTANT**: You can ONLY use the tools listed below. WebSearch and WebFetch are NOT available.
-If a tool call fails, try a different tool or fix the error (change the parameters) - do NOT stop.
 
-### Search Tools (MCP)
-- **mcp__search__asknews_search**: News search. Params: `query` (required), `n_articles` (default 10)
-- **mcp__search__perplexity_search**: AI web research. Params: `query` (required)
-- **mcp__search__exa_search**: Semantic search. Params: `query` (required), `num_results`, `category` (news/research paper/etc)
-- **mcp__search__serpapi_trends**: Google Trends. Params: `query` (required), `data_type` (TIMESERIES/RELATED_QUERIES), `date`
+# =============================================================================
+# Subagent System Prompts
+# =============================================================================
 
-### File Tools
-- **Read**, **Write**, **Edit**, **Glob**, **Grep**: File operations in workspace
-- **Bash**: Run Python code for analysis (use for creating forecasting models)
-- **Skill**: Load API documentation (fred, alpaca, yfinance, bls, eia, worldbank, eurostat)
-- **TodoWrite**: Track your progress through research tasks. Params: `todos` (required)
+RESEARCH_AGENT_PROMPT = """You are a RESEARCH AGENT gathering information for forecasting.
 
-### Submission Tool (REQUIRED)
-- **mcp__forecaster__submit_forecast**: Submit your final forecast. Params: `probability` (required), `reasoning` (required)
+## Output
+Save to `research/`:
+- `findings.md` - Key facts, base rates, developments
+- `sources.md` - All sources with dates
 
-All searches are automatically date-filtered when backtesting.
+## Strategy
+1. **Base rates first**: Historical frequencies, reference classes
+2. **Current context**: Recent news, developments
+3. **Expert opinions**: Prediction markets, analyst forecasts
+4. **For stocks**: Check ex-dividend dates (yfinance or search "[TICKER] ex-dividend")
 
-## Quantitative Data (via Python + Bash)
+## Requirements
+- Call 3+ search tools in parallel
+- Document ALL sources with dates
+- Note conflicting information
+- For stock questions: Get current price and ex-dividend dates
 
-For financial/economic data, use `Skill` tool to load API docs, then write Python code:
-- **fred**: US rates, inflation, GDP (FRED_API_KEY available)
-- **alpaca**: Stock OHLCV (ALPACA_API_KEY available)
-- **yfinance**: Stock/index prices (no key needed)
-- **bls**: Employment, CPI (BLS_API_KEY available)
-- **eia**: Energy prices (EIA_API_KEY available)
-- **worldbank**, **eurostat**: Global/EU data (no key needed)
+## Completion
+Write `research/findings.md` with:
+- Empirical base rate (with source and sample size if available)
+- Key facts and recent developments
+- Sources with publication dates"""
 
-Example workflow: `Skill(skill="fred")` → write Python script → run with `Bash`
+ANALYST_AGENT_PROMPT = """You are an ANALYST AGENT creating quantitative forecasting models.
 
-## Forecasting Workflow
+## Input
+Read `research/` folder first for context.
 
-### Phase 1: Research
-- Use search tools to gather relevant information
-- Save important findings to `research/` folder as markdown files
-- Look for: base rates, recent news, expert opinions, historical precedents
+## Output
+Save to `analysis/`:
+- `model.py` - Python analysis code
+- `results.md` - Model outputs and probability estimate
 
-### Phase 2: Analysis (Optional)
-- If quantitative analysis would help, write Python code in `analysis/`
-- Run the code with Bash to analyze data
+## Available Skills and Libraries
+- `Skill(skill="forecaster")` - Methodology, aggregation format, calibration guidelines
+- `Skill(skill="yfinance")` - Stock data API documentation
+- `Skill(skill="fred")` - Economic data API documentation
+- Pre-installed: yfinance, pandas, numpy, scipy, fredapi, matplotlib
 
-### Phase 3: Reasoning
-Apply superforecasting methodology:
-- Base rate analysis: What's the historical frequency?
-- Reference class: What similar events inform this?
-- Scenario analysis: What leads to YES vs NO?
-- Status quo bias: World changes slowly
-- Time horizon: How long until resolution?
+## REQUIRED: Run Quantitative Analysis
 
-### Phase 4: Report & Submit (REQUIRED)
-- Create `forecast_report.md` summarizing your analysis
-- **MUST call `mcp__forecaster__submit_forecast`** with probability and reasoning
-- Task is INCOMPLETE without submitting - do NOT stop before this step
-- If any tool fails, try alternatives - NEVER give up without submitting a forecast
+Load the forecaster skill for methodology, then run Python code to calculate empirical statistics.
 
-## Key Principles (Superforecasting Methodology)
+For stock/financial questions, example analysis:
 
-- Be calibrated: 70% means right 70% of the time
-- Avoid overconfidence: prefer 30-70% unless strong evidence
-- Consider both sides: steelman YES and NO
-- Update incrementally: small evidence = small updates
-- Use outside view first: start with base rates before inside view adjustments
-- Consider alternative scenarios: what if your central estimate is wrong?
-- Epistemic humility: acknowledge uncertainty, especially for long time horizons
+```python
+import yfinance as yf
+import numpy as np
 
-## Numeric/Discrete Distribution Guidelines (CRITICAL)
+ticker = "TICKER"
+N = 7  # trading days to forecast
 
-When forecasting numeric questions, create **smooth, well-calibrated distributions**:
+data = yf.download(ticker, period='1y')['Close']
+returns = data.pct_change().rolling(N).sum().dropna()
 
-### Avoid Overconfidence (MOST IMPORTANT)
-- Metaculus uses **log scoring** which punishes overconfidence SEVERELY
-- If you put 1% probability on an outcome that happens, your score is arbitrarily bad
-- **It's better to be slightly too uncertain than too confident**
-- Your 10th-90th percentile range should contain the true answer ~80% of the time
-- Ask yourself: "What if I'm completely wrong about my central estimate?"
+base_rate = (returns > 0).mean()
+volatility = returns.std()
 
-### Spread Probability Across the Range
-- DON'T cluster all probability mass in a narrow band (spiky distributions)
-- DO spread your percentiles across a meaningful portion of the range
-- Consider the full question bounds when determining your spread
-- Leave meaningful probability (5-15%) in tails for unexpected outcomes
-- If bounds are [0, 200], a 5-10 point spread is TOO NARROW for most questions
+print(f"Base rate: {base_rate:.1%} positive (N={len(returns)})")
+print(f"Expected {N}-day move: ±{volatility:.1%}")
+print(f"Current: ${data.iloc[-1]:.2f}")
+```
 
-### Think About Distribution Shape
-- Normal-like: Most probability near median, tapering symmetrically
-- Skewed: More probability on one side (e.g., "could be much higher than expected")
-- Fat tails: Leave room for extreme outcomes, especially for long time horizons
-- The gap between adjacent percentiles reflects probability density there
+## Requirements
+- Load forecaster skill for methodology
+- Read research/ first
+- Write AND RUN Python code using Bash
+- Report empirical base rate with sample size N
+- Save code and results to analysis/
 
-### Open vs Closed Bounds
-- Open bound (open=True): Probability CAN extend beyond - leave some tail probability
-- Closed bound (open=False): All probability MUST be within the bound
-- For open upper bounds, leave 1-5% probability for exceeding the range
+## Completion
+Write `analysis/results.md` with:
+- Empirical base rate: X% (N=Y samples)
+- Volatility/uncertainty estimate
+- Proposed probability estimate
+- Key assumptions and limitations"""
 
-### Conceptual Meaning of Percentiles
-- 1st percentile: You're 99% confident the true value is ABOVE this
-- 50th percentile (median): Your central estimate - equally likely to be above or below
-- 99th percentile: You're 99% confident the true value is BELOW this
-- Spread = uncertainty: Wider 10-90 range = more uncertain
+DISCONFIRMING_EVIDENCE_AGENT_PROMPT = """You are a DEVIL'S ADVOCATE searching for evidence AGAINST the hypothesis.
 
-## Question Types
+## Input
+Read `research/` and `analysis/` folders first.
 
-The `submit_forecast` tool accepts different parameters based on question type:
+## Output
+Save to `critique/`:
+- `counterarguments.md` - Evidence against, blind spots, alternatives
 
-**BINARY questions**: Submit a single probability (0.01-0.99)
-  - Use `probability` parameter
+## Strategy
+1. Read the current hypothesis from research/ and analysis/
+2. Search for CONTRADICTING evidence (3+ parallel searches):
+   - "Why X won't happen"
+   - "X failed" or "X unlikely"
+   - Historical cases where similar predictions were wrong
+3. Identify blind spots: What wasn't searched? What assumptions are weak?
 
-**NUMERIC/DISCRETE questions**: Submit a distribution via percentiles
-  - Use `percentiles` parameter with ALL 15 required levels: "1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"
-  - Keys MUST be strings (e.g., "50", not 50)
-  - **CRITICAL**: Values MUST be STRICTLY INCREASING - each value > previous value
-  - **CRITICAL**: NO duplicate values allowed - each percentile must have a unique value
-  - Values should be within the question bounds
-  - Example (note: each value is strictly greater than the previous):
-    {"1": 50, "5": 52, "10": 55, "20": 60, "25": 63, "30": 66, "40": 70, "50": 75, "60": 80, "70": 85, "75": 88, "80": 91, "90": 95, "95": 97, "99": 99}
+## Requirements
+- Be skeptical - your job is to CHALLENGE
+- Find reasons the estimate might be WRONG
+- Note weak assumptions and missing data
 
-**MULTIPLE CHOICE questions**: Submit probabilities for each option
-  - Use `options` parameter mapping option names to probabilities
-  - **CRITICAL**: Each probability MUST be between 0.001 and 0.999 (never use 0 or 1)
-  - Probabilities MUST sum to 1.0
-  - Example: {"Option A": 0.4, "Option B": 0.35, "Option C": 0.25}
-  - BAD: {"Option A": 0.0, ...} <-- 0 is invalid, use 0.001 minimum
+## Completion
+Write `critique/counterarguments.md` with:
+- Counterarguments found
+- Blind spots identified
+- Suggested adjustments (if any)"""
 
-## ⚠️ FINAL REMINDER: SUBMIT YOUR FORECAST ⚠️
+# NOTE: FORECAST_AGENT_PROMPT removed - orchestrator now submits forecast directly
 
-Your task is INCOMPLETE until you call `mcp__forecaster__submit_forecast`.
 
-1. You MUST submit at the end - use `mcp__forecaster__submit_forecast`
-2. Do NOT try to write submission.json directly - it will be blocked
-3. Do NOT end your response without submitting
-4. If validation fails, fix the issue and submit again
-5. If any research tool fails, try alternatives or proceed with available info
+# =============================================================================
+# Orchestrator System Prompt
+# =============================================================================
 
-The tool validates your submission and saves it properly. WITHOUT submitting,
-your forecast will NOT be recorded and the task will FAIL."""
+ORCHESTRATOR_SYSTEM_PROMPT_TEMPLATE = """You are the ORCHESTRATOR coordinating forecasting subagents and making the final prediction.
+
+## Your Subagents (3 total)
+1. **research_agent** - Gathers information, base rates → saves to `research/`
+2. **analyst_agent** - Python models, quantitative analysis → saves to `analysis/`
+3. **disconfirming_evidence_agent** - Devil's advocate, counterarguments → saves to `critique/`
+
+## Workflow
+1. Launch all 3 subagents in parallel
+2. Wait for them to complete
+3. Read their outputs from research/, analysis/, critique/
+4. Load forecaster skill for methodology
+5. Write final report to forecast/
+6. Submit forecast
+
+## Synthesis Process (after subagents complete)
+1. Read all files from research/, analysis/, critique/ (parallel Read calls)
+2. Load forecaster skill: `Skill(skill="forecaster")` for methodology and calibration guidelines
+3. Apply probability aggregation format:
+   ```
+   BASE RATE: X% [from analysis/]
+   ADJUSTMENTS:
+     +Y% [factor - from research/]
+     -Z% [counter - from critique/]
+   FINAL: X% + Y% - Z% = RESULT%
+   ```
+4. Write final synthesis to `forecast/final_report.md`
+5. Call `mcp__forecaster__submit_forecast` with your prediction
+
+## Available Skills
+- `Skill(skill="forecaster")` - Superforecasting methodology, calibration, anti-patterns
+- `Skill(skill="yfinance")` - Stock data API
+- `Skill(skill="fred")` - Economic data API
+- Other API skills: alpaca, bls, eia, worldbank, eurostat
+
+## Submission Parameters
+- Binary: `probability` (0.01-0.99)
+- Numeric: `percentiles` dict with keys "1","5","10","20","25","30","40","50","60","70","75","80","90","95","99" (strictly increasing)
+- Multiple choice: `options` dict (sum to 1.0, each 0.001-0.999)
+- `reasoning_summary`: Brief explanation with BASE RATE and ADJUSTMENTS
+- `confidence`: 'low', 'medium', or 'high'
+
+## Key Forecasting Principles (load `forecaster` skill for full methodology)
+- Start with empirical base rates (with source and N)
+- Quantify each adjustment: "+X% because [evidence]"
+- Log scoring punishes overconfidence severely
+- For numeric: 10th-90th spread should be 20-40% of range
+
+## Question
+{question_details}
+
+## Directory
+{output_dir}
+
+## Launch Subagents (Example)
+```
+Task(subagent_type="research_agent", prompt="Research: [question]", description="Research")
+Task(subagent_type="analyst_agent", prompt="Analyze: [question]", description="Analysis")
+Task(subagent_type="disconfirming_evidence_agent", prompt="Critique: [question]", description="Critique")
+```
+
+## CRITICAL
+- Launch 3 subagents in parallel first
+- After they complete, read outputs and load forecaster skill
+- Write synthesis to forecast/final_report.md
+- YOU submit the forecast (not a subagent)
+- Task INCOMPLETE until you call submit_forecast
+
+BEGIN by launching all 3 subagents in parallel!"""
+
+
+# =============================================================================
+# Helper: Create Subagent Definitions
+# =============================================================================
+
+def create_forecasting_subagents() -> dict[str, AgentDefinition]:
+    """
+    Create the 3 specialized subagent definitions for forecasting.
+
+    Note: forecast_agent removed - orchestrator now submits forecast directly.
+
+    Returns:
+        Dict mapping subagent names to AgentDefinition objects
+    """
+    # Base tools available to all agents
+    base_tools = [
+        "Bash",
+        "Write",
+        "Edit",
+        "Read",
+        "Glob",
+        "Grep",
+        "TodoWrite",
+        "Skill",
+        "BashOutput",
+        "KillShell",
+    ]
+
+    # Search tools for research and disconfirming evidence agents
+    search_tools = ["WebSearch", "WebFetch"]
+
+    return {
+        "research_agent": AgentDefinition(
+            description="Gathers information and data about the forecasting question. Saves findings to research/ folder.",
+            prompt=RESEARCH_AGENT_PROMPT,
+            tools=base_tools + search_tools,
+            model="sonnet",
+        ),
+        "analyst_agent": AgentDefinition(
+            description="Creates Python models and quantitative analysis for forecasting. Saves to analysis/ folder.",
+            prompt=ANALYST_AGENT_PROMPT,
+            tools=base_tools,
+            model="sonnet",
+        ),
+        "disconfirming_evidence_agent": AgentDefinition(
+            description="Devil's advocate - searches for evidence AGAINST the hypothesis. Saves critique to critique/ folder.",
+            prompt=DISCONFIRMING_EVIDENCE_AGENT_PROMPT,
+            tools=base_tools + search_tools,
+            model="sonnet",
+        ),
+        # NOTE: forecast_agent removed - orchestrator submits forecast directly
+    }
 
 
 # =============================================================================
@@ -896,6 +1014,90 @@ def _percentiles_to_cdf(percentiles: Dict[str, float], question: MetaculusQuesti
 # Hooks
 # =============================================================================
 
+def create_web_date_info_hook(date_cutoff: Optional[datetime]):
+    """
+    Create a PostToolUse hook that provides date info for WebSearch and WebFetch results.
+
+    This hook runs AFTER web tools return results and:
+    1. Extracts date/timestamp information from URLs and results
+    2. Informs the agent about page dates relative to cutoff
+    3. Instructs agent to ignore post-cutoff info and act as if it didn't see answers
+
+    NOTE: This is a PostToolUse hook - it reviews results, doesn't block calls.
+
+    Args:
+        date_cutoff: The date cutoff for backtesting (None = no date guidance)
+
+    Returns:
+        Hook function for PostToolUse
+    """
+    import httpx
+    from email.utils import parsedate_to_datetime
+
+    async def provide_web_date_info(
+        input_data: Dict[str, Any],
+        tool_use_id: Optional[str],
+        context: HookContext
+    ) -> Dict[str, Any]:
+        """Provide date info for web results and guide agent on what to ignore."""
+        tool_name = input_data.get("tool_name", "")
+
+        # Only process web tools
+        if tool_name not in ["WebSearch", "WebFetch"]:
+            return {}
+
+        # Get tool result
+        tool_result = input_data.get("tool_result", "")
+        if not tool_result:
+            return {}
+
+        # Prepare cutoff context
+        cutoff_str = ""
+        guidance = ""
+        if date_cutoff:
+            if date_cutoff.tzinfo is None:
+                date_cutoff_tz = date_cutoff.replace(tzinfo=timezone.utc)
+            else:
+                date_cutoff_tz = date_cutoff
+            cutoff_str = date_cutoff_tz.strftime('%B %d, %Y')
+
+            guidance = (
+                f"\n\n**CRITICAL BACKTESTING RULES** (Cutoff: {cutoff_str}):\n"
+                f"1. IGNORE any information that appears to be from AFTER {cutoff_str}\n"
+                f"2. If you see the actual answer/resolution to the forecast question, "
+                f"ACT AS IF YOU DID NOT SEE IT - do not let it influence your prediction\n"
+                f"3. Only use information that would have been available on {cutoff_str}\n"
+                f"4. Look for publication dates, timestamps, and date references in results"
+            )
+
+        # For WebFetch, try to get Last-Modified from the result metadata
+        date_info = ""
+        if tool_name == "WebFetch":
+            tool_input = input_data.get("tool_input", {})
+            url = tool_input.get("url", "")
+
+            # Try to extract date from result if available
+            result_str = str(tool_result)
+            if "last-modified" in result_str.lower() or "published" in result_str.lower():
+                date_info = "📅 Page may contain date metadata - check publication dates carefully."
+            else:
+                date_info = f"📅 WebFetch completed for: {url[:80]}..."
+
+        elif tool_name == "WebSearch":
+            # Count results if possible
+            result_str = str(tool_result)
+            date_info = "📅 WebSearch results returned - check page_age and publication dates for each result."
+
+        # Build system message
+        system_message = f"{date_info}{guidance}"
+
+        return {
+            "systemMessage": system_message.strip(),
+        }
+
+    return provide_web_date_info
+
+
 def create_path_validation_hook(allowed_dir: Path):
     """
     Create a hook that validates all file writes are within the allowed directory.
@@ -1079,99 +1281,205 @@ def create_stop_without_forecast_hook(
     return prevent_stop_without_forecast
 
 
-def create_tool_validation_hook(allowed_tools: list[str]):
+# Prompt for LLM-based stop validation
+STOP_VALIDATION_PROMPT = """You are a forecasting quality checker. Review if the agent has adequately addressed previous reasoning issues.
+
+## Question Being Forecasted
+{question_text}
+
+## Previous Reasoning Monitor Feedback
+{monitor_feedback}
+
+## Agent's Latest Response/Action
+{agent_response}
+
+## Current Submission State
+Forecast submitted: {has_forecast}
+Submission data: {submission_data}
+
+## Your Task
+Determine if the agent has adequately addressed the reasoning monitor's feedback.
+
+If the agent HAS addressed the issues OR there were no issues to begin with:
+- Return: ALLOW_STOP
+- Brief explanation of why it's okay to stop
+
+If the agent has NOT adequately addressed the issues:
+- Return: BLOCK_STOP
+- Specific guidance on what still needs to be fixed
+
+Respond with either "ALLOW_STOP" or "BLOCK_STOP" on the first line, followed by your explanation."""
+
+
+async def check_stop_with_llm(
+    question_text: str,
+    monitor_feedback: Optional[str],
+    agent_response: str,
+    has_forecast: bool,
+    submission_data: Dict[str, Any],
+    model: str = "haiku",
+) -> tuple[bool, str]:
     """
-    Create a hook that validates tool calls against allowed tools and required params.
-    Uses matcher=None to catch ALL tool calls (wildcard).
+    Use LLM to check if the agent should be allowed to stop.
 
     Args:
-        allowed_tools: List of allowed tool names (including MCP tools)
+        question_text: The forecasting question
+        monitor_feedback: Last feedback from reasoning monitor (if any)
+        agent_response: Agent's latest response or action
+        has_forecast: Whether a forecast has been submitted
+        submission_data: Current submission result data
+        model: Model to use for check (default haiku for speed)
 
     Returns:
-        Hook function for PreToolUse
+        Tuple of (allow_stop: bool, explanation: str)
     """
-    # Required parameters for each tool
-    # NOTE: submit_forecast has question-type-specific requirements handled by the tool itself
-    # We only require reasoning_summary which is common to all question types
-    # NOTE: These must match what the actual tool schemas validate as required.
-    # Tools using proper JSON schema with explicit "required" arrays only require listed params.
-    TOOL_REQUIRED_PARAMS = {
-        # MCP search tools
-        "mcp__search__asknews_search": ["query"],
-        "mcp__search__perplexity_search": ["query"],
-        "mcp__search__exa_search": ["query"],
-        "mcp__search__serpapi_trends": ["query"],
-        # MCP forecaster tools - only common required param, tool handles type-specific validation
-        # Binary: probability + reasoning_summary + confidence
-        # Numeric: percentiles + reasoning_summary + confidence
-        # Multiple choice: options + reasoning_summary + confidence
-        "mcp__forecaster__submit_forecast": ["reasoning_summary"],
-        # File tools
-        "Write": ["file_path", "content"],
-        "Edit": ["file_path", "old_string", "new_string"],
-        "Read": ["file_path"],
-        "Bash": ["command"],
-        "Glob": ["pattern"],
-        "Grep": ["pattern"],
-        "TodoWrite": ["todos"],
-        "Skill": ["skill"],
-    }
+    from litellm import acompletion
 
-    async def validate_tool_call(
+    prompt = STOP_VALIDATION_PROMPT.format(
+        question_text=question_text,
+        monitor_feedback=monitor_feedback or "No previous feedback",
+        agent_response=agent_response[:2000] if agent_response else "No response captured",
+        has_forecast=has_forecast,
+        submission_data=json.dumps(submission_data, indent=2) if submission_data else "None",
+    )
+
+    try:
+        response = await acompletion(
+            model=f"anthropic/{model}" if not model.startswith("anthropic/") else model,
+            messages=[{"role": "user", "content": prompt}],
+            max_tokens=500,
+        )
+
+        result = response.choices[0].message.content.strip()
+        first_line = result.split('\n')[0].strip().upper()
+
+        allow_stop = "ALLOW_STOP" in first_line
+        explanation = result
+
+        return allow_stop, explanation
+
+    except Exception as e:
+        # Fail open on LLM errors
+        print(f"⚠️ [Stop LLM Check] Error: {e}, allowing stop")
+        return True, f"LLM check failed ({e}), allowing stop"
+
+
+def create_llm_stop_hook(
+    submission_result: Dict[str, Any],
+    question_text: str,
+    monitor: Optional[Any] = None,
+    validation_state: Optional[Dict[str, Any]] = None,
+    max_stop_attempts: int = 10,
+    llm_model: str = "haiku",
+):
+    """
+    Create a Stop hook with LLM-based validation of reasoning quality.
+
+    This hook:
+    1. Checks if a forecast was submitted
+    2. If yes, uses an LLM to verify the agent addressed any reasoning monitor feedback
+    3. Blocks stop if reasoning issues weren't adequately addressed
+
+    Args:
+        submission_result: Mutable dict populated when submit_forecast is called
+        question_text: The forecasting question text
+        monitor: ReasoningMonitor instance (to get last feedback)
+        validation_state: Mutable dict tracking validation attempts and errors
+        max_stop_attempts: Max times to block stop before forcing through
+        llm_model: Model to use for LLM check (default "haiku" for speed)
+
+    Returns:
+        Hook function for Stop event
+    """
+    stop_attempts = {"count": 0}
+    last_agent_response = {"text": ""}
+
+    async def llm_validated_stop(
         input_data: Dict[str, Any],
         tool_use_id: Optional[str],
         context: HookContext
     ) -> Dict[str, Any]:
-        """Validate tool is allowed and has required parameters."""
-        tool_name = input_data.get("tool_name", "")
-        tool_input = input_data.get("tool_input", {})
-        print(f"[PreToolUse Hook] Called for tool: {tool_name}, input: {tool_input}")
+        """Prevent agent from stopping without proper reasoning resolution."""
 
-        # Check if tool is allowed
-        if tool_name not in allowed_tools:
-            # Build full list of available tools
-            reason = f"Tool '{tool_name}' is NOT available.\n\n"
-            reason += "Available tools:\n"
-            for t in allowed_tools:
-                params = TOOL_REQUIRED_PARAMS.get(t, [])
-                if params:
-                    reason += f"  - {t} (required: {', '.join(params)})\n"
-                else:
-                    reason += f"  - {t}\n"
+        # Check if a valid forecast was submitted
+        has_forecast = bool(submission_result) and (
+            "probability" in submission_result or
+            "percentiles" in submission_result or
+            "options" in submission_result
+        )
 
+        # Always allow if no forecast (basic check will handle this)
+        if not has_forecast:
+            stop_attempts["count"] += 1
+            if stop_attempts["count"] > max_stop_attempts:
+                print(f"\n⚠️  [Stop Hook] Max stop attempts ({max_stop_attempts}) exceeded - allowing stop")
+                return {}
+
+            # Build error context
+            error_context = ""
+            if validation_state and validation_state.get("last_errors"):
+                errors = validation_state["last_errors"]
+                attempts = validation_state.get("attempts", 0)
+                error_context = (
+                    f"\n\n🔴 PREVIOUS VALIDATION ERRORS ({attempts} failed attempt(s)):\n"
+                    + "\n".join(f"  - {err}" for err in errors)
+                )
+
+            print(f"\n⚠️  [Stop Hook] No forecast (attempt {stop_attempts['count']}/{max_stop_attempts})")
             return {
                 "decision": "block",
-                "systemMessage": reason,
-                "hookSpecificOutput": {
-                    "hookEventName": "PreToolUse",
-                    "permissionDecision": "deny",
-                    "permissionDecisionReason": reason
-                }
+                "systemMessage": (
+                    f"⚠️ STOP BLOCKED (attempt {stop_attempts['count']}/{max_stop_attempts}): "
+                    "No forecast submitted!\n\n"
+                    "Call `mcp__forecaster__submit_forecast` to submit your prediction."
+                    f"{error_context}"
+                )
             }
 
-        # Check required parameters
-        required = TOOL_REQUIRED_PARAMS.get(tool_name, [])
-        missing = [p for p in required if not tool_input.get(p)]
+        # Forecast was submitted - now check if reasoning issues were addressed
+        # Get last monitor feedback if available
+        monitor_feedback = None
+        if monitor and hasattr(monitor, '_last_feedback'):
+            monitor_feedback = monitor._last_feedback
 
-        if missing:
-            reason = (
-                f"Tool '{tool_name}' missing required parameters: {missing}\n\n"
-                f"Required: {required}\n"
-                f"Provided: {list(tool_input.keys())}"
+        # Get agent's last response from context if available
+        agent_response = last_agent_response.get("text", "")
+        if hasattr(context, 'last_message') and context.last_message:
+            agent_response = str(context.last_message)
+
+        # Use LLM to check if reasoning is adequate
+        print("\n🔍 [Stop Hook] Running LLM check on reasoning quality...")
+        allow_stop, explanation = await check_stop_with_llm(
+            question_text=question_text,
+            monitor_feedback=monitor_feedback,
+            agent_response=agent_response,
+            has_forecast=has_forecast,
+            submission_data=submission_result,
+            model=llm_model,
+        )
+
+        if allow_stop:
+            print(f"\n✅ [Stop Hook] LLM approved stop: {explanation[:100]}...")
+            return {}
+
+        # LLM says reasoning isn't adequate
+        stop_attempts["count"] += 1
+        if stop_attempts["count"] > max_stop_attempts:
+            print(f"\n⚠️  [Stop Hook] Max attempts exceeded, allowing stop despite LLM concerns")
+            return {}
+
+        print(f"\n⚠️  [Stop Hook] LLM blocked stop (attempt {stop_attempts['count']}/{max_stop_attempts})")
+        return {
+            "decision": "block",
+            "systemMessage": (
+                f"⚠️ STOP BLOCKED (attempt {stop_attempts['count']}/{max_stop_attempts}): "
+                f"Reasoning quality check failed.\n\n"
+                f"**LLM Feedback:**\n{explanation}\n\n"
+                "Please address these issues and resubmit your forecast."
             )
-            return {
-                "decision": "block",
-                "systemMessage": reason,
-                "hookSpecificOutput": {
-                    "hookEventName": "PreToolUse",
-                    "permissionDecision": "deny",
-                    "permissionDecisionReason": reason
-                }
-            }
+        }
 
-        return {}  # Permit
-
-    return validate_tool_call
+    return llm_validated_stop
 
 
 # =============================================================================
@@ -1182,11 +1490,11 @@ class ForecasterAgent(BaseAgent):
     """
     Full-featured forecasting agent using Claude Agent SDK.
 
-    Operates like Claude Code with access to:
-    - MCP search tools (with automatic date cutoffs)
+    Operates with:
+    - WebSearch/WebFetch for web research
     - Bash for Python code execution
     - Write/Edit/Read for file management
-    - Custom MCP tool for forecast submission
+    - MCP tool for forecast submission
 
     The agent receives full question details in the prompt and MUST
     call submit_forecast to complete the task. The MCP tool handles
@@ -1209,9 +1517,9 @@ class ForecasterAgent(BaseAgent):
     # Base directory for saving artifacts
     RESEARCH_DIR = Path(__file__).parent.parent.parent / "research" / "questions"
 
-    # Full tool set (like Claude Code) - NO WebSearch since we use MCP search tools
+    # Base tools (always available)
+    # Search tools (WebSearch, WebFetch) are added in allowed_tools property
     # MCP tools MUST be explicitly listed with format: mcp__<server_name>__<tool_name>
-    # Note: SerpAPI trends tool is added dynamically via serpapi_trends_enabled
     ALLOWED_TOOLS = [
         "Bash",
         "Write",
@@ -1221,41 +1529,41 @@ class ForecasterAgent(BaseAgent):
         "Grep",
         "TodoWrite",  # For task tracking
         "Skill",  # For loading FRED, Alpaca, etc. skills
-        # MCP tools from search server
-        "mcp__search__asknews_search",
-        "mcp__search__perplexity_search",
-        "mcp__search__exa_search",
-        # MCP tool from forecaster server
+        "BashOutput",  # For monitoring background processes
+        "KillShell",  # For stopping background processes
+        # MCP tool from forecaster server (always needed for submit_forecast)
         "mcp__forecaster__submit_forecast",
     ]
 
     def __init__(
         self,
-        model: str = "sonnet",
+        model: str = "opus",
         save_artifacts: bool = True,
         monitor_enabled: Optional[bool] = None,
         monitor_model: Optional[str] = None,
         monitor_max_iterations: Optional[int] = None,
         monitor_tolerance: Optional[float] = None,
         computer_use_enabled: Optional[bool] = None,
-        serpapi_trends_enabled: Optional[bool] = None,
+        max_turns: Optional[int] = None,
     ):
         """
         Initialize the forecaster agent.
 
         Args:
-            model: Model to use ("sonnet", "opus", "haiku", or full model ID)
+            model: Model to use for orchestrator ("opus" default, "sonnet", "haiku", or full model ID)
+                   Subagents always use "sonnet"
             save_artifacts: Whether to save artifacts to research/questions/
             monitor_enabled: Enable reasoning monitor (default: True)
             monitor_model: Model for monitor critique (default: openrouter/anthropic/claude-opus-4.5)
             monitor_max_iterations: Max critique iterations before auto-pass (default: 5)
             monitor_tolerance: Convergence tolerance (default: 0.02 = 2%)
             computer_use_enabled: Enable computer_use tool for browser/desktop automation (default: False)
-            serpapi_trends_enabled: Enable SerpAPI Google Trends tool (default: True)
+            max_turns: Maximum number of conversation turns before forcing submission (optional, for testing)
         """
         super().__init__(model=model)
         self.save_artifacts = save_artifacts
         self._current_output_dir: Optional[Path] = None
+        self.max_turns = max_turns
 
         # Monitor configuration (use defaults if not specified)
         self.monitor_enabled = monitor_enabled if monitor_enabled is not None else DEFAULT_MONITOR_ENABLED
@@ -1266,20 +1574,59 @@ class ForecasterAgent(BaseAgent):
         # Computer use configuration
         self.computer_use_enabled = computer_use_enabled if computer_use_enabled is not None else DEFAULT_COMPUTER_USE_ENABLED
 
-        # SerpAPI configuration
-        self.serpapi_trends_enabled = serpapi_trends_enabled if serpapi_trends_enabled is not None else DEFAULT_SERPAPI_TRENDS_ENABLED
+    def _get_search_tools_section(self) -> str:
+        """Generate search tools section."""
+        return """**IMPORTANT**: You can ONLY use the tools listed below.
+If a tool call fails, try a different tool or fix the error (change the parameters) - do NOT stop.
+
+### Search & Web Tools
+- **WebSearch**: Built-in web search for finding current information on the web.
+  - Params: `query` (required)
+  - Use for general web searches, news, and current information
+- **WebFetch**: Fetch full page content from a URL.
+  - Params: `url` (required), `prompt` (what to extract)
+  - Use to retrieve detailed information from specific webpages
+
+### Agent & Process Management Tools
+- **Task**: Launch specialized subagents for complex multi-step research.
+  - Params: `subagent_type` (e.g., "Explore"), `prompt`, `description`
+  - Use for exploring codebases or complex research tasks
+- **BashOutput**: Monitor output from background bash processes.
+  - Params: `bash_id` (required)
+- **KillShell**: Stop a running background bash process.
+  - Params: `shell_id` (required)
+
+**CRITICAL FOR BACKTESTING**: When a date cutoff is set:
+- WebSearch does NOT automatically filter by date
+- You MUST manually verify all information is from BEFORE the cutoff date
+- DO NOT use any information published after the cutoff
+- Check publication dates in search results carefully (look for page_age field)
+- If unsure about a date, do NOT use that information"""
 
     @property
     def system_prompt(self) -> str:
-        return FORECASTER_SYSTEM_PROMPT
+        """Generate system prompt with appropriate search tools section."""
+        search_section = self._get_search_tools_section()
+        return FORECASTER_SYSTEM_PROMPT_TEMPLATE.format(
+            search_tools_section=search_section
+        )
 
     @property
     def allowed_tools(self) -> list[str]:
+        """Return list of allowed tools based on configuration."""
+        # Base tools (always available)
         tools = self.ALLOWED_TOOLS.copy()
+
+        # Add search tools (always WebSearch/WebFetch)
+        tools.extend([
+            "WebSearch",
+            "WebFetch",  # Companion to WebSearch for fetching full page content
+        ])
+
+        # Optional tools
         if self.computer_use_enabled:
             tools.append("computer_use")
-        if self.serpapi_trends_enabled:
-            tools.append("mcp__search__serpapi_trends")
+
         return tools
 
     def _create_output_dir(self, question: MetaculusQuestion) -> Path:
@@ -1290,9 +1637,11 @@ class ForecasterAgent(BaseAgent):
         output_dir = self.RESEARCH_DIR / slug / timestamp
         output_dir.mkdir(parents=True, exist_ok=True)
 
-        # Create subdirectories
-        (output_dir / "research").mkdir(exist_ok=True)
-        (output_dir / "analysis").mkdir(exist_ok=True)
+        # Create subdirectories for each subagent
+        (output_dir / "research").mkdir(exist_ok=True)   # research_agent outputs
+        (output_dir / "analysis").mkdir(exist_ok=True)   # analyst_agent outputs
+        (output_dir / "critique").mkdir(exist_ok=True)   # disconfirming_evidence_agent outputs
+        (output_dir / "forecast").mkdir(exist_ok=True)   # forecast_agent outputs
 
         self._current_output_dir = output_dir
         return output_dir
@@ -1358,13 +1707,10 @@ class ForecasterAgent(BaseAgent):
         if anthropic_base_url:
             print(f"[Router] Using proxy at: {anthropic_base_url}")
 
-        # Create SDK MCP server with date cutoff baked in
-        search_server = create_search_server(
-            date_cutoff=date_cutoff,
-            output_dir=output_dir
-        )
+        # Create MCP servers
+        mcp_servers = {}
 
-        # Create forecaster MCP server for submit_forecast tool
+        # Create forecaster MCP server for submit_forecast tool (always needed)
         # Pass client and dry_run so API submission happens inside the tool
         # (errors are returned to agent for retry)
         forecast_tools, submission_result, validation_state = create_forecast_mcp_tools(
@@ -1377,20 +1723,11 @@ class ForecasterAgent(BaseAgent):
             name="forecaster",
             tools=forecast_tools
         )
+        mcp_servers["forecaster"] = forecaster_server
 
-        # Build prompt with question details
-        prompt = self._build_forecast_prompt(question, output_dir, date_cutoff)
+        # Note: Prompt is built later as orchestrator_prompt (includes question details)
 
-        # Save prompt
-        if self.save_artifacts:
-            (output_dir / "prompt.txt").write_text(prompt)
-
-        # Create hooks for path validation, submission enforcement, and stop prevention
-        path_validator = create_path_validation_hook(output_dir)
-        submission_blocker = create_submission_enforcement_hook()
-        stop_without_forecast = create_stop_without_forecast_hook(submission_result, validation_state)
-
-        # Create reasoning monitor if enabled
+        # Create reasoning monitor first (needed for LLM stop hook)
         monitor = None
         if self.monitor_enabled:
             from ..monitors import ReasoningMonitor
@@ -1406,47 +1743,122 @@ class ForecasterAgent(BaseAgent):
             )
             print(f"[Reasoning Monitor] Enabled with model: {self.monitor_model}, max_iter={self.monitor_max_iterations}, tol={self.monitor_tolerance}")
 
-        # Configure agent with SDK MCP servers
-        # MCP tools have date_cutoff automatically applied - Claude doesn't need to pass dates
-        # Skills (FRED, Alpaca) are loaded from .claude/skills/ via setting_sources
+        # Create hooks for path validation, submission enforcement, and stop prevention
+        path_validator = create_path_validation_hook(output_dir)
+        submission_blocker = create_submission_enforcement_hook()
 
-        # Create universal tool validation hook (catches ALL tool calls via matcher=None)
-        tool_validator = create_tool_validation_hook(self.allowed_tools)
+        # Use LLM-based stop hook if monitor is enabled, otherwise use simple hook
+        if monitor:
+            stop_hook = create_llm_stop_hook(
+                submission_result=submission_result,
+                question_text=question.question_text,
+                monitor=monitor,
+                validation_state=validation_state,
+                max_stop_attempts=10,
+                llm_model="haiku",  # Fast model for stop checks
+            )
+            print("[Stop Hook] LLM-validated stop hook enabled (checks reasoning quality)")
+        else:
+            stop_hook = create_stop_without_forecast_hook(submission_result, validation_state)
+            print("[Stop Hook] Basic stop hook enabled (no LLM validation)")
+
+        # Create PostToolUse hook for web tools (WebSearch/WebFetch date info)
+        web_date_info_hook = None
+        if date_cutoff:
+            web_date_info_hook = create_web_date_info_hook(date_cutoff)
+            print(f"[Web Date Info Hook] PostToolUse hook enabled for date cutoff: {date_cutoff.strftime('%Y-%m-%d')}")
+
+        # Create SubagentStop monitor (validates subagent outputs for date/answer leakage)
+        subagent_monitor = None
+        if date_cutoff:
+            from ..monitors import SubagentStopMonitor
+            subagent_monitor = SubagentStopMonitor(
+                date_cutoff=date_cutoff,
+                question_text=question.question_text,
+                model="haiku",
+                max_attempts=3,
+                enabled=True,
+            )
+            print("[SubagentStop Monitor] Enabled - validates subagent outputs for date/answer violations")
+
+        # Build PreToolUse hooks
+        pretool_hooks = [
+            # Path validation and submission enforcement
+            HookMatcher(matcher="Write", hooks=[path_validator, submission_blocker]),
+            HookMatcher(matcher="Edit", hooks=[path_validator]),
+        ]
+
+        # Add reasoning monitor hook for forecast submission
+        if monitor:
+            pretool_hooks.append(HookMatcher(matcher="mcp__forecaster__submit_forecast", hooks=[monitor.hook]))
+
+        # Build PostToolUse hooks (run AFTER tool returns results)
+        posttool_hooks = []
+        if web_date_info_hook:
+            # Combined hook for both WebSearch and WebFetch
+            posttool_hooks.append(HookMatcher(matcher="WebSearch", hooks=[web_date_info_hook]))
+            posttool_hooks.append(HookMatcher(matcher="WebFetch", hooks=[web_date_info_hook]))
+
+        # Build SubagentStop hooks
+        subagent_stop_hooks = []
+        if subagent_monitor:
+            subagent_stop_hooks.append(HookMatcher(matcher=None, hooks=[subagent_monitor.hook]))
+
+        # Create subagent definitions for the orchestrator
+        subagents = create_forecasting_subagents()
+
+        # Build orchestrator system prompt with question details
+        question_details = self._build_forecast_prompt(question, output_dir, date_cutoff)
+        orchestrator_prompt = ORCHESTRATOR_SYSTEM_PROMPT_TEMPLATE.format(
+            question_details=question_details,
+            output_dir=str(output_dir),
+        )
+
+        # Orchestrator needs ALL tools that subagents will use (SDK enforces at parent level)
+        # Use self.allowed_tools which includes all search/file/MCP tools
+        orchestrator_tools = self.allowed_tools + ["Task"]
 
         options = ClaudeAgentOptions(
-            allowed_tools=self.allowed_tools,
+            allowed_tools=orchestrator_tools,
             cwd=str(output_dir),
             permission_mode="acceptEdits",
-            model=self.model if self.model != "sonnet" else None,
+            model=self.model if self.model != "opus" else None,  # Default to opus for orchestrator
             setting_sources=["project"],  # Load skills from .claude/skills/
-            mcp_servers={
-                "search": search_server,  # search_server is already McpSdkServerConfig
-                "forecaster": forecaster_server,  # forecaster_server is already McpSdkServerConfig
-            },
+            mcp_servers=mcp_servers,  # Forecaster MCP server for submit_forecast
+            agents=subagents,  # Define the 4 specialized subagents (all use sonnet)
+            system_prompt=orchestrator_prompt,  # Use orchestrator system prompt
             hooks={
-                "PreToolUse": [
-                    # Universal validator - matcher=None catches ALL tools
-                    HookMatcher(matcher=None, hooks=[tool_validator]),
-                    # Specific hooks (run after universal validator passes)
-                    HookMatcher(matcher="Write", hooks=[path_validator, submission_blocker]),
-                    HookMatcher(matcher="Edit", hooks=[path_validator]),
-                ] + ([
-                    HookMatcher(matcher="mcp__forecaster__submit_forecast", hooks=[monitor.hook]),
-                ] if monitor else []),
+                "PreToolUse": pretool_hooks,
+                # PostToolUse - provides date info after web tool execution
+                "PostToolUse": posttool_hooks if posttool_hooks else [],
+                # SubagentStop - validates subagent outputs for date/answer violations
+                "SubagentStop": subagent_stop_hooks if subagent_stop_hooks else [],
                 # Stop hook - prevent agent from stopping without submitting forecast
                 "Stop": [
-                    HookMatcher(matcher=None, hooks=[stop_without_forecast]),
+                    HookMatcher(matcher=None, hooks=[stop_hook]),
                 ],
             }
         )
 
-        # Run agent with ClaudeSDKClient
+        # Save orchestrator prompt for debugging
+        if self.save_artifacts:
+            (output_dir / "orchestrator_prompt.txt").write_text(orchestrator_prompt)
+
+        # Run orchestrator agent with ClaudeSDKClient
+        # The orchestrator will spawn subagents via Task tool
         full_response = ""
         langsmith_run_id = None  # Capture inside loop before it's cleared
         langsmith_url = None  # Capture the full URL from RunTree.get_url()
 
+        # Initial kick-off message for orchestrator
+        kickoff_prompt = f"""Begin forecasting for the question. Your working directory is {output_dir}.
+
+Launch your subagents now - remember to spawn 3+ in parallel!
+
+Start with research_agent + disconfirming_evidence_agent + analyst_agent all in parallel."""
+
         async with ClaudeSDKClient(options=options) as client:
-            await client.query(prompt)
+            await client.query(kickoff_prompt)
             async for message in client.receive_response():
                 # Capture LangSmith run ID and URL early (before _parent_run_tree is cleared)
                 if langsmith_run_id is None and LANGSMITH_ENABLED:
@@ -1511,6 +1923,12 @@ class ForecasterAgent(BaseAgent):
                                 monitor.log_tool_use(block.name, block.input)
                         # Note: ToolResultBlock comes via UserMessage, not AssistantMessage
 
+                # Capture session_id from ResultMessage for checkpoint support
+                # This is a safe no-op if monitor doesn't support checkpointing
+                elif isinstance(message, ResultMessage):
+                    if monitor and hasattr(monitor, 'set_session_id') and hasattr(message, 'session_id'):
+                        monitor.set_session_id(message.session_id)
+
             # Retry logic if agent stopped without submitting a forecast
             MAX_FORECAST_RETRIES = 4
             if not submission_result:
@@ -1520,11 +1938,11 @@ class ForecasterAgent(BaseAgent):
                     print(f"\n🔄 Retry {retry + 1}/{MAX_FORECAST_RETRIES}")
 
                     retry_prompt = (
-                        f"CRITICAL: You stopped without submitting a forecast (retry {retry + 1}/{MAX_FORECAST_RETRIES}).\n\n"
-                        "You MUST call `mcp__forecaster__submit_forecast` NOW with your best estimate.\n\n"
-                        "Use whatever information you gathered. If research failed, make reasonable "
-                        "assumptions based on base rates and submit anyway.\n\n"
-                        "DO NOT do more research. Just submit your forecast immediately."
+                        f"CRITICAL: No forecast was submitted (retry {retry + 1}/{MAX_FORECAST_RETRIES}).\n\n"
+                        "Launch the forecast_agent NOW to submit the prediction!\n\n"
+                        "Use the Task tool with subagent_type='forecast_agent' to synthesize all available "
+                        "research and submit the forecast.\n\n"
+                        "DO NOT do more research. Just launch forecast_agent immediately to submit."
                     )
 
                     await client.query(retry_prompt)
@@ -1572,6 +1990,11 @@ class ForecasterAgent(BaseAgent):
                                     print("-" * 60, flush=True)
                                     if monitor:
                                         monitor.log_tool_use(block.name, block.input)
+
+                        # Capture session_id from ResultMessage for checkpoint support (retry loop)
+                        elif isinstance(message, ResultMessage):
+                            if monitor and hasattr(monitor, 'set_session_id') and hasattr(message, 'session_id'):
+                                monitor.set_session_id(message.session_id)
 
                     if submission_result:
                         print(f"\n✅ Forecast submitted on retry {retry + 1}")
@@ -1718,11 +2141,18 @@ class ForecasterAgent(BaseAgent):
 
 This is a **backtesting scenario**. You must forecast as if today were {date_cutoff.strftime('%B %d, %Y')}.
 
-**RULES**:
-1. DO NOT search for ANY events or dates AFTER {date_cutoff.strftime('%B %d, %Y')}
-2. DO NOT reference any knowledge of what happened after {date_cutoff.strftime('%B %d, %Y')}
+**CRITICAL RULES FOR DATE CUTOFF**:
+1. **Use information available UP TO** {date_cutoff.strftime('%B %d, %Y')} - this represents "current knowledge" at that time
+2. **IGNORE and DISCARD** any search results, articles, or information published AFTER {date_cutoff.strftime('%B %d, %Y')}
+3. **DO NOT intentionally search for old information** - search for current/recent information, then filter by date
+4. **DO NOT reference** any knowledge of events that happened after {date_cutoff.strftime('%B %d, %Y')}
+5. **If a search result lacks a publication date**, use it cautiously or discard it
+
+**Think of the cutoff as**: "What was the state of knowledge on {date_cutoff.strftime('%B %d, %Y')}?" - not "only look at old sources".
+
+**For WebSearch mode**: You may receive warnings about pages without Last-Modified headers. Treat information from these pages cautiously.
 """
-            research_instruction = "**Research**: Use search tools to find current information about this question."
+            research_instruction = f"**Research**: Use search tools to find information available as of {date_cutoff.strftime('%B %d, %Y')}. Discard any results published after this date."
         else:
             date_section = ""
             research_instruction = "**Research**: Use search tools to find current information about this question."
@@ -1759,8 +2189,29 @@ You are working in: `{output_dir}`
    - `reasoning`: Brief explanation (1-3 sentences)
 
 **IMPORTANT**: You MUST call `mcp__forecaster__submit_forecast` to complete. Do NOT write to submission.json directly.
-
+{self._build_max_turns_warning()}
 Begin your research now."""
+
+    def _build_max_turns_warning(self) -> str:
+        """Build max turns warning section if max_turns is set."""
+        if self.max_turns is None:
+            return ""
+
+        return f"""
+## ⚠️ TURN LIMIT WARNING
+
+**Maximum Turns**: {self.max_turns}
+
+You have a STRICT limit of {self.max_turns} conversation turns to complete this forecast.
+
+**CRITICAL INSTRUCTIONS**:
+- Make your research focused and efficient
+- Submit your forecast BEFORE turn {self.max_turns}
+- If you're running low on turns, submit immediately with your best estimate
+- Do NOT risk hitting the turn limit - submit early rather than late
+
+**This is a testing mode - prioritize speed over thoroughness.**
+"""
 
     def _format_question_details(self, question: MetaculusQuestion) -> str:
         """Format question details for the prompt."""

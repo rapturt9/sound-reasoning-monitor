@@ -1,0 +1,3810 @@
+{
+  "metadata": {
+    "collection_date": "2025-12-10T20:35:56.687855",
+    "num_tickers": 20,
+    "num_events": 20,
+    "success_count": 20,
+    "fail_count": 0,
+    "last_enrichment": "2025-12-10T21:16:38.376125",
+    "transcript_urls_added": true
+  },
+  "events": [
+    {
+      "ticker": "NVDA",
+      "earnings_date": "2025-05-28",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 0.93,
+      "actual_eps": 0.96,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-05-27T16:00:00-04:00",
+          "open": 135.49,
+          "high": 143.506,
+          "low": 135.06,
+          "close": 135.25,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-27T17:00:00-04:00",
+          "open": 135.26,
+          "high": 144.453,
+          "low": 126.0626,
+          "close": 135.33,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-27T18:00:00-04:00",
+          "open": 135.34,
+          "high": 135.5,
+          "low": 135.2,
+          "close": 135.48,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-27T19:00:00-04:00",
+          "open": 135.48,
+          "high": 135.6,
+          "low": 135.41,
+          "close": 135.58,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T04:00:00-04:00",
+          "open": 135.63,
+          "high": 135.98,
+          "low": 135.49,
+          "close": 135.66,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T05:00:00-04:00",
+          "open": 135.69,
+          "high": 135.69,
+          "low": 135.03,
+          "close": 135.49,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T06:00:00-04:00",
+          "open": 135.49,
+          "high": 136.39,
+          "low": 135.45,
+          "close": 136.32,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T07:00:00-04:00",
+          "open": 136.34,
+          "high": 136.56,
+          "low": 136.11,
+          "close": 136.21,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T08:00:00-04:00",
+          "open": 136.22,
+          "high": 136.77,
+          "low": 108.76,
+          "close": 136.43,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T09:00:00-04:00",
+          "open": 136.43,
+          "high": 136.6,
+          "low": 128.3225,
+          "close": 136.01,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T09:30:00-04:00",
+          "open": 136.0500030517578,
+          "high": 136.3000030517578,
+          "low": 135.0,
+          "close": 135.26499938964844,
+          "volume": 54142058
+        },
+        {
+          "timestamp": "2025-05-28T10:30:00-04:00",
+          "open": 135.25999450683594,
+          "high": 135.6300048828125,
+          "low": 134.8000030517578,
+          "close": 135.59190368652344,
+          "volume": 24001256
+        },
+        {
+          "timestamp": "2025-05-28T11:30:00-04:00",
+          "open": 135.59500122070312,
+          "high": 136.10000610351562,
+          "low": 135.47999572753906,
+          "close": 135.9403076171875,
+          "volume": 21989816
+        },
+        {
+          "timestamp": "2025-05-28T12:30:00-04:00",
+          "open": 135.93499755859375,
+          "high": 136.5,
+          "low": 135.52000427246094,
+          "close": 136.4499969482422,
+          "volume": 22906136
+        },
+        {
+          "timestamp": "2025-05-28T13:30:00-04:00",
+          "open": 136.4499969482422,
+          "high": 137.25,
+          "low": 136.24000549316406,
+          "close": 136.6699981689453,
+          "volume": 27863769
+        },
+        {
+          "timestamp": "2025-05-28T14:30:00-04:00",
+          "open": 136.66000366210938,
+          "high": 137.19000244140625,
+          "low": 136.31500244140625,
+          "close": 136.8300018310547,
+          "volume": 30892124
+        },
+        {
+          "timestamp": "2025-05-28T15:30:00-04:00",
+          "open": 136.8300018310547,
+          "high": 136.8300018310547,
+          "low": 134.7899932861328,
+          "close": 134.8115997314453,
+          "volume": 34431570
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-05-28T16:00:00-04:00",
+          "open": 134.82,
+          "high": 172.7204,
+          "low": 93.4608,
+          "close": 141.7699,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T17:00:00-04:00",
+          "open": 141.7518,
+          "high": 172.7204,
+          "low": 93.4608,
+          "close": 140.65,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T18:00:00-04:00",
+          "open": 140.87,
+          "high": 141.2,
+          "low": 140.2,
+          "close": 140.78,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T19:00:00-04:00",
+          "open": 140.79,
+          "high": 142.0,
+          "low": 140.71,
+          "close": 141.37,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": -0.005007013569670799,
+      "post_move_pct": 0.048583296246847735,
+      "direction": "UP",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha": "https://seekingalpha.com/article/4790673-nvidia-corporation-nvda-q1-2026-earnings-call-transcript",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-5-28-nvidia-co-stock/"
+      }
+    },
+    {
+      "ticker": "AAPL",
+      "earnings_date": "2025-05-01",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 1.63,
+      "actual_eps": 1.65,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-04-30T16:00:00-04:00",
+          "open": 212.48,
+          "high": 212.87,
+          "low": 202.0365,
+          "close": 212.42,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T17:00:00-04:00",
+          "open": 212.52,
+          "high": 220.926,
+          "low": 202.0365,
+          "close": 212.05,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T18:00:00-04:00",
+          "open": 212.09,
+          "high": 212.5,
+          "low": 210.07,
+          "close": 210.35,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T19:00:00-04:00",
+          "open": 210.35,
+          "high": 212.5,
+          "low": 208.6,
+          "close": 209.0,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T04:00:00-04:00",
+          "open": 209.89,
+          "high": 209.89,
+          "low": 209.05,
+          "close": 209.44,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T05:00:00-04:00",
+          "open": 209.5,
+          "high": 210.29,
+          "low": 209.21,
+          "close": 210.29,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T06:00:00-04:00",
+          "open": 210.28,
+          "high": 210.3,
+          "low": 209.71,
+          "close": 209.84,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T07:00:00-04:00",
+          "open": 209.84,
+          "high": 210.28,
+          "low": 209.01,
+          "close": 209.2,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T08:00:00-04:00",
+          "open": 209.25,
+          "high": 212.5,
+          "low": 209.03,
+          "close": 209.58,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T09:00:00-04:00",
+          "open": 209.5,
+          "high": 212.5,
+          "low": 193.16,
+          "close": 209.03,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T09:30:00-04:00",
+          "open": 209.00999450683594,
+          "high": 212.5,
+          "low": 208.89999389648438,
+          "close": 211.74000549316406,
+          "volume": 11460361
+        },
+        {
+          "timestamp": "2025-05-01T10:30:00-04:00",
+          "open": 211.75,
+          "high": 214.22000122070312,
+          "low": 211.31500244140625,
+          "close": 212.8966064453125,
+          "volume": 5794472
+        },
+        {
+          "timestamp": "2025-05-01T11:30:00-04:00",
+          "open": 212.89500427246094,
+          "high": 213.1199951171875,
+          "low": 211.4149932861328,
+          "close": 212.77999877929688,
+          "volume": 4005190
+        },
+        {
+          "timestamp": "2025-05-01T12:30:00-04:00",
+          "open": 212.77999877929688,
+          "high": 212.87759399414062,
+          "low": 211.85000610351562,
+          "close": 212.50999450683594,
+          "volume": 4133080
+        },
+        {
+          "timestamp": "2025-05-01T13:30:00-04:00",
+          "open": 212.50999450683594,
+          "high": 213.0,
+          "low": 212.06500244140625,
+          "close": 212.77999877929688,
+          "volume": 2827555
+        },
+        {
+          "timestamp": "2025-05-01T14:30:00-04:00",
+          "open": 212.7899932861328,
+          "high": 213.1999969482422,
+          "low": 212.3000030517578,
+          "close": 212.94000244140625,
+          "volume": 3941988
+        },
+        {
+          "timestamp": "2025-05-01T15:30:00-04:00",
+          "open": 212.94000244140625,
+          "high": 214.5500030517578,
+          "low": 212.47000122070312,
+          "close": 212.8300018310547,
+          "volume": 7135104
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-05-01T16:00:00-04:00",
+          "open": 212.8,
+          "high": 214.0,
+          "low": 198.78,
+          "close": 207.77,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T17:00:00-04:00",
+          "open": 207.7,
+          "high": 213.32,
+          "low": 199.6953,
+          "close": 205.2493,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T18:00:00-04:00",
+          "open": 205.25,
+          "high": 213.32,
+          "low": 203.84,
+          "close": 204.5,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T19:00:00-04:00",
+          "open": 204.5,
+          "high": 205.44,
+          "low": 204.3987,
+          "close": 205.25,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": 0.0016472224729607386,
+      "post_move_pct": -0.03547932330827073,
+      "direction": "DOWN",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha": "https://seekingalpha.com/article/4780879-apple-inc-aapl-q2-2025-earnings-call-transcript"
+      }
+    },
+    {
+      "ticker": "MSFT",
+      "earnings_date": "2025-04-30",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 3.22,
+      "actual_eps": 3.46,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-04-29T16:00:00-04:00",
+          "open": 394.0,
+          "high": 416.1201,
+          "low": 366.9733,
+          "close": 405.2431,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-29T17:00:00-04:00",
+          "open": 422.168,
+          "high": 422.168,
+          "low": 366.9733,
+          "close": 394.32,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-29T18:00:00-04:00",
+          "open": 394.6,
+          "high": 394.8,
+          "low": 375.9509,
+          "close": 393.86,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-29T19:00:00-04:00",
+          "open": 393.84,
+          "high": 394.45,
+          "low": 393.5,
+          "close": 394.19,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T04:00:00-04:00",
+          "open": 394.16,
+          "high": 394.54,
+          "low": 393.42,
+          "close": 394.19,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T05:00:00-04:00",
+          "open": 394.16,
+          "high": 394.95,
+          "low": 393.84,
+          "close": 394.74,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T06:00:00-04:00",
+          "open": 394.84,
+          "high": 394.97,
+          "low": 394.21,
+          "close": 394.21,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T07:00:00-04:00",
+          "open": 394.27,
+          "high": 395.41,
+          "low": 393.76,
+          "close": 394.48,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T08:00:00-04:00",
+          "open": 394.48,
+          "high": 395.4913,
+          "low": 391.7,
+          "close": 391.95,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T09:00:00-04:00",
+          "open": 391.93,
+          "high": 392.7444,
+          "low": 388.59,
+          "close": 390.21,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T09:30:00-04:00",
+          "open": 390.30499267578125,
+          "high": 390.30499267578125,
+          "low": 384.44000244140625,
+          "close": 388.5050048828125,
+          "volume": 5503097
+        },
+        {
+          "timestamp": "2025-04-30T10:30:00-04:00",
+          "open": 388.5050048828125,
+          "high": 390.7699890136719,
+          "low": 387.54998779296875,
+          "close": 390.44000244140625,
+          "volume": 1920679
+        },
+        {
+          "timestamp": "2025-04-30T11:30:00-04:00",
+          "open": 390.44000244140625,
+          "high": 391.0400085449219,
+          "low": 389.2200012207031,
+          "close": 389.3999938964844,
+          "volume": 1663770
+        },
+        {
+          "timestamp": "2025-04-30T12:30:00-04:00",
+          "open": 389.3900146484375,
+          "high": 390.5299987792969,
+          "low": 387.9800109863281,
+          "close": 390.0400085449219,
+          "volume": 1654216
+        },
+        {
+          "timestamp": "2025-04-30T13:30:00-04:00",
+          "open": 390.0400085449219,
+          "high": 392.82000732421875,
+          "low": 389.80999755859375,
+          "close": 390.5799865722656,
+          "volume": 1854632
+        },
+        {
+          "timestamp": "2025-04-30T14:30:00-04:00",
+          "open": 390.5799865722656,
+          "high": 391.17498779296875,
+          "low": 389.3999938964844,
+          "close": 390.2200012207031,
+          "volume": 2119834
+        },
+        {
+          "timestamp": "2025-04-30T15:30:00-04:00",
+          "open": 390.239990234375,
+          "high": 396.6499938964844,
+          "low": 389.8900146484375,
+          "close": 392.3999938964844,
+          "volume": 5565135
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-04-30T16:00:00-04:00",
+          "open": 392.34,
+          "high": 437.0155,
+          "low": 391.45,
+          "close": 419.0001,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T17:00:00-04:00",
+          "open": 419.16,
+          "high": 429.0292,
+          "low": 389.8563,
+          "close": 418.485,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T18:00:00-04:00",
+          "open": 418.32,
+          "high": 431.04,
+          "low": 418.32,
+          "close": 426.0,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T19:00:00-04:00",
+          "open": 425.85,
+          "high": 426.1,
+          "low": 395.26,
+          "close": 422.66,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": -0.004060929196740165,
+      "post_move_pct": 0.07727991028189848,
+      "direction": "UP",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/MSFT/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-04-30-msft-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/MSFT/earnings/"
+      }
+    },
+    {
+      "ticker": "GOOGL",
+      "earnings_date": "2025-04-24",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 2.01,
+      "actual_eps": 2.27,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-04-23T16:00:00-04:00",
+          "open": 155.265,
+          "high": 166.6023,
+          "low": 146.8185,
+          "close": 155.73,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T17:00:00-04:00",
+          "open": 155.94,
+          "high": 156.16,
+          "low": 155.35,
+          "close": 155.9499,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T18:00:00-04:00",
+          "open": 155.51,
+          "high": 155.99,
+          "low": 154.93,
+          "close": 155.77,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T19:00:00-04:00",
+          "open": 155.71,
+          "high": 155.99,
+          "low": 155.57,
+          "close": 155.8899,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T04:00:00-04:00",
+          "open": 154.99,
+          "high": 155.2,
+          "low": 154.43,
+          "close": 154.57,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T05:00:00-04:00",
+          "open": 154.57,
+          "high": 154.67,
+          "low": 153.63,
+          "close": 154.3,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T06:00:00-04:00",
+          "open": 154.32,
+          "high": 154.7,
+          "low": 154.25,
+          "close": 154.66,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T07:00:00-04:00",
+          "open": 154.65,
+          "high": 155.76,
+          "low": 154.65,
+          "close": 155.12,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T08:00:00-04:00",
+          "open": 155.06,
+          "high": 155.68,
+          "low": 153.72,
+          "close": 155.31,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T09:00:00-04:00",
+          "open": 155.31,
+          "high": 156.24,
+          "low": 155.0598,
+          "close": 156.24,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T09:30:00-04:00",
+          "open": 156.15499877929688,
+          "high": 158.1999969482422,
+          "low": 155.8000030517578,
+          "close": 157.91000366210938,
+          "volume": 7010870
+        },
+        {
+          "timestamp": "2025-04-24T10:30:00-04:00",
+          "open": 157.89999389648438,
+          "high": 158.39999389648438,
+          "low": 157.32000732421875,
+          "close": 157.75,
+          "volume": 3358105
+        },
+        {
+          "timestamp": "2025-04-24T11:30:00-04:00",
+          "open": 157.75,
+          "high": 158.6959991455078,
+          "low": 157.55999755859375,
+          "close": 158.5,
+          "volume": 2805979
+        },
+        {
+          "timestamp": "2025-04-24T12:30:00-04:00",
+          "open": 158.51499938964844,
+          "high": 158.8000030517578,
+          "low": 158.13999938964844,
+          "close": 158.5399932861328,
+          "volume": 2507835
+        },
+        {
+          "timestamp": "2025-04-24T13:30:00-04:00",
+          "open": 158.5500030517578,
+          "high": 158.8300018310547,
+          "low": 158.1750030517578,
+          "close": 158.76499938964844,
+          "volume": 2929308
+        },
+        {
+          "timestamp": "2025-04-24T14:30:00-04:00",
+          "open": 158.75999450683594,
+          "high": 159.31500244140625,
+          "low": 158.14999389648438,
+          "close": 158.3800048828125,
+          "volume": 3992855
+        },
+        {
+          "timestamp": "2025-04-24T15:30:00-04:00",
+          "open": 158.375,
+          "high": 159.58999633789062,
+          "low": 158.3300018310547,
+          "close": 159.02999877929688,
+          "volume": 5719074
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-04-24T16:00:00-04:00",
+          "open": 159.03,
+          "high": 177.0072,
+          "low": 154.33,
+          "close": 165.8,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T17:00:00-04:00",
+          "open": 165.91,
+          "high": 168.73,
+          "low": 154.9621,
+          "close": 167.2,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T18:00:00-04:00",
+          "open": 167.31,
+          "high": 167.49,
+          "low": 159.28,
+          "close": 167.15,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T19:00:00-04:00",
+          "open": 167.16,
+          "high": 167.3,
+          "low": 166.66,
+          "close": 166.95,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": 0.024248856981914077,
+      "post_move_pct": 0.04980192416525176,
+      "direction": "UP",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/GOOGL/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-04-24-googl-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/GOOGL/earnings/"
+      }
+    },
+    {
+      "ticker": "META",
+      "earnings_date": "2025-04-30",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 5.28,
+      "actual_eps": 6.43,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-04-29T16:00:00-04:00",
+          "open": 554.44,
+          "high": 559.2632,
+          "low": 525.3984,
+          "close": 550.4988,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-29T17:00:00-04:00",
+          "open": 550.36,
+          "high": 550.5,
+          "low": 548.0,
+          "close": 549.25,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-29T18:00:00-04:00",
+          "open": 549.25,
+          "high": 550.2,
+          "low": 548.97,
+          "close": 549.78,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-29T19:00:00-04:00",
+          "open": 549.54,
+          "high": 549.95,
+          "low": 548.67,
+          "close": 549.11,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T04:00:00-04:00",
+          "open": 550.04,
+          "high": 551.75,
+          "low": 549.62,
+          "close": 550.38,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T05:00:00-04:00",
+          "open": 550.34,
+          "high": 551.73,
+          "low": 549.4,
+          "close": 551.32,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T06:00:00-04:00",
+          "open": 551.5,
+          "high": 551.85,
+          "low": 549.22,
+          "close": 549.52,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T07:00:00-04:00",
+          "open": 549.2,
+          "high": 550.46,
+          "low": 548.75,
+          "close": 549.15,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T08:00:00-04:00",
+          "open": 549.02,
+          "high": 551.9288,
+          "low": 544.22,
+          "close": 546.73,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T09:00:00-04:00",
+          "open": 546.62,
+          "high": 549.0106,
+          "low": 537.0047,
+          "close": 537.79,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T09:30:00-04:00",
+          "open": 538.4000244140625,
+          "high": 538.4000244140625,
+          "low": 529.5800170898438,
+          "close": 537.7999877929688,
+          "volume": 5364239
+        },
+        {
+          "timestamp": "2025-04-30T10:30:00-04:00",
+          "open": 537.6300048828125,
+          "high": 541.4249877929688,
+          "low": 535.0,
+          "close": 540.5549926757812,
+          "volume": 2329617
+        },
+        {
+          "timestamp": "2025-04-30T11:30:00-04:00",
+          "open": 540.530029296875,
+          "high": 541.7000122070312,
+          "low": 536.0399780273438,
+          "close": 536.9500122070312,
+          "volume": 1640990
+        },
+        {
+          "timestamp": "2025-04-30T12:30:00-04:00",
+          "open": 536.9949951171875,
+          "high": 540.8300170898438,
+          "low": 535.030029296875,
+          "close": 540.6300048828125,
+          "volume": 1525702
+        },
+        {
+          "timestamp": "2025-04-30T13:30:00-04:00",
+          "open": 540.6300048828125,
+          "high": 543.0,
+          "low": 539.0401000976562,
+          "close": 539.8900146484375,
+          "volume": 1777437
+        },
+        {
+          "timestamp": "2025-04-30T14:30:00-04:00",
+          "open": 539.739990234375,
+          "high": 541.719970703125,
+          "low": 538.5999755859375,
+          "close": 540.25,
+          "volume": 1694214
+        },
+        {
+          "timestamp": "2025-04-30T15:30:00-04:00",
+          "open": 540.3099975585938,
+          "high": 549.0999755859375,
+          "low": 540.1900024414062,
+          "close": 547.4099731445312,
+          "volume": 3403034
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-04-30T16:00:00-04:00",
+          "open": 546.46,
+          "high": 596.9892,
+          "low": 535.9788,
+          "close": 576.26,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T17:00:00-04:00",
+          "open": 576.38,
+          "high": 587.8202,
+          "low": 535.9788,
+          "close": 571.0,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T18:00:00-04:00",
+          "open": 571.02,
+          "high": 581.0,
+          "low": 567.84,
+          "close": 579.3,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T19:00:00-04:00",
+          "open": 579.3,
+          "high": 580.5,
+          "low": 549.0,
+          "close": 578.445,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": -0.012679508793501198,
+      "post_move_pct": 0.05853127401822642,
+      "direction": "UP",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/META/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-04-30-meta-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/META/earnings/"
+      }
+    },
+    {
+      "ticker": "AMZN",
+      "earnings_date": "2025-05-01",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 1.36,
+      "actual_eps": 1.59,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-04-30T16:00:00-04:00",
+          "open": 184.32,
+          "high": 201.2811,
+          "low": 177.4363,
+          "close": 189.125,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T17:00:00-04:00",
+          "open": 189.11,
+          "high": 200.0461,
+          "low": 184.42,
+          "close": 189.2,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T18:00:00-04:00",
+          "open": 189.28,
+          "high": 191.3,
+          "low": 184.42,
+          "close": 190.2,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T19:00:00-04:00",
+          "open": 190.21,
+          "high": 191.0,
+          "low": 184.42,
+          "close": 190.8999,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T04:00:00-04:00",
+          "open": 190.99,
+          "high": 191.44,
+          "low": 190.8,
+          "close": 191.4,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T05:00:00-04:00",
+          "open": 191.38,
+          "high": 192.22,
+          "low": 191.25,
+          "close": 191.79,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T06:00:00-04:00",
+          "open": 191.84,
+          "high": 191.9,
+          "low": 191.21,
+          "close": 191.35,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T07:00:00-04:00",
+          "open": 191.29,
+          "high": 191.85,
+          "low": 191.04,
+          "close": 191.17,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T08:00:00-04:00",
+          "open": 191.25,
+          "high": 192.2738,
+          "low": 184.42,
+          "close": 191.29,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T09:00:00-04:00",
+          "open": 191.23,
+          "high": 191.48,
+          "low": 167.32,
+          "close": 190.57,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T09:30:00-04:00",
+          "open": 190.6300048828125,
+          "high": 191.17999267578125,
+          "low": 187.5,
+          "close": 189.19000244140625,
+          "volume": 14826838
+        },
+        {
+          "timestamp": "2025-05-01T10:30:00-04:00",
+          "open": 189.1820068359375,
+          "high": 190.97999572753906,
+          "low": 188.7899932861328,
+          "close": 190.36000061035156,
+          "volume": 6418491
+        },
+        {
+          "timestamp": "2025-05-01T11:30:00-04:00",
+          "open": 190.3800048828125,
+          "high": 190.49000549316406,
+          "low": 188.66000366210938,
+          "close": 189.55099487304688,
+          "volume": 4407731
+        },
+        {
+          "timestamp": "2025-05-01T12:30:00-04:00",
+          "open": 189.5500030517578,
+          "high": 190.5,
+          "low": 188.64999389648438,
+          "close": 189.89010620117188,
+          "volume": 5402324
+        },
+        {
+          "timestamp": "2025-05-01T13:30:00-04:00",
+          "open": 189.93499755859375,
+          "high": 190.32000732421875,
+          "low": 189.3699951171875,
+          "close": 189.94639587402344,
+          "volume": 4203506
+        },
+        {
+          "timestamp": "2025-05-01T14:30:00-04:00",
+          "open": 189.9600067138672,
+          "high": 191.8000030517578,
+          "low": 189.89999389648438,
+          "close": 191.68499755859375,
+          "volume": 7530691
+        },
+        {
+          "timestamp": "2025-05-01T15:30:00-04:00",
+          "open": 191.68499755859375,
+          "high": 191.80709838867188,
+          "low": 189.64999389648438,
+          "close": 189.8350067138672,
+          "volume": 8545036
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-05-01T16:00:00-04:00",
+          "open": 189.835,
+          "high": 192.88,
+          "low": 171.1054,
+          "close": 181.94,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T17:00:00-04:00",
+          "open": 181.94,
+          "high": 190.2,
+          "low": 171.0029,
+          "close": 186.06,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T18:00:00-04:00",
+          "open": 186.0,
+          "high": 190.2,
+          "low": 185.0,
+          "close": 185.815,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-01T19:00:00-04:00",
+          "open": 185.81,
+          "high": 186.0,
+          "low": 184.1,
+          "close": 184.1,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": 0.02992082635561629,
+      "post_move_pct": -0.03021044591355658,
+      "direction": "DOWN",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/AMZN/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-05-01-amzn-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/AMZN/earnings/"
+      }
+    },
+    {
+      "ticker": "TSLA",
+      "earnings_date": "2025-04-22",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 0.39,
+      "actual_eps": 0.27,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-04-21T16:00:00-04:00",
+          "open": 227.45,
+          "high": 228.22,
+          "low": 227.0,
+          "close": 227.01,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-21T17:00:00-04:00",
+          "open": 227.15,
+          "high": 384.9509,
+          "low": 179.7697,
+          "close": 227.6,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-21T18:00:00-04:00",
+          "open": 227.6,
+          "high": 227.71,
+          "low": 225.325,
+          "close": 225.77,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-21T19:00:00-04:00",
+          "open": 225.7,
+          "high": 227.87,
+          "low": 225.32,
+          "close": 227.76,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T04:00:00-04:00",
+          "open": 230.17,
+          "high": 230.34,
+          "low": 227.8,
+          "close": 228.35,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T05:00:00-04:00",
+          "open": 228.4,
+          "high": 229.49,
+          "low": 228.4,
+          "close": 229.43,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T06:00:00-04:00",
+          "open": 229.43,
+          "high": 229.9,
+          "low": 229.01,
+          "close": 229.4,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T07:00:00-04:00",
+          "open": 229.35,
+          "high": 229.58,
+          "low": 228.62,
+          "close": 229.05,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T08:00:00-04:00",
+          "open": 229.18,
+          "high": 231.14,
+          "low": 226.85,
+          "close": 229.66,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T09:00:00-04:00",
+          "open": 229.51,
+          "high": 231.32,
+          "low": 229.5,
+          "close": 230.91,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T09:30:00-04:00",
+          "open": 230.9600067138672,
+          "high": 237.80999755859375,
+          "low": 229.85009765625,
+          "close": 236.07000732421875,
+          "volume": 25576690
+        },
+        {
+          "timestamp": "2025-04-22T10:30:00-04:00",
+          "open": 235.1300048828125,
+          "high": 239.3800048828125,
+          "low": 234.62890625,
+          "close": 238.11000061035156,
+          "volume": 13758590
+        },
+        {
+          "timestamp": "2025-04-22T11:30:00-04:00",
+          "open": 238.13999938964844,
+          "high": 242.7899932861328,
+          "low": 237.65109252929688,
+          "close": 241.83999633789062,
+          "volume": 14784535
+        },
+        {
+          "timestamp": "2025-04-22T12:30:00-04:00",
+          "open": 241.88900756835938,
+          "high": 242.07989501953125,
+          "low": 235.64999389648438,
+          "close": 235.8699951171875,
+          "volume": 12002774
+        },
+        {
+          "timestamp": "2025-04-22T13:30:00-04:00",
+          "open": 235.86500549316406,
+          "high": 238.49000549316406,
+          "low": 234.46270751953125,
+          "close": 238.25999450683594,
+          "volume": 11098805
+        },
+        {
+          "timestamp": "2025-04-22T14:30:00-04:00",
+          "open": 238.24000549316406,
+          "high": 238.5,
+          "low": 235.25,
+          "close": 235.38999938964844,
+          "volume": 9141686
+        },
+        {
+          "timestamp": "2025-04-22T15:30:00-04:00",
+          "open": 235.38999938964844,
+          "high": 238.33999633789062,
+          "low": 235.1300048828125,
+          "close": 238.14999389648438,
+          "volume": 10096132
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-04-22T16:00:00-04:00",
+          "open": 238.15,
+          "high": 250.1,
+          "low": 232.1995,
+          "close": 237.97,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T17:00:00-04:00",
+          "open": 238.0,
+          "high": 256.44,
+          "low": 237.0,
+          "close": 247.3,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T18:00:00-04:00",
+          "open": 247.3,
+          "high": 251.75,
+          "low": 245.16,
+          "close": 249.7699,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T19:00:00-04:00",
+          "open": 249.724,
+          "high": 251.5,
+          "low": 237.97,
+          "close": 250.8,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": 0.047043279386609745,
+      "post_move_pct": 0.05311778290993074,
+      "direction": "UP",
+      "beat_or_miss": "miss",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/TSLA/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-04-22-tsla-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/TSLA/earnings/"
+      }
+    },
+    {
+      "ticker": "AMD",
+      "earnings_date": "2025-05-06",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 0.94,
+      "actual_eps": 0.96,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-05-05T16:00:00-04:00",
+          "open": 100.59,
+          "high": 103.9076,
+          "low": 94.6802,
+          "close": 100.91,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-05T17:00:00-04:00",
+          "open": 100.85,
+          "high": 101.2,
+          "low": 97.1958,
+          "close": 100.94,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-05T18:00:00-04:00",
+          "open": 100.93,
+          "high": 100.96,
+          "low": 100.59,
+          "close": 100.885,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-05T19:00:00-04:00",
+          "open": 100.88,
+          "high": 100.97,
+          "low": 100.59,
+          "close": 100.8396,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-06T04:00:00-04:00",
+          "open": 100.68,
+          "high": 100.68,
+          "low": 99.7,
+          "close": 99.76,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-06T05:00:00-04:00",
+          "open": 99.76,
+          "high": 100.08,
+          "low": 99.76,
+          "close": 99.81,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-06T06:00:00-04:00",
+          "open": 99.88,
+          "high": 100.2,
+          "low": 99.78,
+          "close": 100.14,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-06T07:00:00-04:00",
+          "open": 100.17,
+          "high": 100.49,
+          "low": 99.94,
+          "close": 100.13,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-06T08:00:00-04:00",
+          "open": 100.11,
+          "high": 101.58,
+          "low": 99.6467,
+          "close": 99.8943,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-06T09:00:00-04:00",
+          "open": 100.0,
+          "high": 100.0,
+          "low": 98.27,
+          "close": 98.31,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-06T09:30:00-04:00",
+          "open": 98.41000366210938,
+          "high": 99.44719696044922,
+          "low": 97.44000244140625,
+          "close": 98.93000030517578,
+          "volume": 10215042
+        },
+        {
+          "timestamp": "2025-05-06T10:30:00-04:00",
+          "open": 98.91999816894531,
+          "high": 99.27999877929688,
+          "low": 98.44000244140625,
+          "close": 99.25,
+          "volume": 4293087
+        },
+        {
+          "timestamp": "2025-05-06T11:30:00-04:00",
+          "open": 99.23999786376953,
+          "high": 100.06999969482422,
+          "low": 98.9000015258789,
+          "close": 99.37999725341797,
+          "volume": 3663425
+        },
+        {
+          "timestamp": "2025-05-06T12:30:00-04:00",
+          "open": 99.37000274658203,
+          "high": 99.70999908447266,
+          "low": 98.45999908447266,
+          "close": 98.68939971923828,
+          "volume": 3648607
+        },
+        {
+          "timestamp": "2025-05-06T13:30:00-04:00",
+          "open": 98.68000030517578,
+          "high": 99.25,
+          "low": 98.30999755859375,
+          "close": 99.18000030517578,
+          "volume": 3644009
+        },
+        {
+          "timestamp": "2025-05-06T14:30:00-04:00",
+          "open": 99.16999816894531,
+          "high": 99.75,
+          "low": 99.16000366210938,
+          "close": 99.7300033569336,
+          "volume": 4145777
+        },
+        {
+          "timestamp": "2025-05-06T15:30:00-04:00",
+          "open": 99.75,
+          "high": 99.93000030517578,
+          "low": 98.51000213623047,
+          "close": 98.55999755859375,
+          "volume": 5493503
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-05-06T16:00:00-04:00",
+          "open": 98.55,
+          "high": 106.0,
+          "low": 98.25,
+          "close": 103.1,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-06T17:00:00-04:00",
+          "open": 103.05,
+          "high": 103.5,
+          "low": 96.3,
+          "close": 98.06,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-06T18:00:00-04:00",
+          "open": 98.09,
+          "high": 100.5,
+          "low": 98.0601,
+          "close": 100.1809,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-06T19:00:00-04:00",
+          "open": 100.2488,
+          "high": 100.48,
+          "low": 99.42,
+          "close": 100.4,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": -0.020180956769124698,
+      "post_move_pct": 0.01877219685438872,
+      "direction": "UP",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/AMD/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-05-06-amd-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/AMD/earnings/"
+      }
+    },
+    {
+      "ticker": "NFLX",
+      "earnings_date": "2025-04-17",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 5.71,
+      "actual_eps": 6.61,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-04-16T16:00:00-04:00",
+          "open": 968.5,
+          "high": 968.5,
+          "low": 961.377,
+          "close": 962.95,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-16T17:00:00-04:00",
+          "open": 963.25,
+          "high": 964.0,
+          "low": 961.63,
+          "close": 963.75,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-16T18:00:00-04:00",
+          "open": 963.47,
+          "high": 965.0,
+          "low": 962.72,
+          "close": 964.89,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-16T19:00:00-04:00",
+          "open": 964.97,
+          "high": 969.0,
+          "low": 964.0,
+          "close": 967.72,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-17T04:00:00-04:00",
+          "open": 975.0,
+          "high": 976.85,
+          "low": 973.43,
+          "close": 974.5,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-17T05:00:00-04:00",
+          "open": 974.65,
+          "high": 974.94,
+          "low": 973.0,
+          "close": 974.47,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-17T06:00:00-04:00",
+          "open": 974.57,
+          "high": 974.88,
+          "low": 972.9,
+          "close": 974.23,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-17T07:00:00-04:00",
+          "open": 974.06,
+          "high": 974.4,
+          "low": 971.44,
+          "close": 972.98,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-17T08:00:00-04:00",
+          "open": 973.0,
+          "high": 978.4988,
+          "low": 961.63,
+          "close": 975.89,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-17T09:00:00-04:00",
+          "open": 975.89,
+          "high": 978.0,
+          "low": 969.0,
+          "close": 969.19,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-17T09:30:00-04:00",
+          "open": 968.22998046875,
+          "high": 974.5,
+          "low": 956.0,
+          "close": 964.0700073242188,
+          "volume": 1460157
+        },
+        {
+          "timestamp": "2025-04-17T10:30:00-04:00",
+          "open": 964.27001953125,
+          "high": 974.853515625,
+          "low": 960.2000732421875,
+          "close": 970.094970703125,
+          "volume": 614776
+        },
+        {
+          "timestamp": "2025-04-17T11:30:00-04:00",
+          "open": 970.094970703125,
+          "high": 975.739990234375,
+          "low": 969.030029296875,
+          "close": 974.2803955078125,
+          "volume": 587417
+        },
+        {
+          "timestamp": "2025-04-17T12:30:00-04:00",
+          "open": 973.6699829101562,
+          "high": 984.7014770507812,
+          "low": 972.2733764648438,
+          "close": 974.3198852539062,
+          "volume": 780685
+        },
+        {
+          "timestamp": "2025-04-17T13:30:00-04:00",
+          "open": 974.0,
+          "high": 981.6798706054688,
+          "low": 971.0,
+          "close": 978.1799926757812,
+          "volume": 687731
+        },
+        {
+          "timestamp": "2025-04-17T14:30:00-04:00",
+          "open": 978.5900268554688,
+          "high": 980.1599731445312,
+          "low": 968.8400268554688,
+          "close": 970.0700073242188,
+          "volume": 1019378
+        },
+        {
+          "timestamp": "2025-04-17T15:30:00-04:00",
+          "open": 969.8499755859375,
+          "high": 975.9400024414062,
+          "low": 968.7628784179688,
+          "close": 974.0700073242188,
+          "volume": 1211534
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-04-17T16:00:00-04:00",
+          "open": 973.03,
+          "high": 1024.0,
+          "low": 962.0,
+          "close": 998.3,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-17T17:00:00-04:00",
+          "open": 999.0,
+          "high": 1005.0,
+          "low": 992.0,
+          "close": 1001.01,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-17T18:00:00-04:00",
+          "open": 1001.9,
+          "high": 1002.9,
+          "low": 997.22,
+          "close": 1000.93,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-17T19:00:00-04:00",
+          "open": 1002.0,
+          "high": 1007.0,
+          "low": 973.03,
+          "close": 1006.0,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": 0.0057511691525232314,
+      "post_move_pct": 0.03388384736339067,
+      "direction": "UP",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/NFLX/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-04-17-nflx-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/NFLX/earnings/"
+      }
+    },
+    {
+      "ticker": "CRM",
+      "earnings_date": "2025-05-28",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 2.54,
+      "actual_eps": 2.58,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-05-27T16:00:00-04:00",
+          "open": 277.24,
+          "high": 278.6,
+          "low": 276.5588,
+          "close": 277.48,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-27T17:00:00-04:00",
+          "open": 277.49,
+          "high": 294.4528,
+          "low": 266.847,
+          "close": 277.74,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-27T18:00:00-04:00",
+          "open": 277.75,
+          "high": 278.58,
+          "low": 277.19,
+          "close": 277.7499,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-27T19:00:00-04:00",
+          "open": 277.75,
+          "high": 277.75,
+          "low": 277.5,
+          "close": 277.75,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T04:00:00-04:00",
+          "open": 278.1,
+          "high": 278.1,
+          "low": 276.15,
+          "close": 276.75,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T05:00:00-04:00",
+          "open": 276.76,
+          "high": 276.9,
+          "low": 276.18,
+          "close": 276.58,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T06:00:00-04:00",
+          "open": 276.51,
+          "high": 277.43,
+          "low": 275.99,
+          "close": 277.24,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T07:00:00-04:00",
+          "open": 277.24,
+          "high": 278.0,
+          "low": 277.02,
+          "close": 277.61,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T08:00:00-04:00",
+          "open": 277.43,
+          "high": 280.7,
+          "low": 276.02,
+          "close": 277.69,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T09:00:00-04:00",
+          "open": 277.75,
+          "high": 279.0,
+          "low": 277.41,
+          "close": 277.97,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T09:30:00-04:00",
+          "open": 277.7099914550781,
+          "high": 278.80999755859375,
+          "low": 274.92999267578125,
+          "close": 274.9700012207031,
+          "volume": 1724269
+        },
+        {
+          "timestamp": "2025-05-28T10:30:00-04:00",
+          "open": 275.0150146484375,
+          "high": 275.489990234375,
+          "low": 273.5799865722656,
+          "close": 275.010009765625,
+          "volume": 1286873
+        },
+        {
+          "timestamp": "2025-05-28T11:30:00-04:00",
+          "open": 275.0199890136719,
+          "high": 276.42999267578125,
+          "low": 274.82000732421875,
+          "close": 276.29998779296875,
+          "volume": 795628
+        },
+        {
+          "timestamp": "2025-05-28T12:30:00-04:00",
+          "open": 276.3599853515625,
+          "high": 276.3599853515625,
+          "low": 275.1400146484375,
+          "close": 275.25,
+          "volume": 745535
+        },
+        {
+          "timestamp": "2025-05-28T13:30:00-04:00",
+          "open": 275.2691955566406,
+          "high": 275.5611877441406,
+          "low": 274.3800048828125,
+          "close": 275.05999755859375,
+          "volume": 995931
+        },
+        {
+          "timestamp": "2025-05-28T14:30:00-04:00",
+          "open": 275.0580139160156,
+          "high": 275.4599914550781,
+          "low": 273.9800109863281,
+          "close": 274.9100036621094,
+          "volume": 1503940
+        },
+        {
+          "timestamp": "2025-05-28T15:30:00-04:00",
+          "open": 274.97650146484375,
+          "high": 276.5400085449219,
+          "low": 274.07000732421875,
+          "close": 276.3699951171875,
+          "volume": 1980874
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-05-28T16:00:00-04:00",
+          "open": 276.36,
+          "high": 294.49,
+          "low": 274.14,
+          "close": 280.49,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T17:00:00-04:00",
+          "open": 280.5,
+          "high": 286.5452,
+          "low": 275.8444,
+          "close": 277.5912,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T18:00:00-04:00",
+          "open": 277.38,
+          "high": 279.89,
+          "low": 277.3038,
+          "close": 279.6,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-28T19:00:00-04:00",
+          "open": 280.36,
+          "high": 282.99,
+          "low": 278.7,
+          "close": 279.0,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": -0.0031380929260298265,
+      "post_move_pct": 0.009552757273121965,
+      "direction": "UP",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/CRM/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-05-28-crm-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/CRM/earnings/"
+      }
+    },
+    {
+      "ticker": "INTC",
+      "earnings_date": "2025-04-24",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 0.01,
+      "actual_eps": 0.13,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-04-23T16:00:00-04:00",
+          "open": 20.59,
+          "high": 20.71,
+          "low": 19.23,
+          "close": 20.6,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T17:00:00-04:00",
+          "open": 20.6009,
+          "high": 20.65,
+          "low": 20.54,
+          "close": 20.56,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T18:00:00-04:00",
+          "open": 20.55,
+          "high": 20.57,
+          "low": 20.47,
+          "close": 20.56,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T19:00:00-04:00",
+          "open": 20.57,
+          "high": 20.61,
+          "low": 20.54,
+          "close": 20.5802,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T04:00:00-04:00",
+          "open": 20.39,
+          "high": 20.43,
+          "low": 20.26,
+          "close": 20.29,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T05:00:00-04:00",
+          "open": 20.28,
+          "high": 20.38,
+          "low": 20.22,
+          "close": 20.32,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T06:00:00-04:00",
+          "open": 20.32,
+          "high": 20.72,
+          "low": 20.32,
+          "close": 20.68,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T07:00:00-04:00",
+          "open": 20.69,
+          "high": 21.13,
+          "low": 20.69,
+          "close": 20.86,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T08:00:00-04:00",
+          "open": 20.86,
+          "high": 21.0912,
+          "low": 20.22,
+          "close": 21.0,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T09:00:00-04:00",
+          "open": 20.98,
+          "high": 21.14,
+          "low": 20.95,
+          "close": 21.04,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T09:30:00-04:00",
+          "open": 21.045000076293945,
+          "high": 21.40999984741211,
+          "low": 20.8799991607666,
+          "close": 21.200000762939453,
+          "volume": 26615217
+        },
+        {
+          "timestamp": "2025-04-24T10:30:00-04:00",
+          "open": 21.19499969482422,
+          "high": 21.31999969482422,
+          "low": 20.96500015258789,
+          "close": 21.116600036621094,
+          "volume": 10440226
+        },
+        {
+          "timestamp": "2025-04-24T11:30:00-04:00",
+          "open": 21.114999771118164,
+          "high": 21.260000228881836,
+          "low": 21.08300018310547,
+          "close": 21.257099151611328,
+          "volume": 6271768
+        },
+        {
+          "timestamp": "2025-04-24T12:30:00-04:00",
+          "open": 21.260000228881836,
+          "high": 21.399999618530273,
+          "low": 21.221099853515625,
+          "close": 21.334999084472656,
+          "volume": 6745986
+        },
+        {
+          "timestamp": "2025-04-24T13:30:00-04:00",
+          "open": 21.334999084472656,
+          "high": 21.549999237060547,
+          "low": 21.25,
+          "close": 21.34000015258789,
+          "volume": 11412210
+        },
+        {
+          "timestamp": "2025-04-24T14:30:00-04:00",
+          "open": 21.329999923706055,
+          "high": 21.447200775146484,
+          "low": 21.219999313354492,
+          "close": 21.360000610351562,
+          "volume": 9918320
+        },
+        {
+          "timestamp": "2025-04-24T15:30:00-04:00",
+          "open": 21.364999771118164,
+          "high": 21.549999237060547,
+          "low": 21.334999084472656,
+          "close": 21.485000610351562,
+          "volume": 14054033
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-04-24T16:00:00-04:00",
+          "open": 21.48,
+          "high": 21.55,
+          "low": 19.81,
+          "close": 20.25,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T17:00:00-04:00",
+          "open": 20.25,
+          "high": 20.8,
+          "low": 20.2,
+          "close": 20.54,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T18:00:00-04:00",
+          "open": 20.54,
+          "high": 20.54,
+          "low": 20.34,
+          "close": 20.39,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-24T19:00:00-04:00",
+          "open": 20.3892,
+          "high": 20.45,
+          "low": 20.36,
+          "close": 20.4,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": 0.043467732411440634,
+      "post_move_pct": -0.05027932960893863,
+      "direction": "DOWN",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/INTC/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-04-24-intc-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/INTC/earnings/"
+      }
+    },
+    {
+      "ticker": "ORCL",
+      "earnings_date": "2025-06-11",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 1.64,
+      "actual_eps": 1.7,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-06-10T16:00:00-04:00",
+          "open": 177.52,
+          "high": 177.99,
+          "low": 177.0012,
+          "close": 177.28,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-10T17:00:00-04:00",
+          "open": 177.4,
+          "high": 177.8,
+          "low": 177.28,
+          "close": 177.73,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-10T18:00:00-04:00",
+          "open": 177.65,
+          "high": 177.96,
+          "low": 177.45,
+          "close": 177.61,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-10T19:00:00-04:00",
+          "open": 177.6,
+          "high": 177.79,
+          "low": 177.48,
+          "close": 177.5,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-11T04:00:00-04:00",
+          "open": 177.5,
+          "high": 177.5,
+          "low": 177.08,
+          "close": 177.4,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-11T05:00:00-04:00",
+          "open": 177.39,
+          "high": 177.88,
+          "low": 177.31,
+          "close": 177.65,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-11T06:00:00-04:00",
+          "open": 177.65,
+          "high": 177.72,
+          "low": 176.6,
+          "close": 177.18,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-11T07:00:00-04:00",
+          "open": 177.11,
+          "high": 177.18,
+          "low": 176.71,
+          "close": 176.8,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-11T08:00:00-04:00",
+          "open": 176.88,
+          "high": 178.0,
+          "low": 176.68,
+          "close": 177.22,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-11T09:00:00-04:00",
+          "open": 177.23,
+          "high": 178.43,
+          "low": 177.23,
+          "close": 177.87,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-11T09:30:00-04:00",
+          "open": 177.5500030517578,
+          "high": 179.1199951171875,
+          "low": 176.43499755859375,
+          "close": 178.98500061035156,
+          "volume": 1997253
+        },
+        {
+          "timestamp": "2025-06-11T10:30:00-04:00",
+          "open": 178.98500061035156,
+          "high": 179.33999633789062,
+          "low": 178.60000610351562,
+          "close": 178.9149932861328,
+          "volume": 1187579
+        },
+        {
+          "timestamp": "2025-06-11T11:30:00-04:00",
+          "open": 178.91000366210938,
+          "high": 179.5500030517578,
+          "low": 177.66000366210938,
+          "close": 178.4550018310547,
+          "volume": 1139545
+        },
+        {
+          "timestamp": "2025-06-11T12:30:00-04:00",
+          "open": 178.47000122070312,
+          "high": 179.24000549316406,
+          "low": 178.1999969482422,
+          "close": 178.8000030517578,
+          "volume": 1008814
+        },
+        {
+          "timestamp": "2025-06-11T13:30:00-04:00",
+          "open": 178.8000030517578,
+          "high": 178.86000061035156,
+          "low": 176.82000732421875,
+          "close": 177.6699981689453,
+          "volume": 1353326
+        },
+        {
+          "timestamp": "2025-06-11T14:30:00-04:00",
+          "open": 177.67999267578125,
+          "high": 178.25999450683594,
+          "low": 176.85000610351562,
+          "close": 177.30999755859375,
+          "volume": 1705455
+        },
+        {
+          "timestamp": "2025-06-11T15:30:00-04:00",
+          "open": 177.36000061035156,
+          "high": 177.42999267578125,
+          "low": 176.1999969482422,
+          "close": 176.47999572753906,
+          "volume": 2639937
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-06-11T16:00:00-04:00",
+          "open": 176.49,
+          "high": 191.39,
+          "low": 169.6,
+          "close": 187.24,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-11T17:00:00-04:00",
+          "open": 187.3499,
+          "high": 190.8,
+          "low": 176.38,
+          "close": 188.38,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-11T18:00:00-04:00",
+          "open": 188.26,
+          "high": 189.5,
+          "low": 188.08,
+          "close": 189.05,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-11T19:00:00-04:00",
+          "open": 189.07,
+          "high": 189.7502,
+          "low": 176.38,
+          "close": 189.7502,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": -0.005858518884976046,
+      "post_move_pct": 0.07513286871777436,
+      "direction": "UP",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/ORCL/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-06-11-orcl-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/ORCL/earnings/"
+      }
+    },
+    {
+      "ticker": "ADBE",
+      "earnings_date": "2025-06-12",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 4.96,
+      "actual_eps": 5.06,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-06-11T16:00:00-04:00",
+          "open": 412.84,
+          "high": 415.5,
+          "low": 412.65,
+          "close": 414.5,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-11T17:00:00-04:00",
+          "open": 414.4,
+          "high": 414.5,
+          "low": 414.0,
+          "close": 414.16,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-11T18:00:00-04:00",
+          "open": 414.1,
+          "high": 414.95,
+          "low": 413.19,
+          "close": 414.5,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-11T19:00:00-04:00",
+          "open": 413.977,
+          "high": 414.45,
+          "low": 412.84,
+          "close": 414.4,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-12T04:00:00-04:00",
+          "open": 412.28,
+          "high": 413.53,
+          "low": 412.28,
+          "close": 413.53,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-12T05:00:00-04:00",
+          "open": 413.97,
+          "high": 415.73,
+          "low": 413.95,
+          "close": 414.77,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-12T06:00:00-04:00",
+          "open": 415.55,
+          "high": 415.55,
+          "low": 414.14,
+          "close": 414.52,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-12T07:00:00-04:00",
+          "open": 414.48,
+          "high": 415.51,
+          "low": 414.05,
+          "close": 414.13,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-12T08:00:00-04:00",
+          "open": 414.14,
+          "high": 417.4788,
+          "low": 412.1501,
+          "close": 414.45,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-12T09:00:00-04:00",
+          "open": 414.13,
+          "high": 414.85,
+          "low": 410.82,
+          "close": 411.55,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-12T09:30:00-04:00",
+          "open": 411.42999267578125,
+          "high": 414.8599853515625,
+          "low": 410.7699890136719,
+          "close": 414.45001220703125,
+          "volume": 688786
+        },
+        {
+          "timestamp": "2025-06-12T10:30:00-04:00",
+          "open": 414.5050048828125,
+          "high": 415.4599914550781,
+          "low": 413.7699890136719,
+          "close": 414.3599853515625,
+          "volume": 479784
+        },
+        {
+          "timestamp": "2025-06-12T11:30:00-04:00",
+          "open": 414.3299865722656,
+          "high": 415.8500061035156,
+          "low": 413.760009765625,
+          "close": 415.625,
+          "volume": 348970
+        },
+        {
+          "timestamp": "2025-06-12T12:30:00-04:00",
+          "open": 415.6300048828125,
+          "high": 416.3900146484375,
+          "low": 414.72650146484375,
+          "close": 415.1700134277344,
+          "volume": 384428
+        },
+        {
+          "timestamp": "2025-06-12T13:30:00-04:00",
+          "open": 415.1199951171875,
+          "high": 415.4599914550781,
+          "low": 413.7699890136719,
+          "close": 414.135009765625,
+          "volume": 497541
+        },
+        {
+          "timestamp": "2025-06-12T14:30:00-04:00",
+          "open": 414.0899963378906,
+          "high": 414.79998779296875,
+          "low": 413.6300048828125,
+          "close": 414.2099914550781,
+          "volume": 486388
+        },
+        {
+          "timestamp": "2025-06-12T15:30:00-04:00",
+          "open": 414.1499938964844,
+          "high": 414.4200134277344,
+          "low": 413.0,
+          "close": 414.1199951171875,
+          "volume": 969454
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-06-12T16:00:00-04:00",
+          "open": 413.68,
+          "high": 445.2,
+          "low": 401.95,
+          "close": 414.6001,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-12T17:00:00-04:00",
+          "open": 414.99,
+          "high": 414.9938,
+          "low": 409.0,
+          "close": 410.9,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-12T18:00:00-04:00",
+          "open": 410.92,
+          "high": 411.9,
+          "low": 408.02,
+          "close": 408.97,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-12T19:00:00-04:00",
+          "open": 408.8,
+          "high": 413.68,
+          "low": 407.02,
+          "close": 407.5,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": 0.003100462932825126,
+      "post_move_pct": -0.014939083349448866,
+      "direction": "DOWN",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/ADBE/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-06-12-adbe-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/ADBE/earnings/"
+      }
+    },
+    {
+      "ticker": "CSCO",
+      "earnings_date": "2025-05-14",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 0.92,
+      "actual_eps": 0.96,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-05-13T16:00:00-04:00",
+          "open": 61.78,
+          "high": 61.94,
+          "low": 61.68,
+          "close": 61.7688,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-13T17:00:00-04:00",
+          "open": 61.78,
+          "high": 61.93,
+          "low": 61.7602,
+          "close": 61.9,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-13T18:00:00-04:00",
+          "open": 61.79,
+          "high": 62.22,
+          "low": 61.76,
+          "close": 61.95,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-13T19:00:00-04:00",
+          "open": 62.0,
+          "high": 62.17,
+          "low": 61.85,
+          "close": 61.91,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-14T04:00:00-04:00",
+          "open": 61.86,
+          "high": 61.9,
+          "low": 61.74,
+          "close": 61.9,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-14T05:00:00-04:00",
+          "open": 61.85,
+          "high": 61.96,
+          "low": 61.72,
+          "close": 61.79,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-14T06:00:00-04:00",
+          "open": 61.89,
+          "high": 62.3,
+          "low": 61.86,
+          "close": 62.25,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-14T07:00:00-04:00",
+          "open": 62.25,
+          "high": 62.28,
+          "low": 61.96,
+          "close": 62.1,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-14T08:00:00-04:00",
+          "open": 62.1,
+          "high": 62.24,
+          "low": 61.7776,
+          "close": 61.93,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-14T09:00:00-04:00",
+          "open": 61.9,
+          "high": 61.96,
+          "low": 61.58,
+          "close": 61.6401,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-14T09:30:00-04:00",
+          "open": 61.630001068115234,
+          "high": 61.869998931884766,
+          "low": 61.209999084472656,
+          "close": 61.375,
+          "volume": 5831580
+        },
+        {
+          "timestamp": "2025-05-14T10:30:00-04:00",
+          "open": 61.375,
+          "high": 61.54499816894531,
+          "low": 61.28239822387695,
+          "close": 61.45500183105469,
+          "volume": 3620468
+        },
+        {
+          "timestamp": "2025-05-14T11:30:00-04:00",
+          "open": 61.45500183105469,
+          "high": 61.56999969482422,
+          "low": 61.150001525878906,
+          "close": 61.154998779296875,
+          "volume": 2740294
+        },
+        {
+          "timestamp": "2025-05-14T12:30:00-04:00",
+          "open": 61.154998779296875,
+          "high": 61.209999084472656,
+          "low": 60.845001220703125,
+          "close": 60.939998626708984,
+          "volume": 3322087
+        },
+        {
+          "timestamp": "2025-05-14T13:30:00-04:00",
+          "open": 60.94499969482422,
+          "high": 61.25,
+          "low": 60.94499969482422,
+          "close": 61.154998779296875,
+          "volume": 2003020
+        },
+        {
+          "timestamp": "2025-05-14T14:30:00-04:00",
+          "open": 61.150001525878906,
+          "high": 61.279998779296875,
+          "low": 61.132598876953125,
+          "close": 61.14500045776367,
+          "volume": 2780497
+        },
+        {
+          "timestamp": "2025-05-14T15:30:00-04:00",
+          "open": 61.14500045776367,
+          "high": 61.31999969482422,
+          "low": 61.10260009765625,
+          "close": 61.286399841308594,
+          "volume": 5313748
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-05-14T16:00:00-04:00",
+          "open": 61.29,
+          "high": 64.23,
+          "low": 61.26,
+          "close": 63.56,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-14T17:00:00-04:00",
+          "open": 63.65,
+          "high": 63.7,
+          "low": 62.303,
+          "close": 62.5,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-14T18:00:00-04:00",
+          "open": 62.4997,
+          "high": 62.88,
+          "low": 62.46,
+          "close": 62.77,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-14T19:00:00-04:00",
+          "open": 62.7501,
+          "high": 63.0,
+          "low": 62.75,
+          "close": 63.0,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": -0.007989643229061304,
+      "post_move_pct": 0.027900146842878136,
+      "direction": "UP",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/CSCO/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-05-14-csco-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/CSCO/earnings/"
+      }
+    },
+    {
+      "ticker": "QCOM",
+      "earnings_date": "2025-04-30",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 2.82,
+      "actual_eps": 2.85,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-04-29T16:00:00-04:00",
+          "open": 146.84,
+          "high": 148.68,
+          "low": 138.9292,
+          "close": 138.9292,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-29T17:00:00-04:00",
+          "open": 148.09,
+          "high": 148.3,
+          "low": 147.16,
+          "close": 147.8,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-29T18:00:00-04:00",
+          "open": 147.85,
+          "high": 147.85,
+          "low": 141.324,
+          "close": 147.38,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-29T19:00:00-04:00",
+          "open": 147.38,
+          "high": 147.5,
+          "low": 147.0,
+          "close": 147.0,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T04:00:00-04:00",
+          "open": 148.14,
+          "high": 148.2,
+          "low": 148.04,
+          "close": 148.2,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T05:00:00-04:00",
+          "open": 147.77,
+          "high": 148.1,
+          "low": 147.77,
+          "close": 148.1,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T06:00:00-04:00",
+          "open": 148.11,
+          "high": 148.17,
+          "low": 147.94,
+          "close": 147.96,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T07:00:00-04:00",
+          "open": 147.93,
+          "high": 148.09,
+          "low": 147.42,
+          "close": 147.42,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T08:00:00-04:00",
+          "open": 147.44,
+          "high": 148.3188,
+          "low": 146.16,
+          "close": 146.6,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T09:00:00-04:00",
+          "open": 146.7,
+          "high": 146.87,
+          "low": 144.5,
+          "close": 144.8,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T09:30:00-04:00",
+          "open": 145.19500732421875,
+          "high": 146.52000427246094,
+          "low": 143.8800048828125,
+          "close": 146.4600067138672,
+          "volume": 1253451
+        },
+        {
+          "timestamp": "2025-04-30T10:30:00-04:00",
+          "open": 146.3800048828125,
+          "high": 146.80999755859375,
+          "low": 145.2899932861328,
+          "close": 146.3800048828125,
+          "volume": 647295
+        },
+        {
+          "timestamp": "2025-04-30T11:30:00-04:00",
+          "open": 146.35000610351562,
+          "high": 146.97000122070312,
+          "low": 146.00999450683594,
+          "close": 146.05999755859375,
+          "volume": 673825
+        },
+        {
+          "timestamp": "2025-04-30T12:30:00-04:00",
+          "open": 146.02999877929688,
+          "high": 146.6300048828125,
+          "low": 145.7196044921875,
+          "close": 146.52999877929688,
+          "volume": 605336
+        },
+        {
+          "timestamp": "2025-04-30T13:30:00-04:00",
+          "open": 146.55999755859375,
+          "high": 147.8489990234375,
+          "low": 146.5449981689453,
+          "close": 147.3300018310547,
+          "volume": 773910
+        },
+        {
+          "timestamp": "2025-04-30T14:30:00-04:00",
+          "open": 147.34500122070312,
+          "high": 148.10000610351562,
+          "low": 146.77999877929688,
+          "close": 146.82000732421875,
+          "volume": 1156318
+        },
+        {
+          "timestamp": "2025-04-30T15:30:00-04:00",
+          "open": 146.77999877929688,
+          "high": 148.85000610351562,
+          "low": 146.77999877929688,
+          "close": 148.02999877929688,
+          "volume": 2127168
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-04-30T16:00:00-04:00",
+          "open": 148.03,
+          "high": 148.4652,
+          "low": 134.175,
+          "close": 139.7,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T17:00:00-04:00",
+          "open": 139.85,
+          "high": 140.41,
+          "low": 138.6,
+          "close": 139.84,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T18:00:00-04:00",
+          "open": 139.84,
+          "high": 140.32,
+          "low": 138.81,
+          "close": 139.85,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-30T19:00:00-04:00",
+          "open": 139.89,
+          "high": 148.46,
+          "low": 139.5298,
+          "close": 140.02,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": 0.008104050526402012,
+      "post_move_pct": -0.05411065324596359,
+      "direction": "DOWN",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/QCOM/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-04-30-qcom-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/QCOM/earnings/"
+      }
+    },
+    {
+      "ticker": "TXN",
+      "earnings_date": "2025-04-23",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 1.07,
+      "actual_eps": 1.28,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-04-22T16:00:00-04:00",
+          "open": 146.76,
+          "high": 146.76,
+          "low": 144.7459,
+          "close": 146.375,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T17:00:00-04:00",
+          "open": 146.39,
+          "high": 149.9665,
+          "low": 145.7,
+          "close": 149.5,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T18:00:00-04:00",
+          "open": 148.15,
+          "high": 149.5,
+          "low": 147.8,
+          "close": 148.25,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T19:00:00-04:00",
+          "open": 148.25,
+          "high": 149.44,
+          "low": 147.8,
+          "close": 149.37,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T04:00:00-04:00",
+          "open": 149.82,
+          "high": 150.62,
+          "low": 149.82,
+          "close": 150.62,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T05:00:00-04:00",
+          "open": 149.68,
+          "high": 150.49,
+          "low": 149.32,
+          "close": 149.75,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T06:00:00-04:00",
+          "open": 149.66,
+          "high": 151.31,
+          "low": 149.5,
+          "close": 150.92,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T07:00:00-04:00",
+          "open": 150.38,
+          "high": 150.78,
+          "low": 150.01,
+          "close": 150.01,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T08:00:00-04:00",
+          "open": 149.73,
+          "high": 150.92,
+          "low": 149.2727,
+          "close": 150.57,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T09:00:00-04:00",
+          "open": 150.55,
+          "high": 154.82,
+          "low": 150.21,
+          "close": 153.0,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T09:30:00-04:00",
+          "open": 152.5399932861328,
+          "high": 154.9149932861328,
+          "low": 151.3000030517578,
+          "close": 154.4499969482422,
+          "volume": 3631305
+        },
+        {
+          "timestamp": "2025-04-23T10:30:00-04:00",
+          "open": 154.3800048828125,
+          "high": 155.33999633789062,
+          "low": 153.05999755859375,
+          "close": 153.44000244140625,
+          "volume": 1414759
+        },
+        {
+          "timestamp": "2025-04-23T11:30:00-04:00",
+          "open": 153.44500732421875,
+          "high": 154.0800018310547,
+          "low": 152.69000244140625,
+          "close": 153.28500366210938,
+          "volume": 662497
+        },
+        {
+          "timestamp": "2025-04-23T12:30:00-04:00",
+          "open": 153.2899932861328,
+          "high": 154.6999969482422,
+          "low": 153.14999389648438,
+          "close": 154.19000244140625,
+          "volume": 1031994
+        },
+        {
+          "timestamp": "2025-04-23T13:30:00-04:00",
+          "open": 154.24000549316406,
+          "high": 154.8000030517578,
+          "low": 153.43499755859375,
+          "close": 153.85499572753906,
+          "volume": 865632
+        },
+        {
+          "timestamp": "2025-04-23T14:30:00-04:00",
+          "open": 153.8699951171875,
+          "high": 154.0800018310547,
+          "low": 151.7899932861328,
+          "close": 151.94000244140625,
+          "volume": 1268847
+        },
+        {
+          "timestamp": "2025-04-23T15:30:00-04:00",
+          "open": 151.97999572753906,
+          "high": 152.7899932861328,
+          "low": 151.27499389648438,
+          "close": 151.9499969482422,
+          "volume": 1730812
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-04-23T16:00:00-04:00",
+          "open": 152.15,
+          "high": 166.19,
+          "low": 151.845,
+          "close": 160.01,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T17:00:00-04:00",
+          "open": 160.0,
+          "high": 161.7,
+          "low": 158.7,
+          "close": 158.7,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T18:00:00-04:00",
+          "open": 158.63,
+          "high": 159.78,
+          "low": 157.61,
+          "close": 159.1,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T19:00:00-04:00",
+          "open": 159.5999,
+          "high": 160.0,
+          "low": 159.01,
+          "close": 159.31,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": 0.03536383856801715,
+      "post_move_pct": 0.04705882352941174,
+      "direction": "UP",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/TXN/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-04-23-txn-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/TXN/earnings/"
+      }
+    },
+    {
+      "ticker": "AVGO",
+      "earnings_date": "2025-06-05",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 1.56,
+      "actual_eps": 1.58,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-06-04T16:00:00-04:00",
+          "open": 261.08,
+          "high": 261.54,
+          "low": 192.4439,
+          "close": 211.1076,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-04T17:00:00-04:00",
+          "open": 260.74,
+          "high": 261.3,
+          "low": 203.7174,
+          "close": 260.84,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-04T18:00:00-04:00",
+          "open": 261.0,
+          "high": 261.29,
+          "low": 260.8,
+          "close": 261.21,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-04T19:00:00-04:00",
+          "open": 261.22,
+          "high": 261.6,
+          "low": 260.6,
+          "close": 261.21,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-05T04:00:00-04:00",
+          "open": 262.5,
+          "high": 263.62,
+          "low": 262.24,
+          "close": 263.62,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-05T05:00:00-04:00",
+          "open": 263.47,
+          "high": 264.07,
+          "low": 262.8,
+          "close": 263.67,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-05T06:00:00-04:00",
+          "open": 263.92,
+          "high": 264.9,
+          "low": 263.8,
+          "close": 264.88,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-05T07:00:00-04:00",
+          "open": 264.82,
+          "high": 264.87,
+          "low": 262.7,
+          "close": 262.95,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-05T08:00:00-04:00",
+          "open": 263.0,
+          "high": 264.95,
+          "low": 261.08,
+          "close": 262.53,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-05T09:00:00-04:00",
+          "open": 262.33,
+          "high": 263.5,
+          "low": 260.305,
+          "close": 262.76,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-05T09:30:00-04:00",
+          "open": 262.8999938964844,
+          "high": 263.8900146484375,
+          "low": 259.1099853515625,
+          "close": 262.07501220703125,
+          "volume": 7818911
+        },
+        {
+          "timestamp": "2025-06-05T10:30:00-04:00",
+          "open": 262.0799865722656,
+          "high": 264.39990234375,
+          "low": 260.2950134277344,
+          "close": 264.1549987792969,
+          "volume": 4210993
+        },
+        {
+          "timestamp": "2025-06-05T11:30:00-04:00",
+          "open": 264.1400146484375,
+          "high": 264.8900146484375,
+          "low": 262.9632873535156,
+          "close": 263.875,
+          "volume": 3141892
+        },
+        {
+          "timestamp": "2025-06-05T12:30:00-04:00",
+          "open": 263.8699951171875,
+          "high": 264.25,
+          "low": 261.26300048828125,
+          "close": 262.9800109863281,
+          "volume": 3966983
+        },
+        {
+          "timestamp": "2025-06-05T13:30:00-04:00",
+          "open": 262.95001220703125,
+          "high": 263.4750061035156,
+          "low": 260.8399963378906,
+          "close": 262.1300048828125,
+          "volume": 3389847
+        },
+        {
+          "timestamp": "2025-06-05T14:30:00-04:00",
+          "open": 262.20001220703125,
+          "high": 262.4800109863281,
+          "low": 259.05999755859375,
+          "close": 260.6050109863281,
+          "volume": 4495480
+        },
+        {
+          "timestamp": "2025-06-05T15:30:00-04:00",
+          "open": 260.6300048828125,
+          "high": 262.45001220703125,
+          "low": 259.760009765625,
+          "close": 259.95001220703125,
+          "volume": 6139328
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-06-05T16:00:00-04:00",
+          "open": 259.93,
+          "high": 262.95,
+          "low": 170.99,
+          "close": 249.51,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-05T17:00:00-04:00",
+          "open": 249.68,
+          "high": 259.72,
+          "low": 245.26,
+          "close": 250.2,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-05T18:00:00-04:00",
+          "open": 250.47,
+          "high": 259.93,
+          "low": 247.5,
+          "close": 249.9799,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-06-05T19:00:00-04:00",
+          "open": 249.95,
+          "high": 250.25,
+          "low": 248.5,
+          "close": 249.5,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": -0.004328128516043872,
+      "post_move_pct": -0.04012618781979766,
+      "direction": "DOWN",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/AVGO/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-06-05-avgo-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/AVGO/earnings/"
+      }
+    },
+    {
+      "ticker": "NOW",
+      "earnings_date": "2025-04-23",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 3.83,
+      "actual_eps": 4.04,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-04-22T16:00:00-04:00",
+          "open": 766.88,
+          "high": 790.0,
+          "low": 760.92,
+          "close": 770.3,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T17:00:00-04:00",
+          "open": 772.01,
+          "high": 800.0,
+          "low": 770.31,
+          "close": 793.8,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T18:00:00-04:00",
+          "open": 789.0,
+          "high": 800.0,
+          "low": 766.83,
+          "close": 790.12,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-22T19:00:00-04:00",
+          "open": 790.12,
+          "high": 798.0,
+          "low": 787.0,
+          "close": 794.83,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T04:00:00-04:00",
+          "open": 791.55,
+          "high": 799.8,
+          "low": 790.02,
+          "close": 796.08,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T05:00:00-04:00",
+          "open": 796.41,
+          "high": 802.73,
+          "low": 796.08,
+          "close": 799.9,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T06:00:00-04:00",
+          "open": 798.95,
+          "high": 804.11,
+          "low": 795.47,
+          "close": 803.82,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T07:00:00-04:00",
+          "open": 803.62,
+          "high": 815.6,
+          "low": 800.02,
+          "close": 812.74,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T08:00:00-04:00",
+          "open": 812.74,
+          "high": 839.9888,
+          "low": 775.5,
+          "close": 812.5,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T09:00:00-04:00",
+          "open": 812.65,
+          "high": 819.88,
+          "low": 810.1,
+          "close": 814.0,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T09:30:00-04:00",
+          "open": 821.0399780273438,
+          "high": 833.0,
+          "low": 816.5518188476562,
+          "close": 827.1799926757812,
+          "volume": 726248
+        },
+        {
+          "timestamp": "2025-04-23T10:30:00-04:00",
+          "open": 827.1599731445312,
+          "high": 833.964599609375,
+          "low": 817.5599975585938,
+          "close": 818.780029296875,
+          "volume": 360197
+        },
+        {
+          "timestamp": "2025-04-23T11:30:00-04:00",
+          "open": 818.7849731445312,
+          "high": 820.0499877929688,
+          "low": 807.0,
+          "close": 810.27001953125,
+          "volume": 276900
+        },
+        {
+          "timestamp": "2025-04-23T12:30:00-04:00",
+          "open": 810.5499877929688,
+          "high": 818.989990234375,
+          "low": 810.5499877929688,
+          "close": 816.2200927734375,
+          "volume": 215112
+        },
+        {
+          "timestamp": "2025-04-23T13:30:00-04:00",
+          "open": 816.7999877929688,
+          "high": 819.27001953125,
+          "low": 812.5999755859375,
+          "close": 814.7899780273438,
+          "volume": 150998
+        },
+        {
+          "timestamp": "2025-04-23T14:30:00-04:00",
+          "open": 815.3099975585938,
+          "high": 817.64990234375,
+          "low": 808.8499755859375,
+          "close": 809.875,
+          "volume": 254065
+        },
+        {
+          "timestamp": "2025-04-23T15:30:00-04:00",
+          "open": 810.52001953125,
+          "high": 817.719970703125,
+          "low": 808.0,
+          "close": 814.0800170898438,
+          "volume": 453215
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-04-23T16:00:00-04:00",
+          "open": 814.07,
+          "high": 900.88,
+          "low": 796.66,
+          "close": 894.9,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T17:00:00-04:00",
+          "open": 894.2,
+          "high": 904.4,
+          "low": 884.55,
+          "close": 900.0,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T18:00:00-04:00",
+          "open": 899.15,
+          "high": 901.0,
+          "low": 893.0,
+          "close": 895.51,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-04-23T19:00:00-04:00",
+          "open": 895.99,
+          "high": 898.25,
+          "low": 894.5,
+          "close": 898.1938,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": 0.06154811325089161,
+      "post_move_pct": 0.10333730514574908,
+      "direction": "UP",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/NOW/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-04-23-now-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/NOW/earnings/"
+      }
+    },
+    {
+      "ticker": "PANW",
+      "earnings_date": "2025-05-20",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 0.77,
+      "actual_eps": 0.8,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-05-19T16:00:00-04:00",
+          "open": 194.3,
+          "high": 195.0,
+          "low": 192.9098,
+          "close": 194.4492,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-19T17:00:00-04:00",
+          "open": 194.35,
+          "high": 195.0,
+          "low": 194.2,
+          "close": 194.8481,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-19T18:00:00-04:00",
+          "open": 194.8482,
+          "high": 194.98,
+          "low": 194.5001,
+          "close": 194.6,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-19T19:00:00-04:00",
+          "open": 194.5112,
+          "high": 195.69,
+          "low": 194.51,
+          "close": 195.69,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-20T04:00:00-04:00",
+          "open": 194.5,
+          "high": 195.0,
+          "low": 194.35,
+          "close": 194.37,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-20T05:00:00-04:00",
+          "open": 194.35,
+          "high": 194.39,
+          "low": 194.12,
+          "close": 194.26,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-20T06:00:00-04:00",
+          "open": 194.28,
+          "high": 194.28,
+          "low": 193.85,
+          "close": 194.28,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-20T07:00:00-04:00",
+          "open": 194.23,
+          "high": 194.99,
+          "low": 194.23,
+          "close": 194.85,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-20T08:00:00-04:00",
+          "open": 194.97,
+          "high": 195.7688,
+          "low": 192.3869,
+          "close": 195.0,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-20T09:00:00-04:00",
+          "open": 195.0,
+          "high": 195.4,
+          "low": 190.865,
+          "close": 194.01,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-20T09:30:00-04:00",
+          "open": 194.0,
+          "high": 194.6999969482422,
+          "low": 192.66000366210938,
+          "close": 193.0850067138672,
+          "volume": 1203514
+        },
+        {
+          "timestamp": "2025-05-20T10:30:00-04:00",
+          "open": 193.0850067138672,
+          "high": 193.9199981689453,
+          "low": 192.8000030517578,
+          "close": 193.58999633789062,
+          "volume": 838724
+        },
+        {
+          "timestamp": "2025-05-20T11:30:00-04:00",
+          "open": 193.58999633789062,
+          "high": 193.72999572753906,
+          "low": 192.99000549316406,
+          "close": 193.16009521484375,
+          "volume": 577698
+        },
+        {
+          "timestamp": "2025-05-20T12:30:00-04:00",
+          "open": 193.2100067138672,
+          "high": 194.0399932861328,
+          "low": 193.2050018310547,
+          "close": 194.00999450683594,
+          "volume": 502196
+        },
+        {
+          "timestamp": "2025-05-20T13:30:00-04:00",
+          "open": 194.0399932861328,
+          "high": 194.1300048828125,
+          "low": 193.27000427246094,
+          "close": 193.4250030517578,
+          "volume": 740539
+        },
+        {
+          "timestamp": "2025-05-20T14:30:00-04:00",
+          "open": 193.4250030517578,
+          "high": 194.0,
+          "low": 193.1999969482422,
+          "close": 193.89500427246094,
+          "volume": 876577
+        },
+        {
+          "timestamp": "2025-05-20T15:30:00-04:00",
+          "open": 193.9199981689453,
+          "high": 194.92999267578125,
+          "low": 193.89010620117188,
+          "close": 194.6999969482422,
+          "volume": 1329596
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-05-20T16:00:00-04:00",
+          "open": 194.71,
+          "high": 195.48,
+          "low": 184.21,
+          "close": 186.85,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-20T17:00:00-04:00",
+          "open": 186.98,
+          "high": 194.48,
+          "low": 183.1651,
+          "close": 185.98,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-20T18:00:00-04:00",
+          "open": 185.9794,
+          "high": 187.5,
+          "low": 185.8501,
+          "close": 187.13,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-20T19:00:00-04:00",
+          "open": 187.17,
+          "high": 187.45,
+          "low": 186.7735,
+          "close": 186.92,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": 0.002058656450036933,
+      "post_move_pct": -0.04000821734887792,
+      "direction": "DOWN",
+      "beat_or_miss": "beat",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/PANW/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-05-20-panw-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/PANW/earnings/"
+      }
+    },
+    {
+      "ticker": "SHOP",
+      "earnings_date": "2025-05-08",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 0.26,
+      "actual_eps": 0.25,
+      "pre_earnings_candles_24h": [
+        {
+          "timestamp": "2025-05-07T16:00:00-04:00",
+          "open": 94.53,
+          "high": 95.45,
+          "low": 94.46,
+          "close": 95.1,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-07T17:00:00-04:00",
+          "open": 95.25,
+          "high": 95.45,
+          "low": 94.5,
+          "close": 95.35,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-07T18:00:00-04:00",
+          "open": 95.3865,
+          "high": 95.49,
+          "low": 94.9995,
+          "close": 95.4705,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-07T19:00:00-04:00",
+          "open": 95.4895,
+          "high": 95.9899,
+          "low": 95.3,
+          "close": 95.8197,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-08T04:00:00-04:00",
+          "open": 97.51,
+          "high": 98.18,
+          "low": 97.5,
+          "close": 98.15,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-08T05:00:00-04:00",
+          "open": 98.12,
+          "high": 98.3,
+          "low": 97.37,
+          "close": 97.37,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-08T06:00:00-04:00",
+          "open": 97.35,
+          "high": 98.8,
+          "low": 96.83,
+          "close": 98.19,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-08T07:00:00-04:00",
+          "open": 98.1,
+          "high": 99.24,
+          "low": 85.31,
+          "close": 87.51,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-08T08:00:00-04:00",
+          "open": 87.48,
+          "high": 99.22,
+          "low": 84.77,
+          "close": 86.5594,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-08T09:00:00-04:00",
+          "open": 86.52,
+          "high": 90.9,
+          "low": 86.02,
+          "close": 89.99,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-08T09:30:00-04:00",
+          "open": 89.68499755859375,
+          "high": 93.12000274658203,
+          "low": 88.13999938964844,
+          "close": 91.94999694824219,
+          "volume": 15462127
+        },
+        {
+          "timestamp": "2025-05-08T10:30:00-04:00",
+          "open": 91.94000244140625,
+          "high": 93.0199966430664,
+          "low": 90.70999908447266,
+          "close": 91.19000244140625,
+          "volume": 4305255
+        },
+        {
+          "timestamp": "2025-05-08T11:30:00-04:00",
+          "open": 91.12999725341797,
+          "high": 93.27999877929688,
+          "low": 90.9000015258789,
+          "close": 93.15499877929688,
+          "volume": 3936771
+        },
+        {
+          "timestamp": "2025-05-08T12:30:00-04:00",
+          "open": 93.14330291748047,
+          "high": 94.06999969482422,
+          "low": 92.68000030517578,
+          "close": 93.04000091552734,
+          "volume": 2700923
+        },
+        {
+          "timestamp": "2025-05-08T13:30:00-04:00",
+          "open": 93.04000091552734,
+          "high": 94.08149719238281,
+          "low": 92.80000305175781,
+          "close": 93.14550018310547,
+          "volume": 1953331
+        },
+        {
+          "timestamp": "2025-05-08T14:30:00-04:00",
+          "open": 93.20999908447266,
+          "high": 95.66999816894531,
+          "low": 93.02999877929688,
+          "close": 95.55000305175781,
+          "volume": 2710278
+        },
+        {
+          "timestamp": "2025-05-08T15:30:00-04:00",
+          "open": 95.55000305175781,
+          "high": 95.81999969482422,
+          "low": 93.6500015258789,
+          "close": 94.08999633789062,
+          "volume": 3713043
+        }
+      ],
+      "post_earnings_candles_12h": [
+        {
+          "timestamp": "2025-05-08T16:00:00-04:00",
+          "open": 94.11,
+          "high": 94.5,
+          "low": 93.534,
+          "close": 94.23,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-08T17:00:00-04:00",
+          "open": 93.88,
+          "high": 94.06,
+          "low": 93.0,
+          "close": 94.0,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-08T18:00:00-04:00",
+          "open": 93.3757,
+          "high": 93.99,
+          "low": 93.3757,
+          "close": 93.6,
+          "volume": 0
+        },
+        {
+          "timestamp": "2025-05-08T19:00:00-04:00",
+          "open": 93.6,
+          "high": 93.75,
+          "low": 93.5,
+          "close": 93.621,
+          "volume": 0
+        }
+      ],
+      "pre_move_pct": -0.0046546457432495095,
+      "post_move_pct": -0.005196047178833326,
+      "direction": "DOWN",
+      "beat_or_miss": "miss",
+      "num_pre_candles": 17,
+      "num_post_candles": 4,
+      "transcript_urls": {
+        "seeking_alpha_search": "https://seekingalpha.com/symbol/SHOP/earnings/transcripts",
+        "marketbeat": "https://www.marketbeat.com/earnings/reports/2025-05-08-shop-stock/",
+        "yahoo_finance": "https://finance.yahoo.com/quote/SHOP/earnings/"
+      }
+    }
+  ]
+}

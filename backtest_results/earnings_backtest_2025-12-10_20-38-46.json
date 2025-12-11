@@ -1,0 +1,41 @@
+{
+  "metadata": {
+    "dataset_path": "data/earnings_dataset.json",
+    "model": "haiku",
+    "num_events": 2,
+    "accuracy": null,
+    "total_time_seconds": 0.34119296073913574,
+    "timestamp": "2025-12-10T20:38:46.271949",
+    "num_errors": 2,
+    "accuracy_by_beat_miss": {},
+    "accuracy_by_direction": {}
+  },
+  "results": [
+    {
+      "ticker": "NVDA",
+      "earnings_date": "2025-05-28",
+      "predicted_direction": null,
+      "prediction_confidence": null,
+      "actual_direction": "UP",
+      "correct": null,
+      "beat_or_miss": "beat",
+      "pre_move_pct": -0.005007013569670799,
+      "post_move_pct": 0.048583296246847735,
+      "forecast_time_seconds": 0.33254122734069824,
+      "error": "ForecasterAgent.run() got an unexpected keyword argument 'date_cutoff'"
+    },
+    {
+      "ticker": "AAPL",
+      "earnings_date": "2025-05-01",
+      "predicted_direction": null,
+      "prediction_confidence": null,
+      "actual_direction": "DOWN",
+      "correct": null,
+      "beat_or_miss": "beat",
+      "pre_move_pct": 0.0016472224729607386,
+      "post_move_pct": -0.03547932330827073,
+      "forecast_time_seconds": 0.004741191864013672,
+      "error": "ForecasterAgent.run() got an unexpected keyword argument 'date_cutoff'"
+    }
+  ]
+}

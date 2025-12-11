@@ -172,6 +172,177 @@ CREATE INDEX IF NOT EXISTS idx_monitor_calls_created_at ON monitor_calls(created
 """
 
 
+# SQL to create the session checkpoints table (run once)
+CREATE_CHECKPOINTS_TABLE_SQL = """
+CREATE TABLE IF NOT EXISTS session_checkpoints (
+    id SERIAL PRIMARY KEY,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+
+    -- Session identification
+    session_id TEXT NOT NULL,
+    iteration INTEGER NOT NULL,
+    timestamp TIMESTAMPTZ NOT NULL,
+
+    -- Question context
+    question_id INTEGER NOT NULL,
+    forecast JSONB NOT NULL,
+
+    -- Full conversation content (for replay)
+    main_conversation_jsonl TEXT NOT NULL,
+    subagent_jsonls JSONB NOT NULL,  -- {agentId: jsonl_content}
+
+    -- Ensure unique session_id + iteration
+    UNIQUE(session_id, iteration)
+);
+
+-- Index for querying by question
+CREATE INDEX IF NOT EXISTS idx_checkpoints_question ON session_checkpoints(question_id);
+
+-- Index for querying by session
+CREATE INDEX IF NOT EXISTS idx_checkpoints_session ON session_checkpoints(session_id);
+
+-- Index for querying by time
+CREATE INDEX IF NOT EXISTS idx_checkpoints_created_at ON session_checkpoints(created_at);
+"""
+
+
+async def save_session_checkpoint(
+    session_id: str,
+    iteration: int,
+    timestamp: datetime,
+    question_id: int,
+    forecast: Dict[str, Any],
+    main_conversation_jsonl: str,
+    subagent_jsonls: Dict[str, str],
+) -> Optional[int]:
+    """
+    Save a session checkpoint to the database.
+
+    This stores the full JSONL content enabling:
+    - Cross-machine replay
+    - Long-term retention (no 30-day expiry)
+    - SQL queries across checkpoints
+
+    Returns the inserted row ID, or None if save failed.
+    """
+    pool = await get_db_pool()
+    if not pool:
+        return None
+
+    try:
+        async with pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """
+                INSERT INTO session_checkpoints (
+                    session_id, iteration, timestamp,
+                    question_id, forecast,
+                    main_conversation_jsonl, subagent_jsonls
+                ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+                ON CONFLICT (session_id, iteration)
+                DO UPDATE SET
+                    timestamp = EXCLUDED.timestamp,
+                    forecast = EXCLUDED.forecast,
+                    main_conversation_jsonl = EXCLUDED.main_conversation_jsonl,
+                    subagent_jsonls = EXCLUDED.subagent_jsonls
+                RETURNING id
+                """,
+                session_id,
+                iteration,
+                timestamp,
+                question_id,
+                json.dumps(forecast),
+                main_conversation_jsonl,
+                json.dumps(subagent_jsonls),
+            )
+            row_id = row["id"]
+            print(f"[DB] Saved session checkpoint #{row_id} (session={session_id[:8]}..., iter={iteration})")
+            return row_id
+    except Exception as e:
+        print(f"[DB] Failed to save session checkpoint: {e}")
+        return None
+
+
+async def load_session_checkpoint(
+    session_id: str,
+    iteration: int,
+) -> Optional[Dict[str, Any]]:
+    """
+    Load a session checkpoint from the database.
+
+    Returns dict with session data, or None if not found.
+    """
+    pool = await get_db_pool()
+    if not pool:
+        return None
+
+    try:
+        async with pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """
+                SELECT session_id, iteration, timestamp, question_id, forecast,
+                       main_conversation_jsonl, subagent_jsonls
+                FROM session_checkpoints
+                WHERE session_id = $1 AND iteration = $2
+                """,
+                session_id,
+                iteration,
+            )
+            if not row:
+                return None
+
+            return {
+                "session_id": row["session_id"],
+                "iteration": row["iteration"],
+                "timestamp": row["timestamp"].isoformat() if row["timestamp"] else None,
+                "question_id": row["question_id"],
+                "forecast": json.loads(row["forecast"]) if isinstance(row["forecast"], str) else row["forecast"],
+                "main_conversation_jsonl": row["main_conversation_jsonl"],
+                "subagent_jsonls": json.loads(row["subagent_jsonls"]) if isinstance(row["subagent_jsonls"], str) else row["subagent_jsonls"],
+            }
+    except Exception as e:
+        print(f"[DB] Failed to load session checkpoint: {e}")
+        return None
+
+
+async def list_checkpoints_for_question(
+    question_id: int,
+) -> List[Dict[str, Any]]:
+    """
+    List all checkpoints for a question (without full JSONL content).
+
+    Returns list of checkpoint metadata.
+    """
+    pool = await get_db_pool()
+    if not pool:
+        return []
+
+    try:
+        async with pool.acquire() as conn:
+            rows = await conn.fetch(
+                """
+                SELECT session_id, iteration, timestamp, question_id, forecast, created_at
+                FROM session_checkpoints
+                WHERE question_id = $1
+                ORDER BY iteration ASC
+                """,
+                question_id,
+            )
+            return [
+                {
+                    "session_id": row["session_id"],
+                    "iteration": row["iteration"],
+                    "timestamp": row["timestamp"].isoformat() if row["timestamp"] else None,
+                    "question_id": row["question_id"],
+                    "forecast": json.loads(row["forecast"]) if isinstance(row["forecast"], str) else row["forecast"],
+                    "created_at": row["created_at"].isoformat() if row["created_at"] else None,
+                }
+                for row in rows
+            ]
+    except Exception as e:
+        print(f"[DB] Failed to list checkpoints: {e}")
+        return []
+
+
 async def init_db():
     """Initialize the database schema (run once)."""
     pool = await get_db_pool()
@@ -181,7 +352,8 @@ async def init_db():
     try:
         async with pool.acquire() as conn:
             await conn.execute(CREATE_TABLE_SQL)
-            print("[DB] Schema initialized")
+            await conn.execute(CREATE_CHECKPOINTS_TABLE_SQL)
+            print("[DB] Schema initialized (monitor_calls + session_checkpoints)")
             return True
     except Exception as e:
         print(f"[DB] Failed to initialize schema: {e}")
