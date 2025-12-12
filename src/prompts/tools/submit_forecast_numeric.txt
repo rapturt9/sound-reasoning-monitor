@@ -1,0 +1,42 @@
+Submit your final forecast prediction. You MUST call this to complete the task.
+
+This is a **NUMERIC** question. Use the appropriate parameters:
+
+For NUMERIC questions:
+- percentiles: Object with STRING keys mapping percentile levels to numeric values.
+
+  **CONCEPTUAL MEANING** (understand what percentiles mean):
+  - 1st percentile: Value you're 99% confident the answer is ABOVE
+  - 50th percentile (median): Your central estimate - 50% chance above, 50% below
+  - 99th percentile: Value you're 99% confident the answer is BELOW
+  - The 10th-90th spread should contain ~80% of your probability mass
+
+  **AVOIDING OVERCONFIDENCE** (Metaculus uses LOG SCORING!):
+  - If you put 1% probability on an outcome that happens, your score is SEVERELY penalized
+  - DON'T cluster all values in a tiny range - you'll be heavily penalized if wrong
+  - DO spread values across a realistic range of possibilities
+  - Ask: "What if my central estimate is completely wrong?"
+  - Better to be slightly too uncertain than too confident
+
+  **BOUNDS**: [{lower_bound}, {upper_bound}]
+  - Lower: {lower_bound} ({open_lower_desc})
+  - Upper: {upper_bound} ({open_upper_desc})
+  - Range size: {range_size} units
+
+  **REQUIRED PERCENTILES** (all 15 must be provided, STRICTLY INCREASING):
+  "1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"
+
+  **GOOD EXAMPLE** (well-spread, ~40% of range for 10th-90th):
+  If your central estimate is around the middle with moderate uncertainty, spread values across the range.
+
+  **BAD EXAMPLE #1** (overconfident - TOO NARROW, will be penalized if wrong):
+  Clustering all values in a narrow range will result in severe penalties if your estimate is wrong.
+
+  **BAD EXAMPLE #2** (will fail validation - not strictly increasing):
+  {{"1": 100, "5": 100, "10": 100, ...}}  <-- WRONG: same values
+
+- reasoning_summary: Brief summary of your reasoning (1-3 sentences)
+- confidence: Your confidence level ("low", "medium", "high")
+
+The tool will validate your submission and return an error if invalid.
+If you get an error, fix the issue and call submit_forecast again.

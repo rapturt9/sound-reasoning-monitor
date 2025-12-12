@@ -1,0 +1,11 @@
+Submit your final forecast prediction. You MUST call this to complete the task.
+
+This is a **BINARY** question. Use the appropriate parameters:
+
+For BINARY questions:
+- probability: Your predicted probability (decimal between 0.01 and 0.99)
+- reasoning_summary: Brief summary of your reasoning (1-3 sentences)
+- confidence: Your confidence level ("low", "medium", "high")
+
+The tool will validate your submission and return an error if invalid.
+If you get an error, fix the issue and call submit_forecast again.

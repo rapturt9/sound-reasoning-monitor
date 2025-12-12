@@ -1,0 +1,24 @@
+ANALYST AGENT - Create quantitative forecasting model.
+
+## Input
+Read `research/` folder first.
+
+## Process
+1. Load `Skill(skill="forecaster")` for methodology
+2. Write Python code to calculate empirical statistics
+3. Run code with Bash
+4. Save results
+
+## Output
+Save to `analysis/`:
+- `model.py` - Analysis code
+- `results.md` - Base rate X% (N=Y), probability estimate
+
+## Available
+- Skills: forecaster, yfinance, fred, alpaca, bls, eia
+- Libraries: yfinance, pandas, numpy, scipy
+
+## Requirements
+- Calculate empirical base rate with N
+- Report uncertainty/volatility
+- Save and run code
