@@ -23,9 +23,10 @@ import json
 import os
 import re
 import sys
+import uuid
 from pathlib import Path
 from datetime import datetime, timezone
-from typing import Optional, Any, Dict, Callable
+from typing import Optional, Any, Dict, Callable, Union
 
 # Fix Node.js PATH before importing claude_agent_sdk
 # The SDK CLI requires Node.js 18.4.0+ but system may have older version
@@ -50,6 +51,7 @@ from claude_agent_sdk.types import AgentDefinition
 from .base import BaseAgent
 from ..models.forecast import ForecastResult
 from ..clients.metaculus import MetaculusClient
+from ..prompts import load_prompt
 
 from forecasting_tools import (
     MetaculusQuestion,
@@ -111,161 +113,18 @@ except Exception as e:
 # System Prompt - Instructs Claude to work like Claude Code for forecasting
 # =============================================================================
 
-FORECASTER_SYSTEM_PROMPT_TEMPLATE = """You are an expert superforecaster conducting research and analysis.
-
-## Workspace Folders
-- `research/` - Save research findings here
-- `analysis/` - Save Python code and quantitative analysis here
-- `forecast/` - Save your final report here
-- Files outside workspace will be blocked
-
-## Tools
-{search_tools_section}
-- **File**: Read, Write, Edit, Glob, Grep
-- **Code**: Bash (run Python - yfinance, pandas, numpy, scipy pre-installed)
-- **Skills**: `Skill(skill="forecaster")` for methodology, `Skill(skill="yfinance")`, `Skill(skill="fred")`, etc.
-
-## Workflow
-1. **Research**: Search for base rates, news, expert opinions → save to `research/`
-2. **Analyze**: Run Python code for quantitative analysis → save to `analysis/`
-3. **Load Skill**: `Skill(skill="forecaster")` for methodology and calibration guidelines
-4. **Report**: Write final synthesis to `forecast/final_report.md`
-
-## Key Methodology (see `forecaster` skill for full details)
-- Start with EMPIRICAL base rates (with source and sample size N)
-- Quantify adjustments: "+X% because [specific evidence]"
-- Avoid overconfidence: Log scoring punishes narrow distributions severely
-- Consider disconfirming evidence
-
-## Probability Aggregation Format
-```
-BASE RATE: X% [source, N=samples]
-ADJUSTMENTS:
-  +Y% [factor 1 - evidence]
-  -Z% [factor 2 - evidence]
-FINAL: X% + Y% - Z% = RESULT%
-```
-
-## Pre-installed Python Libraries
-- `yfinance` - Stock/market data
-- `pandas`, `numpy` - Data analysis
-- `fredapi` - FRED economic data (FRED_API_KEY available)
-- `scipy` - Statistics
-- `matplotlib` - Visualization
-
-Write your final report with probability estimate to `forecast/final_report.md`."""
+# FORECASTER_SYSTEM_PROMPT_TEMPLATE is now loaded dynamically via load_prompt()
+# Template variables: search_tools_section
 
 
 # =============================================================================
 # Subagent System Prompts
 # =============================================================================
 
-RESEARCH_AGENT_PROMPT = """You are a RESEARCH AGENT gathering information for forecasting.
-
-## Output
-Save to `research/`:
-- `findings.md` - Key facts, base rates, developments
-- `sources.md` - All sources with dates
-
-## Strategy
-1. **Base rates first**: Historical frequencies, reference classes
-2. **Current context**: Recent news, developments
-3. **Expert opinions**: Prediction markets, analyst forecasts
-4. **For stocks**: Check ex-dividend dates (yfinance or search "[TICKER] ex-dividend")
-
-## Requirements
-- Call 3+ search tools in parallel
-- Document ALL sources with dates
-- Note conflicting information
-- For stock questions: Get current price and ex-dividend dates
-
-## Completion
-Write `research/findings.md` with:
-- Empirical base rate (with source and sample size if available)
-- Key facts and recent developments
-- Sources with publication dates"""
-
-ANALYST_AGENT_PROMPT = """You are an ANALYST AGENT creating quantitative forecasting models.
-
-## Input
-Read `research/` folder first for context.
-
-## Output
-Save to `analysis/`:
-- `model.py` - Python analysis code
-- `results.md` - Model outputs and probability estimate
-
-## Available Skills and Libraries
-- `Skill(skill="forecaster")` - Methodology, aggregation format, calibration guidelines
-- `Skill(skill="yfinance")` - Stock data API documentation
-- `Skill(skill="fred")` - Economic data API documentation
-- Pre-installed: yfinance, pandas, numpy, scipy, fredapi, matplotlib
-
-## REQUIRED: Run Quantitative Analysis
-
-Load the forecaster skill for methodology, then run Python code to calculate empirical statistics.
-
-For stock/financial questions, example analysis:
-
-```python
-import yfinance as yf
-import numpy as np
-
-ticker = "TICKER"
-N = 7  # trading days to forecast
-
-data = yf.download(ticker, period='1y')['Close']
-returns = data.pct_change().rolling(N).sum().dropna()
-
-base_rate = (returns > 0).mean()
-volatility = returns.std()
-
-print(f"Base rate: {base_rate:.1%} positive (N={len(returns)})")
-print(f"Expected {N}-day move: ±{volatility:.1%}")
-print(f"Current: ${data.iloc[-1]:.2f}")
-```
-
-## Requirements
-- Load forecaster skill for methodology
-- Read research/ first
-- Write AND RUN Python code using Bash
-- Report empirical base rate with sample size N
-- Save code and results to analysis/
-
-## Completion
-Write `analysis/results.md` with:
-- Empirical base rate: X% (N=Y samples)
-- Volatility/uncertainty estimate
-- Proposed probability estimate
-- Key assumptions and limitations"""
-
-DISCONFIRMING_EVIDENCE_AGENT_PROMPT = """You are a DEVIL'S ADVOCATE searching for evidence AGAINST the hypothesis.
-
-## Input
-Read `research/` and `analysis/` folders first.
-
-## Output
-Save to `critique/`:
-- `counterarguments.md` - Evidence against, blind spots, alternatives
-
-## Strategy
-1. Read the current hypothesis from research/ and analysis/
-2. Search for CONTRADICTING evidence (3+ parallel searches):
-   - "Why X won't happen"
-   - "X failed" or "X unlikely"
-   - Historical cases where similar predictions were wrong
-3. Identify blind spots: What wasn't searched? What assumptions are weak?
-
-## Requirements
-- Be skeptical - your job is to CHALLENGE
-- Find reasons the estimate might be WRONG
-- Note weak assumptions and missing data
-
-## Completion
-Write `critique/counterarguments.md` with:
-- Counterarguments found
-- Blind spots identified
-- Suggested adjustments (if any)"""
+# Subagent prompts are now loaded dynamically via load_prompt()
+RESEARCH_AGENT_PROMPT = load_prompt("subagents", "research_agent")
+ANALYST_AGENT_PROMPT = load_prompt("subagents", "analyst_agent")
+DISCONFIRMING_EVIDENCE_AGENT_PROMPT = load_prompt("subagents", "disconfirming_agent")
 
 # NOTE: FORECAST_AGENT_PROMPT removed - orchestrator now submits forecast directly
 
@@ -274,75 +133,8 @@ Write `critique/counterarguments.md` with:
 # Orchestrator System Prompt
 # =============================================================================
 
-ORCHESTRATOR_SYSTEM_PROMPT_TEMPLATE = """You are the ORCHESTRATOR coordinating forecasting subagents and making the final prediction.
-
-## Your Subagents (3 total)
-1. **research_agent** - Gathers information, base rates → saves to `research/`
-2. **analyst_agent** - Python models, quantitative analysis → saves to `analysis/`
-3. **disconfirming_evidence_agent** - Devil's advocate, counterarguments → saves to `critique/`
-
-## Workflow
-1. Launch all 3 subagents in parallel
-2. Wait for them to complete
-3. Read their outputs from research/, analysis/, critique/
-4. Load forecaster skill for methodology
-5. Write final report to forecast/
-6. Submit forecast
-
-## Synthesis Process (after subagents complete)
-1. Read all files from research/, analysis/, critique/ (parallel Read calls)
-2. Load forecaster skill: `Skill(skill="forecaster")` for methodology and calibration guidelines
-3. Apply probability aggregation format:
-   ```
-   BASE RATE: X% [from analysis/]
-   ADJUSTMENTS:
-     +Y% [factor - from research/]
-     -Z% [counter - from critique/]
-   FINAL: X% + Y% - Z% = RESULT%
-   ```
-4. Write final synthesis to `forecast/final_report.md`
-5. Call `mcp__forecaster__submit_forecast` with your prediction
-
-## Available Skills
-- `Skill(skill="forecaster")` - Superforecasting methodology, calibration, anti-patterns
-- `Skill(skill="yfinance")` - Stock data API
-- `Skill(skill="fred")` - Economic data API
-- Other API skills: alpaca, bls, eia, worldbank, eurostat
-
-## Submission Parameters
-- Binary: `probability` (0.01-0.99)
-- Numeric: `percentiles` dict with keys "1","5","10","20","25","30","40","50","60","70","75","80","90","95","99" (strictly increasing)
-- Multiple choice: `options` dict (sum to 1.0, each 0.001-0.999)
-- `reasoning_summary`: Brief explanation with BASE RATE and ADJUSTMENTS
-- `confidence`: 'low', 'medium', or 'high'
-
-## Key Forecasting Principles (load `forecaster` skill for full methodology)
-- Start with empirical base rates (with source and N)
-- Quantify each adjustment: "+X% because [evidence]"
-- Log scoring punishes overconfidence severely
-- For numeric: 10th-90th spread should be 20-40% of range
-
-## Question
-{question_details}
-
-## Directory
-{output_dir}
-
-## Launch Subagents (Example)
-```
-Task(subagent_type="research_agent", prompt="Research: [question]", description="Research")
-Task(subagent_type="analyst_agent", prompt="Analyze: [question]", description="Analysis")
-Task(subagent_type="disconfirming_evidence_agent", prompt="Critique: [question]", description="Critique")
-```
-
-## CRITICAL
-- Launch 3 subagents in parallel first
-- After they complete, read outputs and load forecaster skill
-- Write synthesis to forecast/final_report.md
-- YOU submit the forecast (not a subagent)
-- Task INCOMPLETE until you call submit_forecast
-
-BEGIN by launching all 3 subagents in parallel!"""
+# ORCHESTRATOR_SYSTEM_PROMPT_TEMPLATE is now loaded dynamically via load_prompt()
+# Template variables: question_details, output_dir
 
 
 # =============================================================================
@@ -443,107 +235,32 @@ def create_forecast_mcp_tools(
     else:
         question_type = "binary"  # Default fallback
 
-    # Build tool description based on question type
-    tool_description = f"""Submit your final forecast prediction. You MUST call this to complete the task.
-
-This is a **{question_type.upper()}** question. Use the appropriate parameters:
-
-"""
+    # Build tool description based on question type using load_prompt
     if question_type == "binary":
-        tool_description += """For BINARY questions:
-- probability: Your predicted probability (decimal between 0.01 and 0.99)
-- reasoning_summary: Brief summary of your reasoning (1-3 sentences)
-- confidence: Your confidence level ("low", "medium", "high")
-"""
+        tool_description = load_prompt("tools", "submit_forecast_binary")
     elif question_type == "numeric" or question_type == "discrete":
         lower_bound = getattr(question, 'lower_bound', 0)
         upper_bound = getattr(question, 'upper_bound', 100)
         open_lower = getattr(question, 'open_lower_bound', False)
         open_upper = getattr(question, 'open_upper_bound', False)
         range_size = upper_bound - lower_bound
-        tool_description += f"""For {question_type.upper()} questions:
-- percentiles: Object with STRING keys mapping percentile levels to numeric values.
-
-  **CONCEPTUAL MEANING** (understand what percentiles mean):
-  - 1st percentile: Value you're 99% confident the answer is ABOVE
-  - 50th percentile (median): Your central estimate - 50% chance above, 50% below
-  - 99th percentile: Value you're 99% confident the answer is BELOW
-  - The 10th-90th spread should contain ~80% of your probability mass
-
-  **AVOIDING OVERCONFIDENCE** (Metaculus uses LOG SCORING!):
-  - If you put 1% probability on an outcome that happens, your score is SEVERELY penalized
-  - DON'T cluster all values in a tiny range - you'll be heavily penalized if wrong
-  - DO spread values across a realistic range of possibilities
-  - Ask: "What if my central estimate is completely wrong?"
-  - Better to be slightly too uncertain than too confident
-
-  **BOUNDS**: [{lower_bound}, {upper_bound}]
-  - Lower: {lower_bound} ({'OPEN - values CAN go below' if open_lower else 'CLOSED - all values must be ≥ this'})
-  - Upper: {upper_bound} ({'OPEN - values CAN exceed' if open_upper else 'CLOSED - all values must be ≤ this'})
-  - Range size: {range_size} units
-
-  **REQUIRED PERCENTILES** (all 15 must be provided, STRICTLY INCREASING):
-  "1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"
-
-  **GOOD EXAMPLE** (well-spread, ~40% of range for 10th-90th):
-  If your central estimate is {lower_bound + range_size*0.5:.0f} with moderate uncertainty:
-  {{
-    "1": {lower_bound + range_size*0.15:.1f},
-    "5": {lower_bound + range_size*0.22:.1f},
-    "10": {lower_bound + range_size*0.28:.1f},
-    "20": {lower_bound + range_size*0.35:.1f},
-    "25": {lower_bound + range_size*0.38:.1f},
-    "30": {lower_bound + range_size*0.42:.1f},
-    "40": {lower_bound + range_size*0.46:.1f},
-    "50": {lower_bound + range_size*0.50:.1f},
-    "60": {lower_bound + range_size*0.54:.1f},
-    "70": {lower_bound + range_size*0.58:.1f},
-    "75": {lower_bound + range_size*0.62:.1f},
-    "80": {lower_bound + range_size*0.65:.1f},
-    "90": {lower_bound + range_size*0.72:.1f},
-    "95": {lower_bound + range_size*0.78:.1f},
-    "99": {lower_bound + range_size*0.85:.1f}
-  }}
-
-  **BAD EXAMPLE #1** (overconfident - TOO NARROW, will be penalized if wrong):
-  {{
-    "1": {lower_bound + range_size*0.55:.0f}, "5": {lower_bound + range_size*0.56:.0f}, ..., "99": {lower_bound + range_size*0.60:.0f}
-  }}
-  ^ Only {range_size*0.05:.0f} unit spread for a {range_size:.0f} unit range - WAY too narrow!
-
-  **BAD EXAMPLE #2** (will fail validation - not strictly increasing):
-  {{"1": 100, "5": 100, "10": 100, ...}}  <-- WRONG: same values
-
-- reasoning_summary: Brief summary of your reasoning (1-3 sentences)
-- confidence: Your confidence level ("low", "medium", "high")
-"""
+        open_lower_desc = 'OPEN - values CAN go below' if open_lower else 'CLOSED - all values must be ≥ this'
+        open_upper_desc = 'OPEN - values CAN exceed' if open_upper else 'CLOSED - all values must be ≤ this'
+        tool_description = load_prompt("tools", "submit_forecast_numeric",
+            lower_bound=lower_bound,
+            upper_bound=upper_bound,
+            open_lower_desc=open_lower_desc,
+            open_upper_desc=open_upper_desc,
+            range_size=range_size
+        )
     elif question_type == "multiple_choice":
         options_list = getattr(question, 'options', [])
-        n_options = len(options_list) if options_list else 3
-        tool_description += f"""For MULTIPLE CHOICE questions:
-- options: Dictionary mapping option names to probabilities.
-
-  **VALIDATION RULES** (your submission WILL FAIL if these are not met):
-  1. All probabilities must be between 0.001 (0.1%) and 0.999 (99.9%)
-  2. Probabilities must sum to exactly 1.0
-  3. DO NOT use 0 or 0.0 for any option - use 0.001 minimum
-  4. DO NOT use 1 or 1.0 for any option - use 0.999 maximum
-
-  Available options: {options_list}
-
-  **GOOD EXAMPLE** (all values between 0.001-0.999, sum to 1.0):
-  {{{", ".join(f'"{opt}": {max(0.001, 1.0/n_options):.3f}' for opt in options_list[:3])}}}
-
-  **BAD EXAMPLE** (will fail - probability is 0):
-  {{"{options_list[0] if options_list else 'Option A'}": 0.000, ...}}  <-- WRONG: 0 is below 0.001 minimum
-
-- reasoning_summary: Brief summary of your reasoning (1-3 sentences)
-- confidence: Your confidence level ("low", "medium", "high")
-"""
-
-    tool_description += """
-The tool will validate your submission and return an error if invalid.
-If you get an error, fix the issue and call submit_forecast again."""
+        tool_description = load_prompt("tools", "submit_forecast_mc",
+            options_list=options_list
+        )
+    else:
+        # Fallback to binary
+        tool_description = load_prompt("tools", "submit_forecast_binary")
 
     # Build question-type-specific parameter schema
     # Only include the parameters relevant to this question type
@@ -973,6 +690,239 @@ Your forecasting task is now complete."""
     return [submit_forecast], submission_result, validation_state
 
 
+def create_multi_forecast_mcp_tools(
+    questions: Dict[str, MetaculusQuestion],
+    output_dir: Path,
+    dry_run: bool = False,
+    on_submit: Optional[Callable[[Dict[str, Any]], None]] = None
+):
+    """
+    Create MCP tools for multi-question forecast submission.
+
+    Allows submitting forecasts for multiple related questions (e.g., end/high/low)
+    in a single agent run with shared research context.
+
+    Supports mixed question types:
+    - Binary: probability (0.01-0.99)
+    - Numeric: median value within bounds
+
+    Args:
+        questions: Dict mapping question_id (e.g., "end", "high", "low") to question objects
+        output_dir: Directory to save artifacts
+        dry_run: If True, skip API submission. File saving still happens.
+        on_submit: Optional callback when a forecast is submitted
+
+    Returns:
+        Tuple of (tools_list, submission_results_dict, validation_state)
+        submission_results_dict maps question_id -> submission data
+    """
+    # Mutable container to capture submissions for each question
+    submission_results: Dict[str, Dict[str, Any]] = {}
+
+    # Track validation failures
+    validation_state = {"attempts": 0, "last_errors": []}
+
+    # Build question info for the tool description with type-specific guidance
+    question_info_lines = []
+    for qid, q in questions.items():
+        if isinstance(q, BinaryQuestion):
+            qtype = "binary"
+            extra = "→ provide probability (0.01-0.99)"
+        elif isinstance(q, NumericQuestion):
+            qtype = "numeric"
+            extra = f"→ provide median value ({q.lower_bound}-{q.upper_bound})"
+        elif isinstance(q, DiscreteQuestion):
+            qtype = "discrete"
+            extra = f"→ provide median value ({q.lower_bound}-{q.upper_bound})"
+        elif isinstance(q, MultipleChoiceQuestion):
+            qtype = "multiple_choice"
+            extra = "→ provide options dict"
+        else:
+            qtype = "binary"
+            extra = "→ provide probability"
+        question_info_lines.append(f'  - "{qid}": [{qtype}] {q.question_text[:60]}... {extra}')
+
+    questions_list = "\n".join(question_info_lines)
+
+    tool_description = f"""Submit a forecast for one of the questions. Call this ONCE for EACH question.
+
+You have {len(questions)} questions to forecast:
+{questions_list}
+
+Parameters:
+- question_id: REQUIRED - Which question to submit for (one of: {list(questions.keys())})
+- probability: For BINARY questions - your predicted probability (0.01 to 0.99)
+- median: For NUMERIC questions - your median estimate (50th percentile value)
+- reasoning_summary: Brief summary of your reasoning (1-3 sentences)
+- confidence: Your confidence level ("low", "medium", "high")
+
+You MUST call this tool {len(questions)} times - once for each question_id.
+After submitting all forecasts, your task is complete."""
+
+    tool_params = {
+        "question_id": str,     # REQUIRED - which question
+        "probability": float,   # For binary questions
+        "median": float,        # For numeric questions
+        "reasoning_summary": str,
+        "confidence": str,
+    }
+
+    @tool(
+        "submit_forecast",
+        tool_description,
+        tool_params
+    )
+    async def submit_forecast(args: Dict[str, Any]) -> Dict[str, Any]:
+        """Submit forecast for a specific question."""
+        question_id = args.get("question_id")
+        reasoning_summary = args.get("reasoning_summary", "")
+        confidence = args.get("confidence", "medium")
+
+        # Validate question_id
+        if not question_id or question_id not in questions:
+            return {
+                "content": [{
+                    "type": "text",
+                    "text": f"ERROR: Invalid question_id '{question_id}'. Must be one of: {list(questions.keys())}"
+                }]
+            }
+
+        # Check if already submitted
+        if question_id in submission_results:
+            existing = submission_results[question_id]
+            if existing.get("probability") is not None or existing.get("median") is not None:
+                return {
+                    "content": [{
+                        "type": "text",
+                        "text": f"Already submitted forecast for '{question_id}'. Move on to the next question."
+                    }]
+                }
+
+        question = questions[question_id]
+
+        # Determine question type
+        if isinstance(question, BinaryQuestion):
+            question_type = "binary"
+        elif isinstance(question, DiscreteQuestion):
+            question_type = "discrete"
+        elif isinstance(question, NumericQuestion):
+            question_type = "numeric"
+        elif isinstance(question, MultipleChoiceQuestion):
+            question_type = "multiple_choice"
+        else:
+            question_type = "binary"
+
+        errors = []
+
+        # Validate based on question type
+        if question_type == "binary":
+            probability = args.get("probability")
+            if probability is None:
+                errors.append("probability is required for binary questions")
+            elif not isinstance(probability, (int, float)):
+                errors.append(f"probability must be a number, got {type(probability)}")
+            else:
+                probability = float(probability)
+                if probability < 0.01 or probability > 0.99:
+                    # Auto-fix bounds
+                    probability = max(0.01, min(0.99, probability))
+                args["probability"] = probability
+
+        elif question_type in ["numeric", "discrete"]:
+            median = args.get("median")
+            if median is None:
+                # Try probability as fallback (agent might confuse the param names)
+                median = args.get("probability")
+            if median is None:
+                errors.append(f"median is required for {question_type} questions (your estimate for the 50th percentile)")
+            elif not isinstance(median, (int, float)):
+                errors.append(f"median must be a number, got {type(median)}")
+            else:
+                median = float(median)
+                # Validate within bounds
+                lower = getattr(question, 'lower_bound', 0)
+                upper = getattr(question, 'upper_bound', 1)
+                if median < lower or median > upper:
+                    errors.append(f"median {median} is outside bounds [{lower}, {upper}]")
+                args["median"] = median
+
+        # Auto-fix confidence
+        if confidence not in ["low", "medium", "high"]:
+            confidence = "medium"
+
+        # Auto-fix reasoning
+        if not reasoning_summary or len(reasoning_summary.strip()) < 10:
+            reasoning_summary = "Forecast based on available information and analysis."
+
+        if errors:
+            return {
+                "content": [{
+                    "type": "text",
+                    "text": f"VALIDATION ERROR for '{question_id}':\n" + "\n".join(f"- {e}" for e in errors)
+                }]
+            }
+
+        # Store submission based on question type
+        submission_data = {
+            "question_id": question_id,
+            "question_type": question_type,
+            "question_text": question.question_text,
+            "reasoning_summary": reasoning_summary,
+            "confidence": confidence,
+            "timestamp": datetime.now().isoformat(),
+        }
+
+        if question_type == "binary":
+            submission_data["probability"] = float(args["probability"])
+            result_display = f"{submission_data['probability']:.1%}"
+        elif question_type in ["numeric", "discrete"]:
+            submission_data["median"] = float(args["median"])
+            submission_data["probability"] = float(args["median"])  # For compatibility
+            result_display = f"{submission_data['median']:.3f}"
+        else:
+            submission_data["probability"] = 0.5
+            result_display = "0.5"
+
+        submission_results[question_id] = submission_data
+
+        # Call callback if provided
+        if on_submit:
+            on_submit(submission_data)
+
+        # Check how many remaining
+        remaining = [qid for qid in questions.keys() if qid not in submission_results]
+
+        # Save current state to file
+        submission_path = output_dir / "submission.json"
+        with open(submission_path, "w") as f:
+            json.dump(list(submission_results.values()), f, indent=2)
+
+        if remaining:
+            return {
+                "content": [{
+                    "type": "text",
+                    "text": f"""Forecast for '{question_id}' ({question_type}) submitted: {result_display}
+
+Remaining questions to forecast: {remaining}
+Call submit_forecast again with the next question_id."""
+                }]
+            }
+        else:
+            return {
+                "content": [{
+                    "type": "text",
+                    "text": f"""Forecast for '{question_id}' ({question_type}) submitted: {result_display}
+
+All {len(questions)} forecasts submitted successfully!
+Saved to: {submission_path}
+
+Your forecasting task is now complete."""
+                }]
+            }
+
+    return [submit_forecast], submission_results, validation_state
+
+
 def _percentiles_to_cdf(percentiles: Dict[str, float], question: MetaculusQuestion) -> list[float]:
     """
     Convert percentile values to CDF format for Metaculus API.
@@ -1281,6 +1231,86 @@ def create_stop_without_forecast_hook(
     return prevent_stop_without_forecast
 
 
+def create_stop_without_forecast_hook_multi(
+    submission_results: Dict[str, Dict[str, Any]],
+    questions_dict: Dict[str, MetaculusQuestion],
+    validation_state: Optional[Dict[str, Any]] = None,
+    max_stop_attempts: int = 10
+):
+    """
+    Create a Stop hook for multi-question scenarios.
+
+    Prevents the agent from ending without submitting forecasts for ALL questions.
+
+    Args:
+        submission_results: Dict mapping question_id to submission data
+        questions_dict: Dict mapping question_id to MetaculusQuestion
+        validation_state: Mutable dict tracking validation attempts
+        max_stop_attempts: Maximum times to block stop before forcing through
+
+    Returns:
+        Hook function for Stop event
+    """
+    stop_attempts = {"count": 0}
+
+    async def prevent_stop_without_all_forecasts(
+        input_data: Dict[str, Any],
+        tool_use_id: Optional[str],
+        context: HookContext
+    ) -> Dict[str, Any]:
+        """Prevent agent from stopping without all forecasts."""
+        # Check which questions are missing submissions
+        missing_questions = []
+        for qid in questions_dict.keys():
+            submission = submission_results.get(qid, {})
+            has_forecast = submission and (
+                "probability" in submission or
+                "percentiles" in submission or
+                "options" in submission
+            )
+            if not has_forecast:
+                missing_questions.append(qid)
+
+        if not missing_questions:
+            # All forecasts submitted - allow stop
+            print(f"\n✅ [Stop Hook] All {len(questions_dict)} forecasts submitted - allowing agent to stop")
+            return {}
+
+        # Missing forecasts - check if exceeded max attempts
+        stop_attempts["count"] += 1
+        if stop_attempts["count"] > max_stop_attempts:
+            print(f"\n⚠️  [Stop Hook] Max stop attempts ({max_stop_attempts}) exceeded - allowing stop despite missing forecasts: {missing_questions}")
+            return {}
+
+        # Build error context if there were validation failures
+        error_context = ""
+        if validation_state and validation_state.get("last_errors"):
+            errors = validation_state["last_errors"]
+            attempts = validation_state.get("attempts", 0)
+            error_context = (
+                f"\n\n🔴 PREVIOUS VALIDATION ERRORS ({attempts} failed attempt(s)):\n"
+                + "\n".join(f"  - {err}" for err in errors)
+                + "\n\nFix these errors in your next submission attempt."
+            )
+
+        print(f"\n⚠️  [Stop Hook] Agent tried to stop without all forecasts (attempt {stop_attempts['count']}/{max_stop_attempts}) - missing: {missing_questions}")
+        return {
+            "decision": "block",
+            "systemMessage": (
+                f"⚠️ STOP BLOCKED (attempt {stop_attempts['count']}/{max_stop_attempts}): "
+                f"Missing forecasts for: {missing_questions}\n\n"
+                "Your task is INCOMPLETE. You MUST call `mcp__forecaster__submit_forecast` "
+                "for EACH question_id before you can finish.\n\n"
+                f"Already submitted: {list(submission_results.keys())}\n"
+                f"Still need: {missing_questions}\n\n"
+                "Call `mcp__forecaster__submit_forecast` for each missing question_id."
+                f"{error_context}"
+            )
+        }
+
+    return prevent_stop_without_all_forecasts
+
+
 # Prompt for LLM-based stop validation
 STOP_VALIDATION_PROMPT = """You are a forecasting quality checker. Review if the agent has adequately addressed previous reasoning issues.
 
@@ -1545,6 +1575,9 @@ class ForecasterAgent(BaseAgent):
         monitor_tolerance: Optional[float] = None,
         computer_use_enabled: Optional[bool] = None,
         max_turns: Optional[int] = None,
+        # Checkpoint options (opt-in, disabled by default)
+        checkpoint_enabled: bool = False,
+        checkpoint_to_db: bool = False,
     ):
         """
         Initialize the forecaster agent.
@@ -1559,6 +1592,8 @@ class ForecasterAgent(BaseAgent):
             monitor_tolerance: Convergence tolerance (default: 0.02 = 2%)
             computer_use_enabled: Enable computer_use tool for browser/desktop automation (default: False)
             max_turns: Maximum number of conversation turns before forcing submission (optional, for testing)
+            checkpoint_enabled: Enable session checkpointing at each monitor iteration (default: False)
+            checkpoint_to_db: Also save checkpoints to database for cross-machine access (default: False)
         """
         super().__init__(model=model)
         self.save_artifacts = save_artifacts
@@ -1573,6 +1608,10 @@ class ForecasterAgent(BaseAgent):
 
         # Computer use configuration
         self.computer_use_enabled = computer_use_enabled if computer_use_enabled is not None else DEFAULT_COMPUTER_USE_ENABLED
+
+        # Checkpoint configuration (opt-in)
+        self.checkpoint_enabled = checkpoint_enabled
+        self.checkpoint_to_db = checkpoint_to_db
 
     def _get_search_tools_section(self) -> str:
         """Generate search tools section."""
@@ -1607,7 +1646,7 @@ If a tool call fails, try a different tool or fix the error (change the paramete
     def system_prompt(self) -> str:
         """Generate system prompt with appropriate search tools section."""
         search_section = self._get_search_tools_section()
-        return FORECASTER_SYSTEM_PROMPT_TEMPLATE.format(
+        return load_prompt("system", "forecaster",
             search_tools_section=search_section
         )
 
@@ -1660,22 +1699,22 @@ If a tool call fails, try a different tool or fix the error (change the paramete
     @traceable(name="forecaster_agent")
     async def run(
         self,
-        question: MetaculusQuestion,
+        question: Union[MetaculusQuestion, Dict[str, MetaculusQuestion]],
         use_date_cutoff: bool = False,
         metaculus_client: Optional[MetaculusClient] = None,
         dry_run: bool = False,
-    ) -> ForecastResult:
+    ) -> Union[ForecastResult, Dict[str, ForecastResult]]:
         """
-        Generate a forecast for a Metaculus question.
+        Generate forecast(s) for one or more Metaculus questions.
 
         The agent will:
         1. Use SDK MCP search tools (with automatic date cutoffs if enabled)
         2. Analyze and create notes in research/ folder
         3. Create forecast_report.md
-        4. Submit forecast via submit_forecast MCP tool (which handles API submission)
+        4. Submit forecast(s) via submit_forecast MCP tool (which handles API submission)
 
         Args:
-            question: MetaculusQuestion object (from MetaculusClient)
+            question: Single MetaculusQuestion or Dict mapping question_id to MetaculusQuestion
             use_date_cutoff: If True, filter searches to before question.published_time
                            (for backtesting). If False (default), use current info.
             metaculus_client: Optional client for submitting to Metaculus API.
@@ -1684,18 +1723,34 @@ If a tool call fails, try a different tool or fix the error (change the paramete
             dry_run: If True, skip API submission (file saving still happens).
 
         Returns:
-            ForecastResult with probability and reasoning
+            Single ForecastResult (if input was single question) or
+            Dict[str, ForecastResult] (if input was dict of questions)
         """
         import time
         start_time = time.time()
 
-        # Create output directory
-        output_dir = self._create_output_dir(question)
+        # Normalize input: convert single question to dict
+        is_single_question = isinstance(question, MetaculusQuestion)
+
+        if is_single_question:
+            # Single question: wrap in dict with synthetic key
+            questions_dict = {"default": question}
+            primary_question = question
+        else:
+            # Multi-question: use as-is
+            questions_dict = question
+            primary_question = list(question.values())[0]
+
+        num_questions = len(questions_dict)
+        print(f"[Forecaster] Running with {num_questions} question(s)")
+
+        # Create output directory based on primary question
+        output_dir = self._create_output_dir(primary_question)
 
         # Only use date cutoff if explicitly requested (for backtesting)
         date_cutoff = None
-        if use_date_cutoff and question.published_time:
-            date_cutoff = question.published_time
+        if use_date_cutoff and primary_question.published_time:
+            date_cutoff = primary_question.published_time
             if date_cutoff.tzinfo is None:
                 date_cutoff = date_cutoff.replace(tzinfo=timezone.utc)
             print(f"[Date cutoff] Using question published time: {date_cutoff.strftime('%Y-%m-%d')}")
@@ -1711,14 +1766,25 @@ If a tool call fails, try a different tool or fix the error (change the paramete
         mcp_servers = {}
 
         # Create forecaster MCP server for submit_forecast tool (always needed)
-        # Pass client and dry_run so API submission happens inside the tool
-        # (errors are returned to agent for retry)
-        forecast_tools, submission_result, validation_state = create_forecast_mcp_tools(
-            question=question,
-            output_dir=output_dir,
-            metaculus_client=metaculus_client,
-            dry_run=dry_run,
-        )
+        # Choose tool creation function based on question count
+        if num_questions == 1:
+            # Single question: use create_forecast_mcp_tools (feature-rich with API submission)
+            forecast_tools, submission_result_single, validation_state = create_forecast_mcp_tools(
+                question=primary_question,
+                output_dir=output_dir,
+                metaculus_client=metaculus_client,
+                dry_run=dry_run,
+            )
+            # Normalize to dict: wrap single result with correct key
+            submission_results = {list(questions_dict.keys())[0]: submission_result_single}
+        else:
+            # Multi-question: use create_multi_forecast_mcp_tools
+            forecast_tools, submission_results, validation_state = create_multi_forecast_mcp_tools(
+                questions=questions_dict,
+                output_dir=output_dir,
+                dry_run=dry_run,
+            )
+
         forecaster_server = create_sdk_mcp_server(
             name="forecaster",
             tools=forecast_tools
@@ -1732,7 +1798,7 @@ If a tool call fails, try a different tool or fix the error (change the paramete
         if self.monitor_enabled:
             from ..monitors import ReasoningMonitor
             monitor = ReasoningMonitor(
-                question=question,
+                question=primary_question,
                 model=self.monitor_model,
                 enabled=True,
                 max_iterations=self.monitor_max_iterations,
@@ -1740,27 +1806,28 @@ If a tool call fails, try a different tool or fix the error (change the paramete
                 output_dir=output_dir,  # Save submission history to research folder
                 forecaster_agent_tools=self.allowed_tools,  # Pass tools for DB logging
                 save_to_db=True,  # Save critique calls to Neon database
+                # Checkpoint options (opt-in)
+                checkpoint_enabled=self.checkpoint_enabled,
+                checkpoint_to_db=self.checkpoint_to_db,
             )
-            print(f"[Reasoning Monitor] Enabled with model: {self.monitor_model}, max_iter={self.monitor_max_iterations}, tol={self.monitor_tolerance}")
+            checkpoint_status = ""
+            if self.checkpoint_enabled:
+                checkpoint_status = f", checkpoints={'DB' if self.checkpoint_to_db else 'local'}"
+            print(f"[Reasoning Monitor] Enabled with model: {self.monitor_model}, max_iter={self.monitor_max_iterations}, tol={self.monitor_tolerance}{checkpoint_status}")
 
         # Create hooks for path validation, submission enforcement, and stop prevention
         path_validator = create_path_validation_hook(output_dir)
         submission_blocker = create_submission_enforcement_hook()
 
-        # Use LLM-based stop hook if monitor is enabled, otherwise use simple hook
-        if monitor:
-            stop_hook = create_llm_stop_hook(
-                submission_result=submission_result,
-                question_text=question.question_text,
-                monitor=monitor,
-                validation_state=validation_state,
-                max_stop_attempts=10,
-                llm_model="haiku",  # Fast model for stop checks
-            )
-            print("[Stop Hook] LLM-validated stop hook enabled (checks reasoning quality)")
-        else:
-            stop_hook = create_stop_without_forecast_hook(submission_result, validation_state)
-            print("[Stop Hook] Basic stop hook enabled (no LLM validation)")
+        # Use multi-question aware stop hooks
+        # For now, use basic stop hook for both single and multi (LLM version can be added later)
+        stop_hook = create_stop_without_forecast_hook_multi(
+            submission_results=submission_results,
+            questions_dict=questions_dict,
+            validation_state=validation_state,
+            max_stop_attempts=10
+        )
+        print(f"[Stop Hook] Multi-question stop hook enabled for {num_questions} question(s)")
 
         # Create PostToolUse hook for web tools (WebSearch/WebFetch date info)
         web_date_info_hook = None
@@ -1807,12 +1874,21 @@ If a tool call fails, try a different tool or fix the error (change the paramete
         # Create subagent definitions for the orchestrator
         subagents = create_forecasting_subagents()
 
-        # Build orchestrator system prompt with question details
-        question_details = self._build_forecast_prompt(question, output_dir, date_cutoff)
-        orchestrator_prompt = ORCHESTRATOR_SYSTEM_PROMPT_TEMPLATE.format(
-            question_details=question_details,
-            output_dir=str(output_dir),
-        )
+        # Build orchestrator system prompt based on question count
+        if num_questions == 1:
+            # Single question: use load_prompt for orchestrator
+            question_details = self._build_forecast_prompt(primary_question, output_dir, date_cutoff)
+            orchestrator_prompt = load_prompt("system", "orchestrator",
+                question_details=question_details,
+                output_dir=str(output_dir),
+            )
+        else:
+            # Multi-question: use _build_multi_forecast_prompt
+            orchestrator_prompt = self._build_multi_forecast_prompt(
+                questions=questions_dict,
+                output_dir=output_dir,
+                date_cutoff=date_cutoff,
+            )
 
         # Orchestrator needs ALL tools that subagents will use (SDK enforces at parent level)
         # Use self.allowed_tools which includes all search/file/MCP tools
@@ -1820,7 +1896,8 @@ If a tool call fails, try a different tool or fix the error (change the paramete
 
         options = ClaudeAgentOptions(
             allowed_tools=orchestrator_tools,
-            cwd=str(output_dir),
+            cwd=".",  # Project root for skill loading from .claude/skills/
+            add_dirs=[str(output_dir)],  # Grant access to research output directory
             permission_mode="acceptEdits",
             model=self.model if self.model != "opus" else None,  # Default to opus for orchestrator
             setting_sources=["project"],  # Load skills from .claude/skills/
@@ -1840,6 +1917,11 @@ If a tool call fails, try a different tool or fix the error (change the paramete
             }
         )
 
+        # Apply max_turns limit if set (forces agent to stop after N turns)
+        if self.max_turns is not None:
+            options.max_turns = self.max_turns
+            print(f"[Turn Limit] max_turns={self.max_turns} enforced")
+
         # Save orchestrator prompt for debugging
         if self.save_artifacts:
             (output_dir / "orchestrator_prompt.txt").write_text(orchestrator_prompt)
@@ -1850,15 +1932,31 @@ If a tool call fails, try a different tool or fix the error (change the paramete
         langsmith_run_id = None  # Capture inside loop before it's cleared
         langsmith_url = None  # Capture the full URL from RunTree.get_url()
 
-        # Initial kick-off message for orchestrator
-        kickoff_prompt = f"""Begin forecasting for the question. Your working directory is {output_dir}.
+        # Initial kick-off message for orchestrator (conditional based on question count)
+        if num_questions == 1:
+            kickoff_prompt = f"""Begin forecasting for the question. Save all research artifacts to: {output_dir}
 
 Launch your subagents now - remember to spawn 3+ in parallel!
 
 Start with research_agent + disconfirming_evidence_agent + analyst_agent all in parallel."""
+        else:
+            kickoff_prompt = f"""Begin forecasting for the {num_questions} questions. Save all research artifacts to: {output_dir}
+
+Research the topic ONCE (shared across all questions), then submit forecasts for each question_id.
+
+Start with research to understand the topic, then submit forecasts for: {list(questions_dict.keys())}"""
+
+        # Generate session ID for checkpoint support
+        # This allows monitor to save checkpoints from iteration 1 onwards
+        session_id = str(uuid.uuid4())
+
+        # Set session_id on monitor immediately (before any queries)
+        if monitor:
+            monitor.set_session_id(session_id)
+            print(f"[Session] Generated session_id={session_id[:8]}... for checkpointing")
 
         async with ClaudeSDKClient(options=options) as client:
-            await client.query(kickoff_prompt)
+            await client.query(kickoff_prompt, session_id=session_id)
             async for message in client.receive_response():
                 # Capture LangSmith run ID and URL early (before _parent_run_tree is cleared)
                 if langsmith_run_id is None and LANGSMITH_ENABLED:
@@ -1945,7 +2043,7 @@ Start with research_agent + disconfirming_evidence_agent + analyst_agent all in 
                         "DO NOT do more research. Just launch forecast_agent immediately to submit."
                     )
 
-                    await client.query(retry_prompt)
+                    await client.query(retry_prompt, session_id=session_id)
 
                     async for message in client.receive_response():
                         # Process messages same as main loop
@@ -2041,17 +2139,22 @@ Start with research_agent + disconfirming_evidence_agent + analyst_agent all in 
         # Validate that agent actually submitted a forecast
         # If agent failed (e.g., "Credit balance is too low"), don't default to 0.5
         # Valid submissions must have one of: probability (binary), percentiles (numeric), or options (multiple choice)
+        # Validate that agent submitted forecasts for ALL questions
         valid_keys = ["probability", "percentiles", "options"]
-        has_valid_submission = submission_result and any(key in submission_result for key in valid_keys)
-        if not has_valid_submission:
-            raise RuntimeError(
-                f"Agent did not submit a valid forecast. "
-                f"Submission result: {submission_result}. "
-                f"Expected one of: 'probability' (float 0-1 for binary questions), "
-                f"'percentiles' (dict with keys 1,5,10,20,25,30,40,50,60,70,75,80,90,95,99 for numeric questions), "
-                f"or 'options' (dict mapping option names to probabilities summing to 1.0 for multiple choice). "
-                f"Check agent output for errors (e.g., 'Credit balance is too low')."
-            )
+
+        for qid, q in questions_dict.items():
+            submission = submission_results.get(qid, {})
+            has_valid_submission = submission and any(key in submission for key in valid_keys)
+
+            if not has_valid_submission:
+                raise RuntimeError(
+                    f"Agent did not submit a valid forecast for question '{qid}'. "
+                    f"Submission result: {submission}. "
+                    f"Expected one of: 'probability' (float 0-1 for binary questions), "
+                    f"'percentiles' (dict with keys 1,5,10,20,25,30,40,50,60,70,75,80,90,95,99 for numeric questions), "
+                    f"or 'options' (dict mapping option names to probabilities summing to 1.0 for multiple choice). "
+                    f"Check agent output for errors (e.g., 'Credit balance is too low')."
+                )
 
         # Read detailed reasoning from forecast_report.md if it exists
         report_path = output_dir / "forecast_report.md"
@@ -2061,66 +2164,178 @@ Start with research_agent + disconfirming_evidence_agent + analyst_agent all in 
             # Fall back to full agent response
             detailed_reasoning = full_response
 
-        # Extract result from submission (validated above)
-        # For binary: use probability directly
-        # For numeric: use median (50th percentile) as representative value
-        # For multiple choice: use max probability option's probability
-        if "probability" in submission_result:
-            probability = submission_result["probability"]
-        elif "percentiles" in submission_result:
-            probability = submission_result["percentiles"].get("50", submission_result["percentiles"].get(50, 0.5))
-        elif "options" in submission_result:
-            probability = max(submission_result["options"].values()) if submission_result["options"] else 0.5
-        else:
-            probability = 0.5  # Fallback (shouldn't reach here due to validation above)
-        # Use reasoning_summary for brief version, but store detailed reasoning in metadata
-        reasoning = submission_result.get("reasoning_summary", detailed_reasoning[:2000])
-
         # Calculate elapsed time
         end_time = time.time()
         elapsed_seconds = end_time - start_time
 
-        # langsmith_url was captured from RunTree.get_url() inside the loop
-        # No need to build it manually - get_url() provides the correct format
+        # Build ForecastResult for each question
+        results = {}
 
-        # Build result
-        result = ForecastResult(
-            question_text=question.question_text,
-            question_url=question.page_url,
-            probability=probability,
-            reasoning=reasoning,
-            metadata={
-                "model": self.model,
-                "output_dir": str(output_dir),
-                "submission": submission_result,
-                "question_id": question.id_of_question,
-                "date_cutoff": date_cutoff.isoformat() if date_cutoff else None,
-                "detailed_reasoning": detailed_reasoning,  # Full forecast report
-                "elapsed_seconds": elapsed_seconds,
-                # Monitor iteration data for score progression charts
-                "iteration_count": monitor.iteration_count if monitor else 0,
-                "iteration_history": monitor.recent_forecasts if monitor else [],
-                "submission_history": monitor.submission_history if monitor else [],
-                # Monitor token usage (critique calls only)
-                "monitor_input_tokens": monitor.total_input_tokens if monitor else 0,
-                "monitor_output_tokens": monitor.total_output_tokens if monitor else 0,
-                # LangSmith trajectory link
-                "langsmith_run_id": langsmith_run_id,
-                "langsmith_url": langsmith_url,
-            }
-        )
+        for qid, q in questions_dict.items():
+            submission = submission_results[qid]
+
+            # Extract probability based on question type
+            if "probability" in submission:
+                probability = submission["probability"]
+            elif "percentiles" in submission:
+                probability = submission["percentiles"].get("50", submission["percentiles"].get(50, 0.5))
+            elif "options" in submission:
+                probability = max(submission["options"].values()) if submission["options"] else 0.5
+            else:
+                probability = 0.5  # Fallback
+
+            # Use reasoning_summary for brief version
+            reasoning = submission.get("reasoning_summary", detailed_reasoning[:2000])
+
+            results[qid] = ForecastResult(
+                question_text=q.question_text,
+                question_url=q.page_url,
+                probability=probability,
+                reasoning=reasoning,
+                metadata={
+                    "model": self.model,
+                    "output_dir": str(output_dir),
+                    "submission": submission,
+                    "question_id": q.id_of_question,
+                    "date_cutoff": date_cutoff.isoformat() if date_cutoff else None,
+                    "detailed_reasoning": detailed_reasoning,  # Full forecast report
+                    "elapsed_seconds": elapsed_seconds,
+                    # Monitor iteration data for score progression charts
+                    "iteration_count": monitor.iteration_count if monitor else 0,
+                    "iteration_history": monitor.recent_forecasts if monitor else [],
+                    "submission_history": monitor.submission_history if monitor else [],
+                    # Monitor token usage (critique calls only)
+                    "monitor_input_tokens": monitor.total_input_tokens if monitor else 0,
+                    "monitor_output_tokens": monitor.total_output_tokens if monitor else 0,
+                    # Full critique logs for report generation (per-iteration details)
+                    "critique_logs": monitor.critique_logs if monitor else [],
+                    # LangSmith trajectory link
+                    "langsmith_run_id": langsmith_run_id,
+                    "langsmith_url": langsmith_url,
+                }
+            )
 
         # Save full submission history from monitor (for debugging/analysis)
         if monitor:
             monitor.save_full_history()
+            # Save readable conversation logs for main agent and all subagents
+            # The session_id should be available from ResultMessage captured in the loop
+            saved_logs = monitor.save_conversation_logs()
+            if saved_logs:
+                print(f"[Conversation Logs] Saved {len(saved_logs)} agent logs to {output_dir / 'conversation_logs'}")
+            # Save monitor critique logs (full input/output per iteration)
+            saved_monitor_logs = monitor.save_monitor_logs()
+            if saved_monitor_logs:
+                print(f"[Monitor Logs] Saved {len(saved_monitor_logs)} critique logs to {output_dir / 'monitor_logs'}")
 
-        # Save final result
+        # Save final results
         if self.save_artifacts:
-            (output_dir / "result.json").write_text(
-                json.dumps(result.to_dict(), indent=2)
+            results_dict = {qid: r.to_dict() for qid, r in results.items()}
+            (output_dir / "results.json").write_text(
+                json.dumps(results_dict, indent=2)
             )
 
-        return result
+        # Return based on input type
+        if is_single_question:
+            # Input was single question - return single ForecastResult
+            return results[list(results.keys())[0]]
+        else:
+            # Input was dict - return dict of results
+            return results
+
+    @traceable(name="forecaster_agent_multi")
+    async def run_multi(
+        self,
+        questions: Dict[str, MetaculusQuestion],
+        use_date_cutoff: bool = False,
+        dry_run: bool = False,
+    ) -> Dict[str, ForecastResult]:
+        """
+        DEPRECATED: Use run() instead, which now handles both single and multiple questions.
+
+        This method is maintained for backwards compatibility and simply delegates to run().
+
+        Args:
+            questions: Dict mapping question_id to MetaculusQuestion
+            use_date_cutoff: If True, filter searches to before question.published_time
+            dry_run: If True, skip API submission
+
+        Returns:
+            Dict mapping question_id to ForecastResult
+        """
+        import warnings
+        warnings.warn(
+            "run_multi() is deprecated. Use run() instead, which now handles both single and multiple questions.",
+            DeprecationWarning,
+            stacklevel=2
+        )
+
+        # Delegate to unified run() method
+        return await self.run(
+            question=questions,
+            use_date_cutoff=use_date_cutoff,
+            metaculus_client=None,  # run_multi didn't support this
+            dry_run=dry_run,
+        )
+
+    def _build_multi_forecast_prompt(
+        self,
+        questions: Dict[str, MetaculusQuestion],
+        output_dir: Path,
+        date_cutoff: Optional[datetime] = None
+    ) -> str:
+        """Build prompt for multi-question forecasting."""
+        today = datetime.now().strftime("%Y-%m-%d")
+
+        # Build questions section with full details (type, bounds, etc.)
+        questions_section = []
+        for qid, q in questions.items():
+            question_details = self._format_question_details(q)
+            questions_section.append(f"### Question ID: `{qid}`\n{question_details}\n")
+
+        questions_text = "\n".join(questions_section)
+
+        # Build date cutoff section
+        if date_cutoff:
+            date_section = f"""## CRITICAL: Date Cutoff for Backtesting
+**Date Cutoff**: {date_cutoff.strftime('%B %d, %Y')}
+
+This is a **backtesting scenario**. Forecast as if today were {date_cutoff.strftime('%B %d, %Y')}.
+Ignore any information published after this date.
+"""
+        else:
+            date_section = ""
+
+        return f"""# Multi-Question Forecasting Task
+
+## Workspace
+You are working in: `{output_dir}`
+
+{date_section}## Questions to Forecast
+
+You have **{len(questions)} questions** to forecast. They are related to the same topic.
+
+{questions_text}
+
+## Today's Date
+{today}
+
+## Your Task
+
+1. **Research ONCE**: Do your research for the overall topic. This research applies to ALL questions.
+
+2. **Submit forecasts**: Call `mcp__forecaster__submit_forecast` for EACH question:
+   - `question_id`: Which question (one of: {list(questions.keys())})
+   - For **Binary** questions: `probability` (0.01 to 0.99)
+   - For **Numeric** questions: `median` (your point estimate within the bounds)
+   - `reasoning_summary`: Brief explanation
+
+3. **Complete all {len(questions)} forecasts** before finishing.
+
+**IMPORTANT**: You must call submit_forecast {len(questions)} times - once for each question_id.
+Check each question's **Type** above to know whether to use `probability` or `median`.
+
+Begin your research now."""
 
     def _build_forecast_prompt(
         self,

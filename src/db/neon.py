@@ -8,6 +8,10 @@ Saves each critique_trajectory() call with:
 - LangSmith run ID/URL for linking
 - Forecaster agent tools
 - Performance metrics
+
+Supports dev/prod stages via STAGE environment variable:
+- STAGE=dev (default): Uses tables with _dev suffix
+- STAGE=prod: Uses production tables
 """
 
 import json
@@ -19,18 +23,32 @@ from typing import Any, Dict, List, Optional
 _pool = None
 
 
+def get_stage() -> str:
+    """Get the current stage (dev or prod). Defaults to dev."""
+    return os.getenv("STAGE", "dev").lower()
+
+
+def get_table_name(base_name: str) -> str:
+    """Get the table name with stage suffix for dev, or plain name for prod."""
+    stage = get_stage()
+    if stage == "prod":
+        return base_name
+    return f"{base_name}_dev"
+
+
 async def get_db_pool():
     """Get or create the database connection pool."""
     global _pool
     if _pool is None:
         try:
             import asyncpg
+            stage = get_stage()
             database_url = os.getenv("DATABASE_URL")
             if not database_url:
                 print("[DB] DATABASE_URL not set - monitor calls will not be saved")
                 return None
             _pool = await asyncpg.create_pool(database_url, min_size=1, max_size=5)
-            print("[DB] Connected to Neon database")
+            print(f"[DB] Connected to Neon database (stage={stage}, tables use {'_dev suffix' if stage == 'dev' else 'prod names'})")
         except Exception as e:
             print(f"[DB] Failed to connect: {e}")
             return None
@@ -95,10 +113,11 @@ async def save_monitor_call(
             langsmith_url = f"https://smith.langchain.com/public/{langsmith_run_id}/r"
 
     try:
+        table = get_table_name("monitor_calls")
         async with pool.acquire() as conn:
             row = await conn.fetchrow(
-                """
-                INSERT INTO monitor_calls (
+                f"""
+                INSERT INTO {table} (
                     question_id, question_text,
                     model, system_message, user_message, output_critique,
                     forecaster_agent_tools,
@@ -230,10 +249,11 @@ async def save_session_checkpoint(
         return None
 
     try:
+        table = get_table_name("session_checkpoints")
         async with pool.acquire() as conn:
             row = await conn.fetchrow(
-                """
-                INSERT INTO session_checkpoints (
+                f"""
+                INSERT INTO {table} (
                     session_id, iteration, timestamp,
                     question_id, forecast,
                     main_conversation_jsonl, subagent_jsonls
@@ -276,12 +296,13 @@ async def load_session_checkpoint(
         return None
 
     try:
+        table = get_table_name("session_checkpoints")
         async with pool.acquire() as conn:
             row = await conn.fetchrow(
-                """
+                f"""
                 SELECT session_id, iteration, timestamp, question_id, forecast,
                        main_conversation_jsonl, subagent_jsonls
-                FROM session_checkpoints
+                FROM {table}
                 WHERE session_id = $1 AND iteration = $2
                 """,
                 session_id,
@@ -317,11 +338,12 @@ async def list_checkpoints_for_question(
         return []
 
     try:
+        table = get_table_name("session_checkpoints")
         async with pool.acquire() as conn:
             rows = await conn.fetch(
-                """
+                f"""
                 SELECT session_id, iteration, timestamp, question_id, forecast, created_at
-                FROM session_checkpoints
+                FROM {table}
                 WHERE question_id = $1
                 ORDER BY iteration ASC
                 """,
@@ -343,17 +365,100 @@ async def list_checkpoints_for_question(
         return []
 
 
+def get_create_table_sql() -> str:
+    """Get the CREATE TABLE SQL with proper table name for current stage."""
+    table = get_table_name("monitor_calls")
+    return f"""
+CREATE TABLE IF NOT EXISTS {table} (
+    id SERIAL PRIMARY KEY,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+
+    -- Question context
+    question_id INTEGER,
+    question_text TEXT,
+
+    -- Monitor call data
+    model TEXT NOT NULL,
+    system_message TEXT,
+    user_message TEXT,
+    output_critique TEXT,
+
+    -- Tools available to the forecaster agent
+    forecaster_agent_tools JSONB,
+
+    -- LangSmith linking
+    langsmith_run_id TEXT,
+    langsmith_url TEXT,
+
+    -- Iteration tracking
+    iteration_number INTEGER,
+    proposed_forecast JSONB,
+
+    -- Performance metrics
+    duration_ms INTEGER,
+    input_tokens INTEGER,
+    output_tokens INTEGER
+);
+
+-- Index for querying by question
+CREATE INDEX IF NOT EXISTS idx_{table}_question_id ON {table}(question_id);
+
+-- Index for querying by time
+CREATE INDEX IF NOT EXISTS idx_{table}_created_at ON {table}(created_at);
+"""
+
+
+def get_create_checkpoints_table_sql() -> str:
+    """Get the CREATE TABLE SQL for checkpoints with proper table name for current stage."""
+    table = get_table_name("session_checkpoints")
+    return f"""
+CREATE TABLE IF NOT EXISTS {table} (
+    id SERIAL PRIMARY KEY,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+
+    -- Session identification
+    session_id TEXT NOT NULL,
+    iteration INTEGER NOT NULL,
+    timestamp TIMESTAMPTZ NOT NULL,
+
+    -- Question context
+    question_id INTEGER NOT NULL,
+    forecast JSONB NOT NULL,
+
+    -- Full conversation content (for replay)
+    main_conversation_jsonl TEXT NOT NULL,
+    subagent_jsonls JSONB NOT NULL,  -- {{agentId: jsonl_content}}
+
+    -- Ensure unique session_id + iteration
+    UNIQUE(session_id, iteration)
+);
+
+-- Index for querying by question
+CREATE INDEX IF NOT EXISTS idx_{table}_question ON {table}(question_id);
+
+-- Index for querying by session
+CREATE INDEX IF NOT EXISTS idx_{table}_session ON {table}(session_id);
+
+-- Index for querying by time
+CREATE INDEX IF NOT EXISTS idx_{table}_created_at ON {table}(created_at);
+"""
+
+
 async def init_db():
     """Initialize the database schema (run once)."""
     pool = await get_db_pool()
     if not pool:
         return False
 
+    stage = get_stage()
+    monitor_table = get_table_name("monitor_calls")
+    checkpoints_table = get_table_name("session_checkpoints")
+
     try:
         async with pool.acquire() as conn:
-            await conn.execute(CREATE_TABLE_SQL)
-            await conn.execute(CREATE_CHECKPOINTS_TABLE_SQL)
-            print("[DB] Schema initialized (monitor_calls + session_checkpoints)")
+            await conn.execute(get_create_table_sql())
+            await conn.execute(get_create_checkpoints_table_sql())
+            print(f"[DB] Schema initialized for stage={stage} ({monitor_table} + {checkpoints_table})")
             return True
     except Exception as e:
         print(f"[DB] Failed to initialize schema: {e}")

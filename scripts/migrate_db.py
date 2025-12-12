@@ -4,6 +4,10 @@ Migrate the Neon database schema to add new columns.
 
 Run to update existing monitor_calls table:
     python scripts/migrate_db.py
+
+Uses STAGE environment variable to determine which table to migrate:
+    STAGE=dev  -> monitor_calls_dev (default)
+    STAGE=prod -> monitor_calls
 """
 
 import asyncio
@@ -21,7 +25,9 @@ except ImportError:
     pass
 
 
-MIGRATION_SQL = """
+def get_migration_sql(table_name: str) -> str:
+    """Get migration SQL with proper table name."""
+    return f"""
 -- Add new columns if they don't exist
 -- Note: This will fail silently if columns already exist
 
@@ -29,34 +35,37 @@ DO $$
 BEGIN
     -- Add system_message column
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                   WHERE table_name='monitor_calls' AND column_name='system_message') THEN
-        ALTER TABLE monitor_calls ADD COLUMN system_message TEXT;
+                   WHERE table_name='{table_name}' AND column_name='system_message') THEN
+        ALTER TABLE {table_name} ADD COLUMN system_message TEXT;
     END IF;
 
     -- Add user_message column
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                   WHERE table_name='monitor_calls' AND column_name='user_message') THEN
-        ALTER TABLE monitor_calls ADD COLUMN user_message TEXT;
+                   WHERE table_name='{table_name}' AND column_name='user_message') THEN
+        ALTER TABLE {table_name} ADD COLUMN user_message TEXT;
     END IF;
 
     -- Add forecaster_agent_tools column
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                   WHERE table_name='monitor_calls' AND column_name='forecaster_agent_tools') THEN
-        ALTER TABLE monitor_calls ADD COLUMN forecaster_agent_tools JSONB;
+                   WHERE table_name='{table_name}' AND column_name='forecaster_agent_tools') THEN
+        ALTER TABLE {table_name} ADD COLUMN forecaster_agent_tools JSONB;
     END IF;
 END $$;
 
 -- Drop old columns if they exist (optional - uncomment if you want to clean up)
--- ALTER TABLE monitor_calls DROP COLUMN IF EXISTS input_messages;
--- ALTER TABLE monitor_calls DROP COLUMN IF EXISTS available_tools;
+-- ALTER TABLE {table_name} DROP COLUMN IF EXISTS input_messages;
+-- ALTER TABLE {table_name} DROP COLUMN IF EXISTS available_tools;
 """
 
 
 async def main():
     """Run the migration."""
-    from src.db.neon import get_db_pool, close_db_pool
+    from src.db.neon import get_db_pool, close_db_pool, get_stage, get_table_name
 
-    print("Running database migration...")
+    stage = get_stage()
+    table_name = get_table_name("monitor_calls")
+
+    print(f"Running database migration for stage={stage} (table: {table_name})...")
 
     pool = await get_db_pool()
     if not pool:
@@ -65,17 +74,17 @@ async def main():
 
     try:
         async with pool.acquire() as conn:
-            await conn.execute(MIGRATION_SQL)
+            await conn.execute(get_migration_sql(table_name))
             print("Migration completed successfully!")
 
             # Show current columns
             columns = await conn.fetch("""
                 SELECT column_name, data_type
                 FROM information_schema.columns
-                WHERE table_name = 'monitor_calls'
+                WHERE table_name = $1
                 ORDER BY ordinal_position
-            """)
-            print("\nCurrent table columns:")
+            """, table_name)
+            print(f"\nCurrent {table_name} columns:")
             for col in columns:
                 print(f"  - {col['column_name']}: {col['data_type']}")
 

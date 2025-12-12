@@ -21,9 +21,9 @@ Usage:
     python test_forecast.py --tournament minibench-2025-11-24  # Specific tournament
     python test_forecast.py --graph                      # Save comparison graph
 """
-# python test_forecast.py -n 10 --model openrouter/deepseek/deepseek-v3.2 --graph
-# python test_forecast.py -n 1 --model openrouter/openai/gpt-oss-120b --graph
-# python test_forecast.py -n 1 --model haiku --graph --max-turns 2
+# fastest
+# python test_forecast.py -n 1 --model haiku --graph --max-turns 1 --max-monitor-retries 1 --checkpoint
+
 # python test_forecast.py -n 10 --model haiku --graph --monitor claude-opus-4-5-20251101
 # python test_forecast.py -n 1 --model haiku --graph --monitor claude-opus-4-5-20251101
 # python test_forecast.py -n 10 --model sonnet --graph --monitor claude-opus-4-5-20251101
@@ -873,6 +873,338 @@ def score_community_prediction(question: MetaculusQuestion) -> Optional[float]:
 
 
 # =============================================================================
+# Artifact Copying (conversation logs, checkpoints)
+# =============================================================================
+
+def _copy_agent_artifacts_to_scores(
+    agent_output_dir: Path,
+    scores_dir: Path,
+    question_id: int,
+    qtype: str,
+) -> None:
+    """
+    Copy conversation logs, monitor logs, and checkpoints from agent output to scores folder.
+
+    Creates a subfolder for each question with:
+    - conversation_logs/ (main_agent.md, subagent_*.md)
+    - monitor_logs/ (iter_01_critique.md, iter_02_critique.md, ...)
+    - checkpoints/ (if any were saved)
+
+    Args:
+        agent_output_dir: The agent's research/questions/<slug>/<timestamp> folder
+        scores_dir: The scores/<timestamp>_agent-*_monitor-* folder
+        question_id: Question ID for naming
+        qtype: Question type (binary, numeric, multiple_choice)
+    """
+    import shutil
+
+    # Create question-specific folder in scores
+    question_folder = scores_dir / f"q{question_id}_{qtype}"
+    question_folder.mkdir(parents=True, exist_ok=True)
+
+    # Copy conversation_logs if they exist
+    conv_logs_src = agent_output_dir / "conversation_logs"
+    if conv_logs_src.exists():
+        conv_logs_dst = question_folder / "conversation_logs"
+        if conv_logs_dst.exists():
+            shutil.rmtree(conv_logs_dst)
+        shutil.copytree(conv_logs_src, conv_logs_dst)
+        print(f"  📝 Copied conversation logs to {conv_logs_dst}")
+
+    # Copy monitor_logs if they exist
+    monitor_logs_src = agent_output_dir / "monitor_logs"
+    if monitor_logs_src.exists():
+        monitor_logs_dst = question_folder / "monitor_logs"
+        if monitor_logs_dst.exists():
+            shutil.rmtree(monitor_logs_dst)
+        shutil.copytree(monitor_logs_src, monitor_logs_dst)
+        print(f"  🔍 Copied monitor logs to {monitor_logs_dst}")
+
+    # Copy checkpoints if they exist
+    checkpoints_src = agent_output_dir / "checkpoints"
+    if checkpoints_src.exists():
+        checkpoints_dst = question_folder / "checkpoints"
+        if checkpoints_dst.exists():
+            shutil.rmtree(checkpoints_dst)
+        shutil.copytree(checkpoints_src, checkpoints_dst)
+        print(f"  📸 Copied checkpoints to {checkpoints_dst}")
+
+    # Also copy key files for quick reference
+    for filename in ["result.json", "forecast_report.md", "submission.json"]:
+        src = agent_output_dir / filename
+        if src.exists():
+            dst = question_folder / filename
+            shutil.copy(src, dst)
+
+
+# =============================================================================
+# Report Generation
+# =============================================================================
+
+def _generate_question_report(
+    scores_dir: Path,
+    question_id: int,
+    qtype: str,
+    question_text: str,
+    resolution_string: str,
+    result: EvaluationResult,
+    agent_output_dir: Optional[str],
+    critique_logs: list[dict],
+    langsmith_url: Optional[str],
+) -> Path:
+    """
+    Generate report.md with all links and monitor iteration table.
+
+    Args:
+        scores_dir: The scores/<timestamp>_agent-*_monitor-* folder
+        question_id: Question ID
+        qtype: Question type (binary, numeric, multiple_choice)
+        question_text: The question text
+        resolution_string: Resolution as string
+        result: EvaluationResult with scores
+        agent_output_dir: Path to agent's research folder
+        critique_logs: List of critique log dicts from monitor
+        langsmith_url: Optional LangSmith trajectory URL
+
+    Returns:
+        Path to the generated report.md
+    """
+    question_folder = scores_dir / f"q{question_id}_{qtype}"
+    question_folder.mkdir(parents=True, exist_ok=True)
+
+    # Calculate score difference
+    score_diff = (result.bot_score or 0) - (result.community_score or 0)
+
+    # Build monitor iterations table
+    iter_rows = []
+    total_in_tokens = 0
+    total_out_tokens = 0
+    total_time = 0.0
+
+    for log in critique_logs:
+        # Extract prediction value for display
+        pred_display = "N/A"
+        forecast = log.get("proposed_forecast", {})
+        if "probability" in forecast:
+            pred_display = f"{forecast['probability']:.1%}"
+        elif "percentiles" in forecast:
+            pcts = forecast["percentiles"]
+            if isinstance(pcts, str):
+                try:
+                    pcts = json.loads(pcts)
+                except:
+                    pcts = {}
+            median = pcts.get("50") or pcts.get(50)
+            if median is not None:
+                pred_display = f"{float(median):.2f}"
+        elif "options" in forecast:
+            opts = forecast["options"]
+            if isinstance(opts, str):
+                try:
+                    opts = json.loads(opts)
+                except:
+                    opts = {}
+            if opts:
+                top_opt = max(opts, key=opts.get)
+                pred_display = f"{top_opt[:10]}({opts[top_opt]:.0%})"
+
+        in_toks = log.get("input_tokens", 0)
+        out_toks = log.get("output_tokens", 0)
+        duration = log.get("duration_seconds", 0)
+
+        total_in_tokens += in_toks
+        total_out_tokens += out_toks
+        total_time += duration
+
+        iter_num = log.get("iteration", 0)
+        decision = log.get("decision", "UNKNOWN")
+        iter_rows.append(
+            f"| {iter_num} | {pred_display} | {decision} | {in_toks:,} / {out_toks:,} | "
+            f"{duration:.1f} | [Details](monitor_logs/iter_{iter_num:02d}_critique.md) |"
+        )
+
+    # Build links section
+    links = []
+    if langsmith_url:
+        links.append(f"- [LangSmith Trajectory]({langsmith_url})")
+    if agent_output_dir:
+        links.append(f"- [Research Folder]({agent_output_dir})")
+
+    # Build conversation logs section - use local paths (copied to scores folder)
+    conv_logs_section = ""
+    conv_logs_local = question_folder / "conversation_logs"
+    if conv_logs_local.exists():
+        conv_files = sorted(conv_logs_local.glob("*.md"))
+        if conv_files:
+            conv_logs_section = "\n## Conversation Logs\n"
+            for f in conv_files:
+                conv_logs_section += f"- [{f.stem}](conversation_logs/{f.name})\n"
+    elif agent_output_dir:
+        # Fallback to research folder if not copied yet
+        conv_logs_dir = Path(agent_output_dir) / "conversation_logs"
+        if conv_logs_dir.exists():
+            conv_files = sorted(conv_logs_dir.glob("*.md"))
+            if conv_files:
+                conv_logs_section = "\n## Conversation Logs (in research folder)\n"
+                for f in conv_files:
+                    conv_logs_section += f"- [{f.stem}]({f})\n"
+
+    # Build monitor logs section - use local paths (copied to scores folder)
+    monitor_logs_section = ""
+    monitor_logs_local = question_folder / "monitor_logs"
+    if monitor_logs_local.exists():
+        monitor_files = sorted(monitor_logs_local.glob("iter_*.md"))
+        if monitor_files:
+            monitor_logs_section = "\n## Monitor Critique Logs\n"
+            for f in monitor_files:
+                monitor_logs_section += f"- [{f.stem}](monitor_logs/{f.name})\n"
+    elif agent_output_dir:
+        # Fallback to research folder if not copied yet
+        monitor_logs_dir = Path(agent_output_dir) / "monitor_logs"
+        if monitor_logs_dir.exists():
+            monitor_files = sorted(monitor_logs_dir.glob("iter_*.md"))
+            if monitor_files:
+                monitor_logs_section = "\n## Monitor Critique Logs (in research folder)\n"
+                for f in monitor_files:
+                    monitor_logs_section += f"- [{f.stem}]({f})\n"
+
+    # Build checkpoints section - use local paths (copied to scores folder)
+    checkpoints_section = ""
+    checkpoints_local = question_folder / "checkpoints"
+    if checkpoints_local.exists():
+        checkpoint_dirs = sorted(checkpoints_local.glob("iter_*"))
+        if checkpoint_dirs:
+            checkpoints_section = "\n## Checkpoints\n"
+            for d in checkpoint_dirs:
+                checkpoints_section += f"- [{d.name}](checkpoints/{d.name})\n"
+    elif agent_output_dir:
+        # Fallback to research folder if not copied yet
+        checkpoints_dir = Path(agent_output_dir) / "checkpoints"
+        if checkpoints_dir.exists():
+            checkpoint_dirs = sorted(checkpoints_dir.glob("iter_*"))
+            if checkpoint_dirs:
+                checkpoints_section = "\n## Checkpoints (in research folder)\n"
+                for d in checkpoint_dirs:
+                    checkpoints_section += f"- [{d.name}]({d})\n"
+
+    # Format bot prediction
+    bot_pred_str = str(result.bot_prediction) if result.bot_prediction is not None else "N/A"
+    if qtype == "binary" and isinstance(result.bot_prediction, float):
+        bot_pred_str = f"{result.bot_prediction:.1%}"
+    elif qtype == "numeric" and isinstance(result.bot_prediction, float):
+        bot_pred_str = f"{result.bot_prediction:.2f}"
+
+    # Pre-format scores (can't use conditionals with format specifiers in f-strings)
+    bot_score_str = f"{result.bot_score:.1f}" if result.bot_score is not None else "N/A"
+    community_score_str = f"{result.community_score:.1f}" if result.community_score is not None else "N/A"
+    score_diff_str = f"{score_diff:+.1f}"
+
+    report = f"""# Question {question_id} - {qtype.title()}
+
+**Question:** {question_text}
+**Resolution:** {resolution_string}
+**Bot Prediction:** {bot_pred_str}
+**Bot Score:** {bot_score_str}
+**Community Score:** {community_score_str}
+**Score Diff:** {score_diff_str}
+
+## Links
+{chr(10).join(links) if links else '(No links available)'}
+{conv_logs_section}
+{monitor_logs_section}
+{checkpoints_section}
+## Monitor Iterations
+| Iter | Prediction | Decision | Tokens (in/out) | Time (s) | Details |
+|------|------------|----------|-----------------|----------|---------|
+{chr(10).join(iter_rows) if iter_rows else '| - | - | - | - | - | No iterations |'}
+
+**Total Monitor Tokens:** {total_in_tokens:,} in / {total_out_tokens:,} out
+**Total Monitor Time:** {total_time:.1f}s
+**Forecast Time:** {result.forecast_time_seconds:.1f}s
+"""
+    report_path = question_folder / "report.md"
+    report_path.write_text(report)
+    return report_path
+
+
+def _generate_evaluation_readme(
+    scores_dir: Path,
+    results: list[EvaluationResult],
+    model: str,
+    monitor_model: str,
+    timestamp: str,
+) -> Path:
+    """
+    Generate README.md with evaluation summary.
+
+    Args:
+        scores_dir: The scores/<timestamp>_agent-*_monitor-* folder
+        results: List of EvaluationResult objects
+        model: Agent model name
+        monitor_model: Monitor model name
+        timestamp: Evaluation timestamp string
+
+    Returns:
+        Path to the generated README.md
+    """
+    # Calculate totals
+    total_bot_score = sum(r.bot_score or 0 for r in results if r.bot_score is not None)
+    total_community_score = sum(r.community_score or 0 for r in results if r.community_score is not None)
+    total_diff = total_bot_score - total_community_score
+
+    # Build summary table
+    rows = []
+    for r in results:
+        status = "✅" if (r.bot_score or 0) > (r.community_score or 0) else "❌"
+        diff = (r.bot_score or 0) - (r.community_score or 0)
+
+        # Format tokens
+        total_toks = r.monitor_input_tokens + r.monitor_output_tokens
+        if total_toks > 1000:
+            toks_str = f"{total_toks/1000:.1f}k"
+        else:
+            toks_str = str(total_toks)
+
+        # Pre-format scores (can't use conditionals with format specifiers in f-strings)
+        bot_score_str = f"{r.bot_score:.1f}" if r.bot_score is not None else "N/A"
+        cp_score_str = f"{r.community_score:.1f}" if r.community_score is not None else "N/A"
+        diff_str = f"{diff:+.1f}"
+
+        rows.append(
+            f"| [{r.question_id}](q{r.question_id}_{r.question_type}/) | {r.question_type[:3]} | "
+            f"{bot_score_str} | {cp_score_str} | {diff_str} | {r.iteration_count} | {toks_str} | "
+            f"{r.forecast_time_seconds:.0f}s | {status} |"
+        )
+
+    readme = f"""# Evaluation Run: {timestamp}
+
+**Agent Model:** {model}
+**Monitor Model:** {monitor_model}
+**Questions:** {len(results)}
+**Total Score Diff:** {total_diff:+.1f} vs community
+
+## Summary
+| Q# | Type | Bot | CP | Diff | Iters | Tokens | Time | Status |
+|----|------|-----|-----|------|-------|--------|------|--------|
+{chr(10).join(rows)}
+
+## Replay from Checkpoint
+```bash
+python replay_checkpoint.py \\
+    --checkpoint-dir research/questions/<slug>/checkpoints/iter_1 \\
+    --prompt-variant adversarial
+```
+
+## Charts
+- [Bar Comparison](bar_comparison.png)
+- [Aggregate Progression](aggregate_progression.png)
+"""
+    readme_path = scores_dir / "README.md"
+    readme_path.write_text(readme)
+    return readme_path
+
+
+# =============================================================================
 # Evaluation Loop
 # =============================================================================
 
@@ -1011,6 +1343,15 @@ async def evaluate_single_question(
         # Get agent's output directory for linking in per-question log
         agent_output_dir = result.metadata.get("output_dir") if result.metadata else None
 
+        # Copy conversation logs and checkpoints to scores folder if log_dir is set
+        if log_dir and agent_output_dir:
+            _copy_agent_artifacts_to_scores(
+                agent_output_dir=Path(agent_output_dir),
+                scores_dir=log_dir,
+                question_id=question_id,
+                qtype=qtype,
+            )
+
         # Extract monitor iteration data
         iteration_count = result.metadata.get("iteration_count", 0) if result.metadata else 0
         iteration_history = result.metadata.get("iteration_history", []) if result.metadata else []
@@ -1083,7 +1424,10 @@ async def evaluate_single_question(
                 question_log_buffer.write(f"Agent Output Dir: {agent_output_dir}\n")
             question_log_buffer.write(f"Elapsed Time: {time.time() - start_time:.1f}s\n")
 
-            log_path = log_dir / f"q{question_id}_{qtype}_log.txt"
+            # Save log inside question folder (created by _copy_agent_artifacts_to_scores)
+            question_folder = log_dir / f"q{question_id}_{qtype}"
+            question_folder.mkdir(parents=True, exist_ok=True)
+            log_path = question_folder / "log.txt"
             log_path.write_text(question_log_buffer.getvalue())
             log_file_str = str(log_path)
         else:
@@ -1093,7 +1437,11 @@ async def evaluate_single_question(
         monitor_in_toks = result.metadata.get('monitor_input_tokens', 0) if result else 0
         monitor_out_toks = result.metadata.get('monitor_output_tokens', 0) if result else 0
 
-        return EvaluationResult(
+        # Extract critique logs for report generation
+        critique_logs = result.metadata.get('critique_logs', []) if result.metadata else []
+
+        # Build the EvaluationResult first (needed for report generation)
+        eval_result = EvaluationResult(
             question_id=question.id_of_question or 0,
             question_url=question.page_url or "",
             question_type=qtype,
@@ -1115,6 +1463,26 @@ async def evaluate_single_question(
             langsmith_url=langsmith_url,
         )
 
+        # Generate question report with links and monitor iteration table
+        if log_dir:
+            try:
+                report_path = _generate_question_report(
+                    scores_dir=log_dir,
+                    question_id=question_id,
+                    qtype=qtype,
+                    question_text=question.question_text,
+                    resolution_string=question.resolution_string or "",
+                    result=eval_result,
+                    agent_output_dir=agent_output_dir,
+                    critique_logs=critique_logs,
+                    langsmith_url=langsmith_url,
+                )
+                log_print(f"  📄 Generated report: {report_path}")
+            except Exception as e:
+                log_print(f"  Warning: Failed to generate question report: {e}")
+
+        return eval_result
+
     except Exception as e:
         log_print(f"  ERROR: {e}")
         import traceback
@@ -1132,7 +1500,9 @@ async def evaluate_single_question(
 
         # Save per-question log file even on error
         if log_dir and question_log_buffer:
-            log_path = log_dir / f"q{question_id}_{qtype}_ERROR_log.txt"
+            question_folder = log_dir / f"q{question_id}_{qtype}"
+            question_folder.mkdir(parents=True, exist_ok=True)
+            log_path = question_folder / "ERROR_log.txt"
             log_path.write_text(question_log_buffer.getvalue())
 
         return EvaluationResult(
@@ -1159,6 +1529,9 @@ async def run_evaluation(
     log_dir: Optional[Path] = None,
     max_turns: Optional[int] = None,
     search_mode: str = "websearch",
+    checkpoint_enabled: bool = False,
+    checkpoint_to_db: bool = False,
+    max_monitor_retries: int = 5,
 ) -> EvaluationResults:
     """
     Run full evaluation with scoring comparison.
@@ -1179,6 +1552,9 @@ async def run_evaluation(
         log_dir: Optional directory to save per-question log files
         max_turns: Maximum conversation turns before forcing submission
         search_mode: Search tool mode - "websearch" (default) or "mcp"
+        checkpoint_enabled: Enable session checkpointing at each monitor iteration
+        checkpoint_to_db: Also save checkpoints to database
+        max_monitor_retries: Maximum monitor iterations before auto-approving (default: 5)
 
     Returns:
         EvaluationResults with scores and comparison
@@ -1213,7 +1589,14 @@ async def run_evaluation(
 
     # Create tasks for parallel evaluation
     async def evaluate_with_index(idx: int, question: MetaculusQuestion) -> EvaluationResult:
-        agent = ForecasterAgent(model=model, monitor_model=monitor_model, max_turns=max_turns)
+        agent = ForecasterAgent(
+            model=model,
+            monitor_model=monitor_model,
+            max_turns=max_turns,
+            checkpoint_enabled=checkpoint_enabled,
+            checkpoint_to_db=checkpoint_to_db,
+            monitor_max_iterations=max_monitor_retries,
+        )
         return await evaluate_single_question(question, agent, idx, len(questions), log_dir=log_dir)
 
     # Run all evaluations in parallel
@@ -1233,6 +1616,22 @@ async def run_evaluation(
         results=results,
         total_time_seconds=total_time,
     )
+
+    # Generate evaluation README with summary table
+    if log_dir:
+        try:
+            # Extract timestamp from log_dir name (e.g., "2025-12-11_10-41-59_agent-haiku_monitor-opus")
+            timestamp = log_dir.name.split("_agent-")[0] if "_agent-" in log_dir.name else datetime.now().strftime("%Y-%m-%d %H:%M")
+            readme_path = _generate_evaluation_readme(
+                scores_dir=log_dir,
+                results=results,
+                model=model,
+                monitor_model=monitor_model,
+                timestamp=timestamp,
+            )
+            print(f"\n📋 Generated evaluation README: {readme_path}")
+        except Exception as e:
+            print(f"\nWarning: Failed to generate evaluation README: {e}")
 
     return eval_results
 
@@ -1435,8 +1834,10 @@ def plot_iteration_progression(
 
     plt.tight_layout()
 
-    # Save
-    output_path = output_dir / f"q{result.question_id}_progression.png"
+    # Save inside question folder
+    question_folder = output_dir / f"q{result.question_id}_{result.question_type}"
+    question_folder.mkdir(parents=True, exist_ok=True)
+    output_path = question_folder / "progression.png"
     plt.savefig(output_path, dpi=150, bbox_inches='tight')
     plt.close()
 
@@ -1787,6 +2188,22 @@ async def main():
         default="websearch",
         help="Search tool mode: 'websearch' (default, uses built-in WebSearch tool) or 'mcp' (uses AskNews/Perplexity/Exa MCP tools)"
     )
+    parser.add_argument(
+        "--checkpoint",
+        action="store_true",
+        help="Enable session checkpointing at each monitor iteration (saves to local files)"
+    )
+    parser.add_argument(
+        "--checkpoint-db",
+        action="store_true",
+        help="Also save checkpoints to database for cross-machine access (implies --checkpoint)"
+    )
+    parser.add_argument(
+        "--max-monitor-retries",
+        type=int,
+        default=5,
+        help="Maximum monitor critique iterations before auto-approving (default: 5)"
+    )
     args = parser.parse_args()
 
     # Auto-detect OpenRouter models and start proxy if needed
@@ -1832,12 +2249,16 @@ async def main():
         agent_model_safe = args.model.replace("/", "_")
         monitor_model_safe = args.monitor.replace("/", "_")
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        output_dir = Path("scores") / f"{timestamp}_agent-{agent_model_safe}_monitor-{monitor_model_safe}"
+        output_dir = Path("scores") / "forecaster" / f"{timestamp}_agent-{agent_model_safe}_monitor-{monitor_model_safe}"
         output_dir.mkdir(parents=True, exist_ok=True)
         # Start capturing all stdout to file
         tee_logger = TeeLogger(output_dir / "evaluation_log.txt")
         tee_logger.start()
         print(f"Logging output to: {output_dir / 'evaluation_log.txt'}")
+
+    # Determine checkpoint settings (--checkpoint-db implies --checkpoint)
+    checkpoint_enabled = args.checkpoint or args.checkpoint_db
+    checkpoint_to_db = args.checkpoint_db
 
     try:
         # Evaluation mode: fetch resolved questions and compare scores
@@ -1849,6 +2270,9 @@ async def main():
             log_dir=output_dir,  # Save per-question logs if graphing is enabled
             max_turns=args.max_turns,
             search_mode=args.search_mode,
+            checkpoint_enabled=checkpoint_enabled,
+            checkpoint_to_db=checkpoint_to_db,
+            max_monitor_retries=args.max_monitor_retries,
         )
 
         eval_results.print_summary()

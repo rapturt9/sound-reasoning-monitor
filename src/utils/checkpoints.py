@@ -215,8 +215,12 @@ async def save_checkpoint_to_db(
     if asyncpg is None:
         raise ImportError("asyncpg is required for database storage. Install with: pip install asyncpg")
 
-    row = await pool.fetchrow("""
-        INSERT INTO session_checkpoints (
+    # Import here to avoid circular dependency
+    from src.db.neon import get_table_name
+    table = get_table_name("session_checkpoints")
+
+    row = await pool.fetchrow(f"""
+        INSERT INTO {table} (
             session_id,
             iteration,
             timestamp,
@@ -264,10 +268,14 @@ async def load_checkpoint_from_db(
     if asyncpg is None:
         raise ImportError("asyncpg is required for database storage")
 
-    row = await pool.fetchrow("""
+    # Import here to avoid circular dependency
+    from src.db.neon import get_table_name
+    table = get_table_name("session_checkpoints")
+
+    row = await pool.fetchrow(f"""
         SELECT session_id, iteration, timestamp, question_id, forecast,
                main_conversation_jsonl, subagent_jsonls
-        FROM session_checkpoints
+        FROM {table}
         WHERE session_id = $1 AND iteration = $2
     """, session_id, iteration)
 
@@ -407,3 +415,171 @@ def cleanup_replay_directory(session_id: str) -> bool:
         return True
 
     return False
+
+
+def save_conversation_logs(
+    session_id: str,
+    output_dir: Path,
+) -> dict[str, Path]:
+    """
+    Save readable conversation logs for the main agent and all subagents.
+
+    Extracts the conversation from JSONL session files and converts to
+    human-readable markdown format.
+
+    Args:
+        session_id: The Claude session ID
+        output_dir: Directory to save the logs to
+
+    Returns:
+        Dict mapping agent names to their log file paths
+    """
+    project_dir = find_session_directory(session_id)
+    if not project_dir:
+        print(f"[Logs] Session {session_id[:8]}... not found")
+        return {}
+
+    # Create logs directory
+    logs_dir = output_dir / "conversation_logs"
+    logs_dir.mkdir(parents=True, exist_ok=True)
+
+    saved_logs = {}
+
+    # Process main session file
+    main_file = project_dir / f"{session_id}.jsonl"
+    if main_file.exists():
+        log_path = logs_dir / "main_agent.md"
+        _convert_jsonl_to_markdown(main_file, log_path, "Main Orchestrator Agent")
+        saved_logs["main_agent"] = log_path
+
+    # Process all subagent files
+    for agent_file in sorted(project_dir.glob("agent-*.jsonl")):
+        agent_id = agent_file.stem.replace("agent-", "")
+        log_path = logs_dir / f"subagent_{agent_id}.md"
+        _convert_jsonl_to_markdown(agent_file, log_path, f"Subagent {agent_id}")
+        saved_logs[f"subagent_{agent_id}"] = log_path
+
+    if saved_logs:
+        print(f"[Logs] Saved {len(saved_logs)} conversation logs to {logs_dir}")
+
+    return saved_logs
+
+
+def _convert_jsonl_to_markdown(
+    jsonl_path: Path,
+    output_path: Path,
+    title: str,
+) -> None:
+    """
+    Convert a JSONL session file to readable markdown.
+
+    Args:
+        jsonl_path: Path to the JSONL file
+        output_path: Path to write the markdown file
+        title: Title for the markdown document
+    """
+    lines = []
+    lines.append(f"# {title}\n")
+    lines.append(f"Session file: `{jsonl_path.name}`\n")
+    lines.append("---\n")
+
+    try:
+        with open(jsonl_path, 'r') as f:
+            for line_num, line in enumerate(f, 1):
+                if not line.strip():
+                    continue
+                try:
+                    entry = json.loads(line)
+                    formatted = _format_jsonl_entry(entry, line_num)
+                    if formatted:
+                        lines.append(formatted)
+                except json.JSONDecodeError:
+                    continue
+    except Exception as e:
+        lines.append(f"\n**Error reading file:** {e}\n")
+
+    output_path.write_text("\n".join(lines))
+
+
+def _format_jsonl_entry(entry: dict, line_num: int) -> str:
+    """
+    Format a single JSONL entry as markdown.
+
+    Args:
+        entry: Parsed JSON entry from the session file
+        line_num: Line number in the file
+
+    Returns:
+        Formatted markdown string
+    """
+    entry_type = entry.get("type", "unknown")
+
+    # Skip queue operations and other internal entries
+    if entry_type in ["queue-operation", "summary"]:
+        return ""
+
+    # User messages (including tool results)
+    if entry_type == "user":
+        message = entry.get("message", {})
+        content = message.get("content", "")
+
+        # Check if it's a tool result
+        if isinstance(content, list):
+            parts = []
+            for item in content:
+                if isinstance(item, dict):
+                    if item.get("type") == "tool_result":
+                        tool_id = item.get("tool_use_id", "")[:8]
+                        result_content = item.get("content", "")
+                        # Truncate long results
+                        if isinstance(result_content, str) and len(result_content) > 2000:
+                            result_content = result_content[:2000] + "\n... (truncated)"
+                        elif isinstance(result_content, list):
+                            # Handle list of text blocks
+                            texts = []
+                            for block in result_content:
+                                if isinstance(block, dict) and "text" in block:
+                                    texts.append(block["text"])
+                            result_content = "\n".join(texts)
+                            if len(result_content) > 2000:
+                                result_content = result_content[:2000] + "\n... (truncated)"
+                        parts.append(f"### 📥 Tool Result `{tool_id}...`\n```\n{result_content}\n```\n")
+                    elif item.get("type") == "text":
+                        text = item.get("text", "")
+                        if text.strip():
+                            parts.append(f"### 👤 User\n{text}\n")
+            return "\n".join(parts)
+        elif isinstance(content, str) and content.strip():
+            return f"### 👤 User\n{content}\n"
+        return ""
+
+    # Assistant messages
+    if entry_type == "assistant":
+        message = entry.get("message", {})
+        content = message.get("content", [])
+
+        parts = []
+        for item in content if isinstance(content, list) else [content]:
+            if isinstance(item, dict):
+                if item.get("type") == "text":
+                    text = item.get("text", "")
+                    if text.strip():
+                        parts.append(f"### 🤖 Assistant\n{text}\n")
+                elif item.get("type") == "tool_use":
+                    tool_name = item.get("name", "unknown")
+                    tool_id = item.get("id", "")[:8]
+                    tool_input = item.get("input", {})
+                    # Format input nicely
+                    if isinstance(tool_input, dict):
+                        input_str = json.dumps(tool_input, indent=2)
+                        if len(input_str) > 1000:
+                            input_str = input_str[:1000] + "\n... (truncated)"
+                    else:
+                        input_str = str(tool_input)
+                    parts.append(f"### 🔧 Tool Call: `{tool_name}` `{tool_id}...`\n```json\n{input_str}\n```\n")
+            elif isinstance(item, str) and item.strip():
+                parts.append(f"### 🤖 Assistant\n{item}\n")
+
+        return "\n".join(parts)
+
+    return ""

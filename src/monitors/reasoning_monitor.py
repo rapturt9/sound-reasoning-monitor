@@ -450,6 +450,9 @@ class ReasoningMonitor:
         self._total_input_tokens: int = 0
         self._total_output_tokens: int = 0
 
+        # Critique logs (for report generation - stores full input/output per iteration)
+        self._critique_logs: list[dict] = []
+
     # -------------------------------------------------------------------------
     # File Output Methods
     # -------------------------------------------------------------------------
@@ -493,16 +496,15 @@ class ReasoningMonitor:
 
     def set_session_id(self, session_id: str) -> None:
         """
-        Set the current session ID for checkpoint support.
+        Set the current session ID for checkpoint and conversation log support.
 
         Called by forecaster.py when a ResultMessage is received.
-        Only stores the session_id if checkpoint_enabled is True.
+        Always stores the session_id (needed for save_conversation_logs).
 
         Args:
             session_id: The Claude Code session ID
         """
-        if self._checkpoint_enabled:
-            self._current_session_id = session_id
+        self._current_session_id = session_id
 
     async def _save_checkpoint(self, tool_input: dict) -> None:
         """
@@ -810,7 +812,10 @@ class ReasoningMonitor:
 
         # Save checkpoint if enabled (before critique, captures state at this iteration)
         if self._checkpoint_enabled:
-            await self._save_checkpoint(tool_input)
+            if self._current_session_id:
+                await self._save_checkpoint(tool_input)
+            else:
+                print(f"   ⚠️ Checkpoint enabled but no session_id yet (iter {self._iteration_count})")
 
         # Get critique with retry for rate limits
         import asyncio
@@ -818,8 +823,24 @@ class ReasoningMonitor:
         RETRY_DELAY = 5  # seconds
 
         trajectory_text = self._format_trajectory()
+
+        # Build the user message (same format as in critique_trajectory)
+        user_message = f"""## Question
+{self.question.question_text}
+
+## Agent Trajectory
+{trajectory_text}
+
+## Proposed Forecast
+{json.dumps(tool_input, indent=2)}
+
+Review this reasoning and provide feedback."""
+
         feedback = None
         last_error = None
+        in_tokens = 0
+        out_tokens = 0
+        critique_start_time = time.time()
 
         for attempt in range(MAX_RETRIES):
             try:
@@ -855,10 +876,30 @@ class ReasoningMonitor:
                     # Non-rate-limit error or max retries reached
                     break
 
+        critique_duration = time.time() - critique_start_time
+
         if feedback is None:
             # Failed to get critique - fail open
             print(f"\n⚠️ REASONING MONITOR: Critique failed after {MAX_RETRIES} attempts ({last_error}), approving anyway")
             return {}
+
+        # Determine decision based on feedback content
+        is_approved = feedback.strip().upper().startswith("APPROVE")
+
+        # Store full critique details for report generation
+        self._critique_logs.append({
+            "iteration": self._iteration_count,
+            "timestamp": datetime.now().isoformat(),
+            "decision": "APPROVE" if is_approved else "REJECT",
+            "model": self.model,
+            "system_prompt": CRITIC_SYSTEM_PROMPT,
+            "user_message": user_message,
+            "critique_output": feedback,
+            "proposed_forecast": tool_input.copy(),
+            "input_tokens": in_tokens,
+            "output_tokens": out_tokens,
+            "duration_seconds": critique_duration,
+        })
 
         # Log the denial
         print(f"\n🔍 REASONING MONITOR: Iteration {self._iteration_count}/{self.max_iterations}")
@@ -929,6 +970,80 @@ class ReasoningMonitor:
         """Get the last critique feedback (for LLM stop hook)."""
         return self._last_feedback
 
+    @property
+    def critique_logs(self) -> list[dict]:
+        """Get the list of critique logs for report generation."""
+        return self._critique_logs.copy()
+
+    # -------------------------------------------------------------------------
+    # Monitor Log Saving
+    # -------------------------------------------------------------------------
+
+    def _format_critique_log_md(self, log: dict) -> str:
+        """Format a single critique log as markdown."""
+        forecast_json = json.dumps(log["proposed_forecast"], indent=2)
+
+        return f"""# Monitor Critique - Iteration {log['iteration']}
+
+**Timestamp:** {log['timestamp']}
+**Decision:** {log['decision']}
+**Duration:** {log['duration_seconds']:.1f}s
+**Model:** {log['model']}
+**Tokens:** {log['input_tokens']:,} in / {log['output_tokens']:,} out
+
+## Proposed Forecast
+```json
+{forecast_json}
+```
+
+## System Prompt
+```
+{log['system_prompt']}
+```
+
+## User Message (Trajectory)
+```
+{log['user_message']}
+```
+
+## Critique Output
+```
+{log['critique_output']}
+```
+"""
+
+    def save_monitor_logs(self, output_dir: Optional[Path] = None) -> list[Path]:
+        """
+        Save each critique iteration as a markdown file.
+
+        Args:
+            output_dir: Directory to save logs to. If None, uses self.output_dir.
+
+        Returns:
+            List of saved file paths
+        """
+        save_dir = output_dir or (Path(self.output_dir) if self.output_dir else None)
+        if not save_dir:
+            print("[Monitor] No output directory - skipping monitor log save")
+            return []
+
+        if not self._critique_logs:
+            print("[Monitor] No critique logs to save")
+            return []
+
+        monitor_logs_dir = save_dir / "monitor_logs"
+        monitor_logs_dir.mkdir(parents=True, exist_ok=True)
+
+        saved = []
+        for log in self._critique_logs:
+            filename = f"iter_{log['iteration']:02d}_critique.md"
+            path = monitor_logs_dir / filename
+            path.write_text(self._format_critique_log_md(log))
+            saved.append(path)
+
+        print(f"[Monitor] Saved {len(saved)} critique logs to {monitor_logs_dir}")
+        return saved
+
     def save_full_history(self) -> Optional[Path]:
         """Save complete submission history to a JSON file.
 
@@ -962,6 +1077,29 @@ class ReasoningMonitor:
         except Exception as e:
             print(f"   Warning: Failed to save full history: {e}")
             return None
+
+    def save_conversation_logs(self) -> dict:
+        """
+        Save readable conversation logs for the main agent and all subagents.
+
+        Must be called after the conversation completes, when session_id is available.
+
+        Returns:
+            Dict mapping agent names to their log file paths
+        """
+        if not self._current_session_id:
+            print("[Logs] No session_id available - cannot save conversation logs")
+            return {}
+
+        if not self.output_dir:
+            print("[Logs] No output_dir set - cannot save conversation logs")
+            return {}
+
+        from ..utils.checkpoints import save_conversation_logs
+        return save_conversation_logs(
+            session_id=self._current_session_id,
+            output_dir=Path(self.output_dir),
+        )
 
     def reset(self) -> None:
         """Reset monitor state (for reuse)."""
