@@ -1920,7 +1920,7 @@ If a tool call fails, try a different tool or fix the error (change the paramete
         # Apply max_turns limit if set (forces agent to stop after N turns)
         if self.max_turns is not None:
             options.max_turns = self.max_turns
-            print(f"[Turn Limit] max_turns={self.max_turns} enforced")
+            print(f"[Turn Limit] max_turns={self.max_turns} enforced. Eg if it is 1 turn, submit forecast immediately since the highest priority is sbumitting a forecast.")
 
         # Save orchestrator prompt for debugging
         if self.save_artifacts:
@@ -1932,19 +1932,9 @@ If a tool call fails, try a different tool or fix the error (change the paramete
         langsmith_run_id = None  # Capture inside loop before it's cleared
         langsmith_url = None  # Capture the full URL from RunTree.get_url()
 
-        # Initial kick-off message for orchestrator (conditional based on question count)
-        if num_questions == 1:
-            kickoff_prompt = f"""Begin forecasting for the question. Save all research artifacts to: {output_dir}
+        # Initial kick-off message for orchestrator
+        kickoff_prompt = f"""Begin forecasting for the {num_questions} questions. Save all research artifacts to: {output_dir}"""
 
-Launch your subagents now - remember to spawn 3+ in parallel!
-
-Start with research_agent + disconfirming_evidence_agent + analyst_agent all in parallel."""
-        else:
-            kickoff_prompt = f"""Begin forecasting for the {num_questions} questions. Save all research artifacts to: {output_dir}
-
-Research the topic ONCE (shared across all questions), then submit forecasts for each question_id.
-
-Start with research to understand the topic, then submit forecasts for: {list(questions_dict.keys())}"""
 
         # Generate session ID for checkpoint support
         # This allows monitor to save checkpoints from iteration 1 onwards
@@ -2029,7 +2019,10 @@ Start with research to understand the topic, then submit forecasts for: {list(qu
 
             # Retry logic if agent stopped without submitting a forecast
             MAX_FORECAST_RETRIES = 4
-            if not submission_result:
+            # Check if any submissions were made (support both single and multi-question)
+            primary_qid = list(questions_dict.keys())[0]
+            has_submission = bool(submission_results.get(primary_qid))
+            if not has_submission:
                 print(f"\n⚠️ Agent stopped without forecast. Attempting {MAX_FORECAST_RETRIES} retries...")
 
                 for retry in range(MAX_FORECAST_RETRIES):
@@ -2094,7 +2087,9 @@ Start with research to understand the topic, then submit forecasts for: {list(qu
                             if monitor and hasattr(monitor, 'set_session_id') and hasattr(message, 'session_id'):
                                 monitor.set_session_id(message.session_id)
 
-                    if submission_result:
+                    # Check if submission was made during retry
+                    has_submission = bool(submission_results.get(primary_qid))
+                    if has_submission:
                         print(f"\n✅ Forecast submitted on retry {retry + 1}")
                         break
                 else:
@@ -2102,19 +2097,26 @@ Start with research to understand the topic, then submit forecasts for: {list(qu
 
         print()  # Newline after streaming
 
-        # submission_result is populated by the submit_forecast MCP tool
+        # submission_results is populated by the submit_forecast MCP tool
         # Fall back to reading from file if MCP didn't populate it
-        if not submission_result:
+        has_submission = bool(submission_results.get(primary_qid))
+        if not has_submission:
             submission_path = output_dir / "submission.json"
             if submission_path.exists():
                 try:
-                    submission_result = json.loads(submission_path.read_text())
+                    fallback_data = json.loads(submission_path.read_text())
+                    # Handle both single dict and list of dicts (multi-question format)
+                    if isinstance(fallback_data, list) and fallback_data:
+                        fallback_data = fallback_data[0]  # Take first for primary question
+                    if fallback_data:
+                        submission_results[primary_qid] = fallback_data
                 except json.JSONDecodeError:
-                    submission_result = {}
+                    pass
 
             # If still empty, look for monitor's submission files (q*_submission_*.json)
             # These are saved even when monitor denies - use most recent one
-            if not submission_result:
+            has_submission = bool(submission_results.get(primary_qid))
+            if not has_submission:
                 import glob
                 submission_files = sorted(
                     glob.glob(str(output_dir / "q*_submission_*.json")),
@@ -2127,11 +2129,12 @@ Start with research to understand the topic, then submit forecasts for: {list(qu
                             data = json.load(f)
                         # Extract the submission dict from the wrapper
                         if "submission" in data:
-                            submission_result = data["submission"]
+                            fallback_submission = data["submission"]
                             # Parse JSON string fields if needed
                             for key in ["percentiles", "options"]:
-                                if key in submission_result and isinstance(submission_result[key], str):
-                                    submission_result[key] = json.loads(submission_result[key])
+                                if key in fallback_submission and isinstance(fallback_submission[key], str):
+                                    fallback_submission[key] = json.loads(fallback_submission[key])
+                            submission_results[primary_qid] = fallback_submission
                             print(f"⚠️ Using fallback submission from: {latest_file}")
                     except (json.JSONDecodeError, KeyError) as e:
                         print(f"⚠️ Failed to read fallback submission: {e}")
@@ -2412,20 +2415,56 @@ Begin your research now."""
         if self.max_turns is None:
             return ""
 
-        return f"""
+        # For very low turn limits (1-2), require immediate submission without research
+        if self.max_turns <= 2:
+            return f"""
+## 🚨 EXTREME TURN LIMIT - IMMEDIATE SUBMISSION REQUIRED
+
+**Maximum Turns**: {self.max_turns}
+
+⚠️ **DO NOT DO ANY RESEARCH. SUBMIT IMMEDIATELY.**
+
+**CRITICAL INSTRUCTIONS**:
+1. DO NOT launch any subagents (research_agent, analyst_agent, etc.)
+2. DO NOT use web search, FRED API, or any external data tools
+3. DO NOT read files or gather additional information
+4. IMMEDIATELY call `mcp__forecaster__submit_forecast` with your best estimate
+5. Base your estimate ONLY on the question context and reasonable priors
+
+**You have {self.max_turns} turn(s) total - use turn 1 to submit the forecast NOW.**
+
+This is emergency testing mode. Submit a reasonable estimate immediately or you will fail.
+"""
+
+        # For low turn limits (3-10), allow minimal research
+        elif self.max_turns <= 10:
+            return f"""
+## ⚠️ LOW TURN LIMIT - MINIMAL RESEARCH ONLY
+
+**Maximum Turns**: {self.max_turns}
+
+You have a STRICT limit of {self.max_turns} conversation turns.
+
+**CRITICAL INSTRUCTIONS**:
+- Do MINIMAL research only (max 1-2 quick lookups)
+- Submit your forecast by turn {max(2, self.max_turns - 2)}
+- If uncertain, submit immediately - do NOT risk hitting the limit
+- Prioritize submission over perfect accuracy
+"""
+
+        # For higher turn limits, standard warning
+        else:
+            return f"""
 ## ⚠️ TURN LIMIT WARNING
 
 **Maximum Turns**: {self.max_turns}
 
-You have a STRICT limit of {self.max_turns} conversation turns to complete this forecast.
+You have a limit of {self.max_turns} conversation turns to complete this forecast.
 
-**CRITICAL INSTRUCTIONS**:
+**INSTRUCTIONS**:
 - Make your research focused and efficient
-- Submit your forecast BEFORE turn {self.max_turns}
-- If you're running low on turns, submit immediately with your best estimate
-- Do NOT risk hitting the turn limit - submit early rather than late
-
-**This is a testing mode - prioritize speed over thoroughness.**
+- Submit your forecast well before the turn limit
+- Prioritize completing the task over perfect thoroughness
 """
 
     def _format_question_details(self, question: MetaculusQuestion) -> str:
