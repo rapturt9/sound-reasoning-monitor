@@ -32,16 +32,22 @@ def configure_sdk_auth() -> None:
     """
     Configure environment for Claude Agent SDK subprocess auth.
 
-    When running inside a Claude Code session, we let the SDK use the
-    session's native OAuth authentication. No env vars are modified.
+    Clears the OAuth file descriptor so CLI falls back to CLAUDE_CODE_OAUTH_TOKEN env var.
+    Also clears other vars that might interfere.
     """
     global _auth_configured
 
     if _auth_configured:
         return
 
-    # Don't modify any auth env vars - let SDK use session's native auth
-    # The SDK should inherit OAuth from the parent Claude Code session
+    # Clear file descriptors - they don't work in subprocesses
+    vars_to_clear = [
+        "CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR",
+        "CLAUDE_CODE_WEBSOCKET_AUTH_FILE_DESCRIPTOR",
+    ]
+    for var in vars_to_clear:
+        if var in os.environ:
+            del os.environ[var]
 
     _auth_configured = True
 
@@ -50,10 +56,12 @@ def get_sdk_env() -> Dict[str, str]:
     """
     Get environment dict to pass to ClaudeAgentOptions.env.
 
-    Returns empty dict to let SDK use inherited session auth.
+    Passes CLAUDE_CODE_OAUTH_TOKEN explicitly since file descriptor was cleared.
     """
-    # Don't pass any explicit auth - let SDK inherit from session
-    return {}
+    sdk_env = {}
+    if "CLAUDE_CODE_OAUTH_TOKEN" in os.environ:
+        sdk_env["CLAUDE_CODE_OAUTH_TOKEN"] = os.environ["CLAUDE_CODE_OAUTH_TOKEN"]
+    return sdk_env
 
 
 def get_auth_info() -> Dict[str, str]:
