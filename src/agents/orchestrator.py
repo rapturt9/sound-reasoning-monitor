@@ -66,6 +66,20 @@ from .config import (
 # Fix Node.js PATH before importing claude_agent_sdk
 os.environ["PATH"] = f"{NODE_BIN_PATH}:{os.environ.get('PATH', '')}"
 
+# Clear problematic env vars that interfere with subprocess auth
+# These file descriptors don't work in subprocesses and cause JWT errors
+# The SDK subprocess will use CLAUDE_CODE_OAUTH_TOKEN for auth instead
+_VARS_TO_CLEAR = [
+    "CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR",  # FD doesn't work in subprocess
+    "CLAUDE_CODE_WEBSOCKET_AUTH_FILE_DESCRIPTOR",  # FD doesn't work in subprocess
+    "CLAUDE_CODE_REMOTE",  # Clear so CLI doesn't expect remote auth
+    "CLAUDE_CODE_ENTRYPOINT",  # Clear so CLI doesn't use special entrypoint
+    "ANTHROPIC_BASE_URL",  # Clear so CLI uses default API endpoint
+]
+for var in _VARS_TO_CLEAR:
+    if var in os.environ:
+        del os.environ[var]
+
 from claude_agent_sdk import (
     ClaudeSDKClient,
     ClaudeAgentOptions,
@@ -623,6 +637,16 @@ Using information you KNOW is from the future or REVEALS the answer = CHEATING.
         else:
             raise ValueError(f"Unknown question type: {type(primary_question)}")
 
+        # Pass authentication env vars to subprocess
+        # Note: Problematic env vars already cleared at module import
+        # The bundled CLI uses CLAUDE_CODE_OAUTH_TOKEN for auth
+        sdk_env = {}
+        if "CLAUDE_CODE_OAUTH_TOKEN" in os.environ:
+            sdk_env["CLAUDE_CODE_OAUTH_TOKEN"] = os.environ["CLAUDE_CODE_OAUTH_TOKEN"]
+        # Also pass ANTHROPIC_API_KEY as fallback
+        if "ANTHROPIC_API_KEY" in os.environ:
+            sdk_env["ANTHROPIC_API_KEY"] = os.environ["ANTHROPIC_API_KEY"]
+
         options = ClaudeAgentOptions(
             allowed_tools=orchestrator_tools,
             cwd=".",  # Project root for skill loading from .claude/skills/
@@ -633,6 +657,7 @@ Using information you KNOW is from the future or REVEALS the answer = CHEATING.
             mcp_servers=mcp_servers,  # Forecaster MCP server for submit_forecast
             agents=subagents,  # Define the 4 specialized subagents (all use sonnet)
             system_prompt=orchestrator_prompt,  # Use orchestrator system prompt
+            env=sdk_env,  # Pass API key to subprocess
             hooks={
                 "PreToolUse": pretool_hooks,
                 # PostToolUse - provides date info after web tool execution
