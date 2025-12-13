@@ -14,13 +14,16 @@ Unified framework:
 """
 
 # Unified models
-from .models import QuestionResult, EvaluationResults
+from .models import QuestionResult, EvaluationResults, BenchmarkTask, SubQuestion
 
 # Unified utilities
 from .utils import TeeLogger, extract_metadata_from_result, copy_agent_artifacts
 
 # Unified evaluator
 from .evaluator import run_evaluation, evaluate_question
+
+# JSONL benchmark loader
+from .loader import load_benchmark, validate_jsonl_file
 
 # Unified graphs
 from .graphs import (
@@ -64,6 +67,8 @@ __all__ = [
     # Unified models
     "QuestionResult",
     "EvaluationResults",
+    "BenchmarkTask",
+    "SubQuestion",
     # Unified utilities
     "TeeLogger",
     "extract_metadata_from_result",
@@ -71,6 +76,9 @@ __all__ = [
     # Unified evaluator
     "run_evaluation",
     "evaluate_question",
+    # JSONL benchmark loader
+    "load_benchmark",
+    "validate_jsonl_file",
     # Unified graphs
     "plot_question_progression",
     "plot_aggregate_progression",

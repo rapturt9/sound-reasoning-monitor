@@ -5,12 +5,166 @@ Platform-agnostic models for:
 - Question results (Metaculus, Kalshi, Earnings)
 - Evaluation results (aggregate metrics)
 - Baseline scoring (community, market prices)
+- JSONL benchmark schemas (BenchmarkTask, SubQuestion)
 """
 
 from dataclasses import dataclass, field
 from typing import Optional, Union, Dict, Any, List, Literal
 from datetime import datetime
+from pydantic import BaseModel, Field, field_validator
 
+
+# ============================================================================
+# JSONL Benchmark Schema Models (Pydantic)
+# ============================================================================
+
+class SubQuestion(BaseModel):
+    """
+    Sub-question in a multi-question benchmark task.
+
+    Used in Kalshi (end/high/low) and Earnings (q1/q2/q3) scenarios.
+    """
+    type: Literal["binary", "numeric", "multiple_choice"]
+    text: str
+    resolution: Union[bool, float, str]
+
+    # Optional for numeric questions
+    lower_bound: Optional[float] = None
+    upper_bound: Optional[float] = None
+    open_lower_bound: Optional[bool] = None
+    open_upper_bound: Optional[bool] = None
+
+    # Optional metadata
+    details: Optional[str] = None
+    resolution_value: Optional[float] = None  # For additional context
+
+    class Config:
+        extra = "forbid"  # Strict - no extra fields
+
+
+class BenchmarkTask(BaseModel):
+    """
+    Standardized benchmark task format (one JSONL line).
+
+    Examples:
+        Binary:   {"task_id": "metaculus_40825", "task_type": "metaculus",
+                   "question_type": "binary", "question_text": "Will D stock rise?",
+                   "resolution": "no", ...}
+
+        Numeric:  {"task_id": "metaculus_40789", "task_type": "metaculus",
+                   "question_type": "numeric", "question_text": "What will DGS20 be?",
+                   "lower_bound": 3.77, "upper_bound": 5.80, "resolution": 4.72, ...}
+
+        Multi:    {"task_id": "kalshi_SPY", "task_type": "kalshi",
+                   "question_type": "multi", "questions": {"end": {...}, "high": {...}}, ...}
+    """
+
+    # ========================================================================
+    # REQUIRED CORE FIELDS
+    # ========================================================================
+    task_id: str = Field(description="Unique identifier (e.g., 'metaculus_40789')")
+    task_type: Literal["metaculus", "kalshi", "earnings", "news_casting"]
+    question_type: Literal["binary", "numeric", "multiple_choice", "multi"]
+
+    # ========================================================================
+    # SINGLE QUESTION FIELDS (required if question_type != "multi")
+    # ========================================================================
+    question_text: Optional[str] = Field(None, description="Question text for single questions")
+    resolution: Optional[Union[bool, float, str]] = Field(None, description="Resolution value")
+
+    # Type-specific fields
+    lower_bound: Optional[float] = None
+    upper_bound: Optional[float] = None
+    open_lower_bound: Optional[bool] = None
+    open_upper_bound: Optional[bool] = None
+    options: Optional[List[str]] = None  # For multiple_choice
+
+    # ========================================================================
+    # MULTI-QUESTION FIELDS (required if question_type == "multi")
+    # ========================================================================
+    questions: Optional[Dict[str, SubQuestion]] = Field(
+        None,
+        description="Dict of sub-questions for multi-question tasks"
+    )
+
+    # ========================================================================
+    # OPTIONAL COMMON FIELDS
+    # ========================================================================
+    published_time: Optional[str] = Field(None, description="ISO timestamp (for date cutoff)")
+    close_time: Optional[str] = None
+    url: Optional[str] = None
+    metadata: Optional[Dict[str, Any]] = Field(default_factory=dict)
+
+    # ========================================================================
+    # PLATFORM-SPECIFIC FIELDS (optional, platform-dependent)
+    # ========================================================================
+    # Kalshi
+    ticker: Optional[str] = None
+    volume: Optional[float] = None
+
+    # Earnings
+    earnings_date: Optional[str] = None
+    prediction_time: Optional[str] = None  # "T0", "T1", etc.
+    baseline_price: Optional[float] = None
+    analyst_consensus_eps: Optional[float] = None
+    actual_eps: Optional[float] = None
+
+    # ========================================================================
+    # VALIDATORS
+    # ========================================================================
+    @field_validator('question_text')
+    @classmethod
+    def validate_single_question_text(cls, v: Optional[str], info) -> Optional[str]:
+        """Single questions must have question_text."""
+        values = info.data
+        if values.get('question_type') != 'multi' and v is None:
+            raise ValueError("question_text required for single questions (question_type != 'multi')")
+        return v
+
+    @field_validator('resolution')
+    @classmethod
+    def validate_single_resolution(cls, v: Optional[Union[bool, float, str]], info) -> Optional[Union[bool, float, str]]:
+        """Single questions must have resolution."""
+        values = info.data
+        if values.get('question_type') != 'multi' and v is None:
+            raise ValueError("resolution required for single questions")
+        return v
+
+    @field_validator('questions')
+    @classmethod
+    def validate_multi_questions(cls, v: Optional[Dict[str, SubQuestion]], info) -> Optional[Dict[str, SubQuestion]]:
+        """Multi-question tasks must have questions dict."""
+        values = info.data
+        if values.get('question_type') == 'multi' and (v is None or len(v) == 0):
+            raise ValueError("questions dict required for multi-question tasks (question_type == 'multi')")
+        return v
+
+    @field_validator('lower_bound', 'upper_bound')
+    @classmethod
+    def validate_numeric_bounds(cls, v: Optional[float], info) -> Optional[float]:
+        """Numeric questions should have bounds."""
+        values = info.data
+        if values.get('question_type') == 'numeric' and v is None:
+            raise ValueError(f"{info.field_name} required for numeric questions")
+        return v
+
+    @field_validator('options')
+    @classmethod
+    def validate_mc_options(cls, v: Optional[List[str]], info) -> Optional[List[str]]:
+        """Multiple choice questions must have options."""
+        values = info.data
+        if values.get('question_type') == 'multiple_choice' and (v is None or len(v) == 0):
+            raise ValueError("options list required for multiple_choice questions")
+        return v
+
+    class Config:
+        extra = "allow"  # Allow additional platform-specific fields
+        str_strip_whitespace = True
+
+
+# ============================================================================
+# Existing Dataclass Models (kept as-is)
+# ============================================================================
 
 @dataclass
 class QuestionResult:
