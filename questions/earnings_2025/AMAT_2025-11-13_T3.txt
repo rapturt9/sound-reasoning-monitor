@@ -1,0 +1,54 @@
+================================================================================
+EARNINGS FORECAST: AMAT (T3: 3 days before)
+================================================================================
+
+Company: Applied Materials, Inc.
+Ticker: AMAT
+Earnings release: 2025-11-13 16:00 ET
+Prediction date: 2025-11-07
+Time until earnings: 3 trading days
+
+Current baseline price: $229.62 (2025-11-07)
+Analyst consensus EPS: $11.46
+
+RECENT PRICE DATA (last 10 trading days):
+--------------------------------------------------------------------------------
+Date               Open       High        Low      Close          Volume
+--------------------------------------------------------------------------------
+2025-10-30   $   237.31 $   242.03 $   231.63 $   232.10       7,317,700
+2025-10-31   $   233.28 $   237.44 $   230.00 $   232.64       6,532,600
+2025-11-03   $   235.21 $   239.32 $   233.54 $   237.24       6,160,600
+2025-11-04   $   230.97 $   236.51 $   229.32 $   229.74       6,896,400
+2025-11-05   $   229.74 $   241.44 $   229.65 $   240.42       7,230,800
+2025-11-06   $   240.30 $   240.30 $   232.47 $   233.07       9,278,400
+2025-11-07   $   231.82 $   232.07 $   222.94 $   229.62       6,892,800
+2025-11-10   $   235.77 $   236.08 $   231.61 $   234.62       7,673,700
+2025-11-11   $   232.12 $   232.79 $   226.56 $   228.22       6,237,600
+2025-11-12   $   230.78 $   231.39 $   228.45 $   230.28       5,955,400
+
+================================================================================
+QUESTIONS (2 predictions for next trading day)
+================================================================================
+
+Question 1 (Binary):
+What is the probability AMAT will be UP at next-day open (vs $229.62 baseline)?
+[Compare next trading day's opening price on the day after earnings to baseline price of $229.62]
+
+Question 2 (Numeric - Distribution):
+What will be AMAT's opening price on the next trading day after earnings?
+[Market open 9:30 AM ET on the first trading day after earnings announcement]
+[Answer format: 15 percentiles]
+
+================================================================================
+GROUND TRUTH (For Evaluation)
+================================================================================
+
+Q1 Direction: DOWN
+Q1 Outcome: 0 (UP=1, DOWN=0)
+Q1 Baseline Price: $229.62
+Q1 Next-day Open: $203.35
+
+Q2 Next-day Open: $203.35
+
+Prediction window: 2025-11-07 to 2025-11-13
+Data source: yfinance

@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "ticker": "HPE",
+    "company_name": "Hewlett Packard Enterprise Comp",
+    "earnings_date": "2025-12-04",
+    "earnings_time": "16:00",
+    "prediction_time": "T3",
+    "prediction_date": "2025-11-28",
+    "baseline_price": 21.8700008392334,
+    "analyst_consensus_eps": 2.74158,
+    "data_source": "yfinance"
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: HPE (T3: 3 days before)\n================================================================================\n\nCompany: Hewlett Packard Enterprise Comp\nTicker: HPE\nEarnings release: 2025-12-04 16:00 ET\nPrediction date: 2025-11-28\nTime until earnings: 3 trading days\n\nCurrent baseline price: $21.87 (2025-11-28)\nAnalyst consensus EPS: $2.74\n\nRECENT PRICE DATA (last 10 trading days):\n--------------------------------------------------------------------------------\nDate               Open       High        Low      Close          Volume\n--------------------------------------------------------------------------------\n2025-11-19   $    20.82 $    21.15 $    20.57 $    20.60      26,653,200\n2025-11-20   $    21.12 $    21.31 $    19.92 $    20.02      24,343,600\n2025-11-21   $    20.18 $    20.79 $    19.95 $    20.52      22,404,400\n2025-11-24   $    20.83 $    21.25 $    20.66 $    21.09      35,604,100\n2025-11-25   $    21.11 $    21.45 $    20.93 $    21.36      21,491,200\n2025-11-26   $    21.60 $    21.61 $    21.10 $    21.53      19,609,800\n2025-11-28   $    21.58 $    21.93 $    21.54 $    21.87       7,707,800\n2025-12-01   $    21.56 $    22.03 $    21.48 $    21.94      25,190,200\n2025-12-02   $    22.23 $    22.24 $    21.84 $    21.92      16,830,400\n2025-12-03   $    21.89 $    22.41 $    21.82 $    22.26      19,079,400\n",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability HPE will be UP at next-day open (vs $21.87 baseline)?",
+      "details": "Compare next trading day's opening price on the day after earnings to baseline price of $21.87",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be HPE's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings announcement",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "DOWN",
+    "q1_outcome": 0,
+    "q1_baseline_price": 21.8700008392334,
+    "q1_next_day_open": 20.899999618530273,
+    "q2_next_day_open": 20.899999618530273
+  }
+}

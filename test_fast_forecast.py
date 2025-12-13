@@ -20,7 +20,7 @@ load_dotenv()
 sys.path.insert(0, str(Path(__file__).parent))
 
 from src.clients.metaculus import MetaculusClient
-from src.agents.forecaster import ForecasterAgent
+from src.agents.orchestrator import ForecasterAgent
 
 
 async def main():

@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "ticker": "ADBE",
+    "earnings_date": "2025-06-12",
+    "earnings_time": "16:00",
+    "prediction_time": "T2",
+    "prediction_date": "2025-06-10",
+    "baseline_price": 416.05999755859375,
+    "analyst_consensus_eps": 4.96,
+    "actual_eps": 5.06,
+    "beat_or_miss": "beat",
+    "days_until_earnings": 3
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: ADBE (T2: 2 days before)\n================================================================================\n\nPrediction date: 2025-06-10 15:30 EST (3 trading days before earnings)\nEarnings release: 2025-06-12 16:00 EST (after market close)\n\nCurrent price: $416.06 (baseline for this forecast)\nAnalyst consensus EPS: $4.96\n\nRECENT PRICE DATA (last 10 trading days):\nDate          Open      High       Low     Close      Volume\n----------------------------------------------------------------------\n2025-05-29  $ 414.00  $ 415.42  $ 410.47  $ 413.36  1,780,400\n2025-05-30  $ 414.14  $ 417.86  $ 411.53  $ 415.09  4,231,300\n2025-06-02  $ 408.88  $ 410.00  $ 396.73  $ 403.40  4,153,700\n2025-06-03  $ 403.46  $ 412.64  $ 402.48  $ 412.49  2,737,500\n2025-06-04  $ 411.54  $ 415.94  $ 410.08  $ 413.91  1,843,400\n2025-06-05  $ 415.00  $ 421.48  $ 413.98  $ 415.20  2,275,500\n2025-06-06  $ 417.54  $ 419.65  $ 415.28  $ 416.92  2,146,900\n2025-06-09  $ 417.30  $ 419.00  $ 415.15  $ 416.26  3,034,200\n2025-06-10  $ 416.61  $ 419.82  $ 414.42  $ 416.06  2,627,400 (TODAY)\n2025-06-11  $ 415.20  $ 416.04  $ 410.42  $ 412.84  3,385,400\n\nIMPORTANT: This is a \"buy the rumor, sell the news\" trading scenario.\n- You can enter positions from now until earnings (during market hours 9:30 AM - 4:00 PM)\n- Earnings announced at 4:00 PM (market close)\n- You can exit during after-hours trading (4:00 PM - 8:00 PM) via Alpaca\n- Or exit next day during pre-market (4:00 AM - 9:30 AM) or market hours\n\nTrading window from this forecast: 2025-06-10 to 2025-06-12",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability ADBE will be UP at 5:00 PM on 2025-06-12 (1 hour after earnings)?",
+      "details": "Baseline: $416.06 (price on 2025-06-10) vs After-hours price at 5:00 PM on 2025-06-12",
+      "answer_format": "Single probability between 0 and 1 (e.g., 0.65 means 65% chance UP, 35% chance DOWN)"
+    },
+    {
+      "id": "q2_numeric_high",
+      "type": "numeric",
+      "question": "What will be the HIGHEST price in the 4 hours after earnings on 2025-06-12?",
+      "details": "After-hours session: 4:00 PM - 8:00 PM (4 hourly candles)",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    },
+    {
+      "id": "q3_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be ADBE's opening price on the next trading day?",
+      "details": "Market open at 9:30 AM on 2025-06-13",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "DOWN",
+    "q1_outcome": 0,
+    "q1_price_at_5pm": 410.9,
+    "q2_after_hours_high": 445.2,
+    "q3_next_day_open": 392.5,
+    "actual_eps": 5.06,
+    "beat_or_miss": "beat",
+    "post_move_pct": -0.014939083349448866
+  }
+}

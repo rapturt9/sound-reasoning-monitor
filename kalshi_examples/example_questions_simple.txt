@@ -1,0 +1,78 @@
+================================================================================
+KALSHI SIMPLE BINARY DATASET - Example Questions with Answers
+================================================================================
+
+Dataset: 200 resolved markets from Aug-Dec 2025
+Format: One binary question per market
+Question: "What is the resolution of this market?"
+
+
+================================================================================
+QUESTION 1
+================================================================================
+
+Market: KXMVENBASINGLEGAME-S2025660229B2F57-9E3A9F7D10B
+Title: no Denver wins by over 21.5 Points,no Over 239.5 points scored
+Category: (sports)
+Resolved: 2025-12-12
+Volume: 467 contracts
+URL: https://kalshi.com/markets/kxmvenbasinglegame-s2025660229b2f57
+
+QUESTION: What is the resolution of this market?
+
+ANSWER: NO
+
+
+================================================================================
+QUESTION 2
+================================================================================
+
+Market: KXMVEMENTIONSSINGLE-3B648DB4ED8-E9D977BD45C
+Title: yes: the play by play or color commentator(s) says Hunt / Hunting,yes: the play by play or color commentator(s) says Safety
+Category: (sports commentary)
+Resolved: 2025-12-12
+Volume: 0 contracts
+URL: https://kalshi.com/markets/kxmvementionssingle-3b648db4ed8
+
+QUESTION: What is the resolution of this market?
+
+ANSWER: NO
+
+
+================================================================================
+QUESTION 3
+================================================================================
+
+Market: KXMVESPORTSMULTIGAMEEXTENDED-S2025D29FBC58B04-2A9474701E4
+Title: yes Darnell Mooney: 20+,yes David Sills V: 24+
+Category: (sports player performance)
+Resolved: 2025-12-12
+Volume: 0 contracts
+URL: https://kalshi.com/markets/kxmvesportsmultigameextended-s2025d29fbc58b04
+
+QUESTION: What is the resolution of this market?
+
+ANSWER: YES
+
+
+================================================================================
+FORMAT SUMMARY
+================================================================================
+
+This simplified format provides:
+
+1. **One binary question per market**: "What is the resolution?"
+2. **Clear answer**: YES or NO
+3. **Full market context**: Title, category, resolution date, volume
+4. **Market URL**: For accessing full details on Kalshi
+
+Benefits of this format:
+- Simple and consistent
+- No complex forecasting dates or historical data requirements
+- Clear binary classification task
+- Easy to evaluate (exact match: YES/NO)
+- 200 diverse questions from Aug-Dec 2025
+
+The dataset includes:
+- Full dataset: 200 markets (kalshi_simple_dataset.json)
+- High-quality subset: Top 20 by volume (kalshi_top20_dataset.json)

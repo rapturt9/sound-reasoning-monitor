@@ -1,0 +1,54 @@
+================================================================================
+EARNINGS FORECAST: FTNT (T3: 3 days before)
+================================================================================
+
+Company: Fortinet, Inc.
+Ticker: FTNT
+Earnings release: 2025-11-05 16:00 ET
+Prediction date: 2025-10-30
+Time until earnings: 3 trading days
+
+Current baseline price: $84.20 (2025-10-30)
+Analyst consensus EPS: $2.93
+
+RECENT PRICE DATA (last 10 trading days):
+--------------------------------------------------------------------------------
+Date               Open       High        Low      Close          Volume
+--------------------------------------------------------------------------------
+2025-10-22   $    85.00 $    85.49 $    84.07 $    84.66       4,101,800
+2025-10-23   $    84.66 $    85.47 $    84.34 $    84.93       2,548,700
+2025-10-24   $    85.77 $    85.86 $    84.98 $    85.56       3,367,500
+2025-10-27   $    86.13 $    86.56 $    85.14 $    85.29       4,166,100
+2025-10-28   $    86.07 $    87.04 $    84.98 $    85.87       4,895,600
+2025-10-29   $    84.85 $    85.00 $    83.56 $    84.22       5,430,700
+2025-10-30   $    84.58 $    85.60 $    84.15 $    84.20       4,575,300
+2025-10-31   $    84.21 $    86.83 $    84.00 $    86.43       4,680,400
+2025-11-03   $    86.02 $    87.66 $    84.88 $    87.52       6,239,600
+2025-11-04   $    86.50 $    86.84 $    84.42 $    85.22       5,906,500
+
+================================================================================
+QUESTIONS (2 predictions for next trading day)
+================================================================================
+
+Question 1 (Binary):
+What is the probability FTNT will be UP at next-day open (vs $84.20 baseline)?
+[Compare next trading day's opening price on the day after earnings to baseline price of $84.20]
+
+Question 2 (Numeric - Distribution):
+What will be FTNT's opening price on the next trading day after earnings?
+[Market open 9:30 AM ET on the first trading day after earnings announcement]
+[Answer format: 15 percentiles]
+
+================================================================================
+GROUND TRUTH (For Evaluation)
+================================================================================
+
+Q1 Direction: DOWN
+Q1 Outcome: 0 (UP=1, DOWN=0)
+Q1 Baseline Price: $84.20
+Q1 Next-day Open: $76.05
+
+Q2 Next-day Open: $76.05
+
+Prediction window: 2025-10-30 to 2025-11-05
+Data source: yfinance

@@ -1,0 +1,54 @@
+================================================================================
+EARNINGS FORECAST: COIN (T3: 3 days before)
+================================================================================
+
+Company: Coinbase Global, Inc.
+Ticker: COIN
+Earnings release: 2025-10-30 16:00 ET
+Prediction date: 2025-10-24
+Time until earnings: 3 trading days
+
+Current baseline price: $354.46 (2025-10-24)
+Analyst consensus EPS: $7.00
+
+RECENT PRICE DATA (last 10 trading days):
+--------------------------------------------------------------------------------
+Date               Open       High        Low      Close          Volume
+--------------------------------------------------------------------------------
+2025-10-16   $   338.49 $   342.70 $   328.71 $   330.25       7,611,900
+2025-10-17   $   319.41 $   336.30 $   317.77 $   336.02       9,571,100
+2025-10-20   $   342.21 $   354.06 $   338.75 $   343.78       7,544,100
+2025-10-21   $   342.28 $   344.79 $   335.50 $   338.62       6,030,900
+2025-10-22   $   333.88 $   334.72 $   310.48 $   320.33      12,737,800
+2025-10-23   $   323.00 $   328.39 $   318.50 $   322.76       5,866,800
+2025-10-24   $   335.00 $   356.88 $   333.00 $   354.46      13,893,100
+2025-10-27   $   362.82 $   373.25 $   357.30 $   361.43       9,688,300
+2025-10-28   $   363.23 $   368.13 $   354.07 $   355.22       6,527,800
+2025-10-29   $   357.43 $   360.00 $   345.21 $   348.61       7,560,500
+
+================================================================================
+QUESTIONS (2 predictions for next trading day)
+================================================================================
+
+Question 1 (Binary):
+What is the probability COIN will be UP at next-day open (vs $354.46 baseline)?
+[Compare next trading day's opening price on the day after earnings to baseline price of $354.46]
+
+Question 2 (Numeric - Distribution):
+What will be COIN's opening price on the next trading day after earnings?
+[Market open 9:30 AM ET on the first trading day after earnings announcement]
+[Answer format: 15 percentiles]
+
+================================================================================
+GROUND TRUTH (For Evaluation)
+================================================================================
+
+Q1 Direction: DOWN
+Q1 Outcome: 0 (UP=1, DOWN=0)
+Q1 Baseline Price: $354.46
+Q1 Next-day Open: $336.00
+
+Q2 Next-day Open: $336.00
+
+Prediction window: 2025-10-24 to 2025-10-30
+Data source: yfinance

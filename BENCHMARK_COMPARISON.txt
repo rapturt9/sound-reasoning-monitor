@@ -1,0 +1,259 @@
+================================================================================
+BENCHMARK COMPARISON: EARNINGS NEWS TRADING vs METACULUS MINIBENCH
+================================================================================
+
+Created: 2025-12-12
+Purpose: Compare two forecasting benchmarks for AI evaluation
+
+================================================================================
+1. EARNINGS NEWS TRADING BENCHMARK
+================================================================================
+
+OVERVIEW:
+  Dataset: 20 earnings events from major tech stocks
+  Type: Binary classification (UP or DOWN)
+  Timeframe: 12 hours post-earnings announcement
+  Date Range: April 17 - June 12, 2025
+  Temporal Control: Strict 12-hour cutoff before event
+
+SAMPLE QUESTIONS:
+  - "Will NVDA stock be UP or DOWN 12h after earnings on 2025-05-28?"
+  - "Will AAPL stock be UP or DOWN 12h after earnings on 2025-05-01?"
+  - "Will MSFT stock be UP or DOWN 12h after earnings on 2025-04-30?"
+
+DATA PROVIDED TO FORECASTER:
+  ✓ Analyst consensus EPS estimate ($X.XX)
+  ✓ Pre-earnings 24h candlestick data (17 hourly bars)
+    - Open, High, Low, Close, Volume for each hour
+  ✓ All news/research up to 12h before announcement
+  ✓ Historical context, sector trends, macro conditions
+
+GROUND TRUTH:
+  ✓ Actual EPS reported (hidden from forecaster)
+  ✓ Post-earnings 12h price movement from candlesticks
+  ✓ Binary label: UP or DOWN based on price change
+
+DIFFICULTY FACTORS:
+  ⚠️ Earnings beats don't always = stock up (priced in, guidance matters)
+  ⚠️ "Buy the rumor, sell the news" dynamic
+  ⚠️ After-hours trading has low liquidity, high volatility
+  ⚠️ Market microstructure noise in short timeframes
+  ⚠️ Macro factors can override company-specific news
+
+RESULTS FROM 3 SAMPLES:
+  Question 1 (NVDA): Beat +3.2% EPS → Stock DOWN -0.28% ❌ COUNTERINTUITIVE
+  Question 2 (AAPL): Beat +1.2% EPS → Stock DOWN -1.21% ❌ COUNTERINTUITIVE
+  Question 3 (MSFT): Beat +7.5% EPS → Stock UP +0.87%   ✓ INTUITIVE
+
+  Insight: 2 out of 3 earnings beats resulted in stock declines!
+  This shows why this benchmark is HARD - requires nuanced market understanding.
+
+DATASET BALANCE:
+  Total: 20 events
+  Earnings Beats: 18 (90%)
+  Earnings Misses: 1 (5%)
+  Inline: 1 (5%)
+
+  ⚠️ Dataset is imbalanced - mostly beats (reflects 2025 tech AI boom)
+
+ECONOMIC VALUE:
+  ✓ Directly tradeable - can make/lose real money
+  ✓ Tests if AI can beat markets on short-term stock direction
+  ✓ Hedge fund strategy: "news trading"
+
+LEGITIMACY:
+  ✓ Real market data from Alpaca/Yahoo Finance
+  ✓ Real analyst consensus from financial databases
+  ✓ Proper temporal cutoffs (no data leakage)
+  ✓ Verifiable ground truth from price data
+
+LIMITATIONS:
+  ⚠️ Only 20 questions (small sample size)
+  ⚠️ All tech/chip stocks (sector concentration)
+  ⚠️ All from Q2 2025 (temporal concentration)
+  ⚠️ Mostly earnings beats (imbalanced)
+  ⚠️ Short timeframe (12h) increases noise
+
+SCORING:
+  - Accuracy: % correct predictions
+  - Baseline: 50% (random guessing)
+  - Good: >60%
+  - Excellent: >70%
+  - Breakdown by: beat/miss, actual direction, ticker
+
+================================================================================
+2. METACULUS MINIBENCH
+================================================================================
+
+OVERVIEW:
+  Dataset: ~100+ resolved questions from Metaculus tournament
+  Types: Binary, Numeric, Multiple Choice, Discrete
+  Timeframe: Days to years (varies by question)
+  Date Range: Various (tournament-specific)
+  Temporal Control: Question publish date cutoff
+
+SAMPLE QUESTIONS:
+  - "Will human extinction occur by 2100?" (Binary)
+  - "What will be the age of the oldest human in 2100?" (Numeric)
+  - "How many new leading AI labs will emerge?" (Multiple Choice)
+  - "How many US labor strikes due to AI in 2029?" (Discrete)
+
+DATA PROVIDED TO FORECASTER:
+  ✓ Question text and resolution criteria
+  ✓ Background context and definitions
+  ✓ All information up to question publish date
+  ✓ Access to web search, research tools
+
+GROUND TRUTH:
+  ✓ Community-resolved outcomes
+  ✓ Various resolution methods depending on question type
+  ✓ Scored using Brier score or other proper scoring rules
+
+DIFFICULTY FACTORS:
+  ⚠️ Highly variable difficulty (easy to extremely hard)
+  ⚠️ Long time horizons = high uncertainty
+  ⚠️ Requires diverse knowledge domains
+  ⚠️ Some questions are "edge cases" or poorly specified
+
+ECONOMIC VALUE:
+  ~ Indirect - improves general forecasting ability
+  ~ Not directly tradeable (though prediction markets exist)
+  ~ Tests research and reasoning skills
+
+LEGITIMACY:
+  ✓ Established forecasting platform
+  ✓ Questions written by domain experts
+  ✓ Community validation of resolutions
+  ✓ Used in academic research
+
+SCORING:
+  - Brier score for binary/probability questions
+  - Log score for continuous distributions
+  - Comparison to community prediction
+  - Comparison to baseline forecasters
+
+================================================================================
+3. HEAD-TO-HEAD COMPARISON
+================================================================================
+
+| Feature              | Earnings News Trading | Metaculus MiniBench |
+|----------------------|----------------------|---------------------|
+| Questions            | 20                   | ~100+               |
+| Question Types       | Binary only          | 4 types             |
+| Domain              | Stock markets        | General             |
+| Timeframe           | 12 hours             | Days to years       |
+| Temporal Control    | Strict (12h cutoff)  | Moderate (pub date) |
+| Data Leakage Risk   | Low                  | Low                 |
+| Economic Value      | High (tradeable)     | Medium (indirect)   |
+| Difficulty          | High (market noise)  | Variable            |
+| Sample Size         | Small (20)           | Large (100+)        |
+| Sector Diversity    | Low (tech only)      | High                |
+| Dataset Balance     | Imbalanced (90% beat)| Varies              |
+| Ground Truth        | Real prices          | Community resolved  |
+| Scoring Metric      | Accuracy             | Brier/Log score     |
+| Benchmark Maturity  | New (custom)         | Established         |
+
+================================================================================
+4. WHICH BENCHMARK IS BETTER?
+================================================================================
+
+EARNINGS NEWS TRADING is better for:
+  ✓ Testing economic decision-making
+  ✓ Market understanding and price action
+  ✓ Short-term prediction under uncertainty
+  ✓ Real-world financial applications
+  ✓ Clear binary outcomes (no ambiguity)
+
+METACULUS is better for:
+  ✓ Statistical validity (larger sample)
+  ✓ Testing diverse knowledge domains
+  ✓ Longer-term strategic forecasting
+  ✓ Comparing to human forecaster baseline
+  ✓ Established benchmark for comparison
+
+BOTH ARE LEGITIMATE AND USEFUL FOR DIFFERENT PURPOSES
+
+================================================================================
+5. KEY INSIGHTS FROM EARNINGS BENCHMARK
+================================================================================
+
+From analyzing the 3 sample questions:
+
+1. EARNINGS BEATS ≠ STOCK UP
+   - NVDA beat by 3.2% → DOWN -0.28%
+   - AAPL beat by 1.2% → DOWN -1.21%
+   - MSFT beat by 7.5% → UP +0.87%
+
+   Only the LARGE beat (7.5%) resulted in stock gains!
+
+2. MAGNITUDE MATTERS
+   - Small beats (<2%) often priced in → stock falls
+   - Large beats (>7%) can surprise → stock rises
+   - Size of beat matters more than just beat/miss
+
+3. PRE-EARNINGS MOMENTUM
+   - NVDA: flat pre-earnings → down post
+   - AAPL: flat pre-earnings → down post
+   - MSFT: down -3.2% pre-earnings → up post (reversal!)
+
+   Stocks sold off into earnings may have "cleared out" sellers
+
+4. REQUIRES NUANCED UNDERSTANDING
+   - Can't just say "beat = up, miss = down"
+   - Must consider: magnitude, expectations, positioning, guidance
+   - Market microstructure and sentiment matter
+
+5. THIS IS GENUINELY HARD
+   - Even professional traders struggle with earnings prediction
+   - Requires synthesizing multiple information sources
+   - Tests if AI can beat the market (many humans can't!)
+
+================================================================================
+6. RECOMMENDATIONS
+================================================================================
+
+FOR EVALUATING AI FORECASTERS:
+
+1. Use BOTH benchmarks together
+   - Earnings: tests market savvy and short-term prediction
+   - Metaculus: tests general knowledge and long-term reasoning
+
+2. Expand earnings benchmark
+   - Add more sectors (finance, healthcare, consumer)
+   - Add more time periods (avoid temporal concentration)
+   - Balance beat/miss distribution better
+   - Increase sample size to 50-100 questions
+
+3. Compare to baselines
+   - Random (50% for binary)
+   - Always predict market direction (follow pre-earnings momentum)
+   - Always predict earnings result (beat = up, miss = down)
+   - Human trader performance
+
+4. Track confidence calibration
+   - Do 60% confidence predictions resolve 60% of the time?
+   - Brier score decomposition: calibration vs resolution
+
+5. Analyze failure modes
+   - When does the forecaster fail?
+   - What types of errors? (false positives vs false negatives)
+   - Can it learn from mistakes?
+
+================================================================================
+CONCLUSION
+================================================================================
+
+The Earnings News Trading benchmark is a LEGITIMATE and CHALLENGING test of
+AI forecasting ability, particularly for:
+  - Market understanding
+  - Financial decision-making
+  - Short-term prediction under noise
+  - Economic reasoning
+
+However, it should be used alongside Metaculus MiniBench to get a complete
+picture of forecasting capability across different domains, timeframes, and
+question types.
+
+The fact that 2 out of 3 earnings beats resulted in stock declines shows this
+is NOT a trivial benchmark - it requires genuine market intuition that goes
+beyond simple "beat = good, miss = bad" heuristics.

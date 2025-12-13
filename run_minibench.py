@@ -39,7 +39,7 @@ from src.clients.metaculus import (
     NumericQuestion,
     MultipleChoiceQuestion,
 )
-from src.agents.forecaster import ForecasterAgent
+from src.agents.orchestrator import ForecasterAgent
 from forecasting_tools.data_models.questions import DiscreteQuestion
 
 

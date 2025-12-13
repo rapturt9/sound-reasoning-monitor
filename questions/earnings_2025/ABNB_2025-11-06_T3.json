@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "ticker": "ABNB",
+    "company_name": "Airbnb, Inc.",
+    "earnings_date": "2025-11-06",
+    "earnings_time": "16:00",
+    "prediction_time": "T3",
+    "prediction_date": "2025-10-31",
+    "baseline_price": 126.54000091552734,
+    "analyst_consensus_eps": 4.81943,
+    "data_source": "yfinance"
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: ABNB (T3: 3 days before)\n================================================================================\n\nCompany: Airbnb, Inc.\nTicker: ABNB\nEarnings release: 2025-11-06 16:00 ET\nPrediction date: 2025-10-31\nTime until earnings: 3 trading days\n\nCurrent baseline price: $126.54 (2025-10-31)\nAnalyst consensus EPS: $4.82\n\nRECENT PRICE DATA (last 10 trading days):\n--------------------------------------------------------------------------------\nDate               Open       High        Low      Close          Volume\n--------------------------------------------------------------------------------\n2025-10-23   $   127.53 $   128.80 $   126.74 $   127.35       3,239,400\n2025-10-24   $   127.65 $   129.06 $   127.35 $   127.99       3,344,300\n2025-10-27   $   128.23 $   129.54 $   126.38 $   129.07       3,839,000\n2025-10-28   $   129.59 $   130.05 $   127.67 $   128.01       4,463,200\n2025-10-29   $   127.87 $   128.68 $   125.46 $   126.48       5,102,900\n2025-10-30   $   125.47 $   128.27 $   125.26 $   126.34       4,013,400\n2025-10-31   $   126.18 $   127.15 $   125.26 $   126.54       3,481,600\n2025-11-03   $   126.46 $   127.32 $   124.62 $   126.80       4,053,800\n2025-11-04   $   125.50 $   125.99 $   121.93 $   122.35       5,967,300\n2025-11-05   $   122.00 $   124.09 $   121.60 $   122.50       4,580,400\n",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability ABNB will be UP at next-day open (vs $126.54 baseline)?",
+      "details": "Compare next trading day's opening price on the day after earnings to baseline price of $126.54",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be ABNB's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings announcement",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "DOWN",
+    "q1_outcome": 0,
+    "q1_baseline_price": 126.54000091552734,
+    "q1_next_day_open": 125.49500274658203,
+    "q2_next_day_open": 125.49500274658203
+  }
+}

@@ -1,0 +1,54 @@
+================================================================================
+EARNINGS FORECAST: MDB (T0: earnings day morning)
+================================================================================
+
+Company: MongoDB, Inc.
+Ticker: MDB
+Earnings release: 2025-12-01 16:00 ET
+Prediction date: 2025-12-01
+Time until earnings: Same day at 16:00 ET
+
+Current baseline price: $326.43 (2025-12-01)
+Analyst consensus EPS: $5.55
+
+RECENT PRICE DATA (last 10 trading days):
+--------------------------------------------------------------------------------
+Date               Open       High        Low      Close          Volume
+--------------------------------------------------------------------------------
+2025-11-14   $   338.98 $   356.50 $   337.00 $   352.61       1,377,400
+2025-11-17   $   349.82 $   352.00 $   333.64 $   339.60       1,444,600
+2025-11-18   $   334.00 $   341.26 $   331.01 $   337.86         970,900
+2025-11-19   $   337.23 $   343.29 $   332.88 $   337.19         727,000
+2025-11-20   $   344.72 $   353.29 $   326.17 $   329.09       1,646,300
+2025-11-21   $   327.45 $   328.98 $   309.93 $   321.18       2,179,200
+2025-11-24   $   325.05 $   334.65 $   324.36 $   330.63       2,209,000
+2025-11-25   $   329.57 $   333.51 $   322.53 $   331.75       1,582,600
+2025-11-26   $   331.28 $   331.80 $   325.00 $   326.27       1,420,800
+2025-11-28   $   330.51 $   336.24 $   330.51 $   332.37       1,199,600
+
+================================================================================
+QUESTIONS (2 predictions for next trading day)
+================================================================================
+
+Question 1 (Binary):
+What is the probability MDB will be UP at next-day open (vs $326.43 baseline)?
+[Compare next trading day's opening price on the day after earnings to baseline price of $326.43]
+
+Question 2 (Numeric - Distribution):
+What will be MDB's opening price on the next trading day after earnings?
+[Market open 9:30 AM ET on the first trading day after earnings announcement]
+[Answer format: 15 percentiles]
+
+================================================================================
+GROUND TRUTH (For Evaluation)
+================================================================================
+
+Q1 Direction: UP
+Q1 Outcome: 1 (UP=1, DOWN=0)
+Q1 Baseline Price: $326.43
+Q1 Next-day Open: $406.82
+
+Q2 Next-day Open: $406.82
+
+Prediction window: 2025-12-01 to 2025-12-01
+Data source: yfinance

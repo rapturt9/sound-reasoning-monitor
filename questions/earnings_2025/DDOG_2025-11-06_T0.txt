@@ -1,0 +1,54 @@
+================================================================================
+EARNINGS FORECAST: DDOG (T0: earnings day morning)
+================================================================================
+
+Company: Datadog, Inc.
+Ticker: DDOG
+Earnings release: 2025-11-06 16:00 ET
+Prediction date: 2025-11-06
+Time until earnings: Same day at 16:00 ET
+
+Current baseline price: $178.89 (2025-11-06)
+Analyst consensus EPS: $2.34
+
+RECENT PRICE DATA (last 10 trading days):
+--------------------------------------------------------------------------------
+Date               Open       High        Low      Close          Volume
+--------------------------------------------------------------------------------
+2025-10-23   $   154.24 $   156.83 $   153.13 $   156.59       2,166,900
+2025-10-24   $   158.99 $   160.20 $   156.39 $   156.47       2,437,400
+2025-10-27   $   158.27 $   159.31 $   156.53 $   157.62       2,452,900
+2025-10-28   $   159.02 $   160.12 $   156.64 $   157.27       1,855,800
+2025-10-29   $   156.76 $   157.11 $   154.01 $   156.00       4,308,600
+2025-10-30   $   155.00 $   159.89 $   153.00 $   157.07       2,530,600
+2025-10-31   $   161.00 $   163.59 $   159.34 $   162.81       4,038,300
+2025-11-03   $   163.00 $   165.58 $   160.30 $   162.08       4,311,400
+2025-11-04   $   158.31 $   162.88 $   156.00 $   157.51       3,815,000
+2025-11-05   $   158.15 $   159.05 $   154.69 $   154.98       5,345,400
+
+================================================================================
+QUESTIONS (2 predictions for next trading day)
+================================================================================
+
+Question 1 (Binary):
+What is the probability DDOG will be UP at next-day open (vs $178.89 baseline)?
+[Compare next trading day's opening price on the day after earnings to baseline price of $178.89]
+
+Question 2 (Numeric - Distribution):
+What will be DDOG's opening price on the next trading day after earnings?
+[Market open 9:30 AM ET on the first trading day after earnings announcement]
+[Answer format: 15 percentiles]
+
+================================================================================
+GROUND TRUTH (For Evaluation)
+================================================================================
+
+Q1 Direction: UP
+Q1 Outcome: 1 (UP=1, DOWN=0)
+Q1 Baseline Price: $178.89
+Q1 Next-day Open: $184.29
+
+Q2 Next-day Open: $184.29
+
+Prediction window: 2025-11-06 to 2025-11-06
+Data source: yfinance

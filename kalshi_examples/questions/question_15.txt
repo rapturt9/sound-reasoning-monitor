@@ -1,0 +1,44 @@
+================================================================================
+KALSHI BENCHMARK QUESTION 15/20
+================================================================================
+
+Market Ticker: KXTRUMPSAY-25DEC15-MELA
+Category: Political Speeches
+LLM Advantage Score: 10/10
+Volume: $38,167
+Resolved: 2025-12-12
+
+Market Title:
+Will Trump say "Melania" before Dec 15, 2025?
+
+URL: https://kalshi.com/markets/kxtrumpsay-25dec15
+
+================================================================================
+QUESTION
+================================================================================
+
+What is the resolution of this market?
+
+================================================================================
+ANSWER
+================================================================================
+
+YES
+
+================================================================================
+WHY THIS SHOWCASES LLM ADVANTAGE
+================================================================================
+
+Category: Political Speeches
+LLM Score: 10/10
+
+This question showcases LLM forecasting advantages because it requires:
+- Qualitative reasoning and synthesis from multiple sources
+- Understanding of context, incentives, and strategic behavior
+- Integration of news, trends, and domain knowledge
+- NOT pure quantitative patterns that favor quant models
+
+LLMs outperform both human forecasters (via rapid multi-source synthesis) and
+quant traders (who lack qualitative reasoning capabilities) on these markets.
+
+================================================================================

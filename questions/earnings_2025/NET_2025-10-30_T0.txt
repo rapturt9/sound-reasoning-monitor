@@ -1,0 +1,54 @@
+================================================================================
+EARNINGS FORECAST: NET (T0: earnings day morning)
+================================================================================
+
+Company: Cloudflare, Inc.
+Ticker: NET
+Earnings release: 2025-10-30 16:00 ET
+Prediction date: 2025-10-30
+Time until earnings: Same day at 16:00 ET
+
+Current baseline price: $226.14 (2025-10-30)
+Analyst consensus EPS: $1.18
+
+RECENT PRICE DATA (last 10 trading days):
+--------------------------------------------------------------------------------
+Date               Open       High        Low      Close          Volume
+--------------------------------------------------------------------------------
+2025-10-16   $   218.78 $   221.46 $   209.14 $   211.40       2,588,400
+2025-10-17   $   208.23 $   210.08 $   203.51 $   210.01       3,070,700
+2025-10-20   $   212.41 $   213.45 $   208.80 $   213.04       2,008,000
+2025-10-21   $   213.20 $   213.73 $   208.17 $   212.98       1,395,400
+2025-10-22   $   211.92 $   213.83 $   206.29 $   210.73       1,684,700
+2025-10-23   $   210.73 $   217.29 $   210.01 $   217.16       2,108,000
+2025-10-24   $   220.10 $   222.13 $   217.76 $   217.85       1,357,700
+2025-10-27   $   222.44 $   225.44 $   219.29 $   225.11       2,085,900
+2025-10-28   $   226.25 $   228.20 $   223.75 $   223.99       1,864,300
+2025-10-29   $   224.65 $   227.93 $   223.01 $   227.38       2,253,200
+
+================================================================================
+QUESTIONS (2 predictions for next trading day)
+================================================================================
+
+Question 1 (Binary):
+What is the probability NET will be UP at next-day open (vs $226.14 baseline)?
+[Compare next trading day's opening price on the day after earnings to baseline price of $226.14]
+
+Question 2 (Numeric - Distribution):
+What will be NET's opening price on the next trading day after earnings?
+[Market open 9:30 AM ET on the first trading day after earnings announcement]
+[Answer format: 15 percentiles]
+
+================================================================================
+GROUND TRUTH (For Evaluation)
+================================================================================
+
+Q1 Direction: UP
+Q1 Outcome: 1 (UP=1, DOWN=0)
+Q1 Baseline Price: $226.14
+Q1 Next-day Open: $236.50
+
+Q2 Next-day Open: $236.50
+
+Prediction window: 2025-10-30 to 2025-10-30
+Data source: yfinance

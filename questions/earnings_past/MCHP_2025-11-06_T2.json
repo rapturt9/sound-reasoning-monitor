@@ -1,0 +1,200 @@
+{
+  "metadata": {
+    "ticker": "MCHP",
+    "company_name": "Microchip Technology Incorporat",
+    "earnings_date": "2025-11-06",
+    "earnings_time": "16:00",
+    "prediction_time": "T2",
+    "prediction_date": "2025-11-03",
+    "baseline_price": 61.85211181640625,
+    "analyst_consensus_eps": 2.49803,
+    "data_source": "yfinance",
+    "hourly_candles_count": 16
+  },
+  "context": "==========================================================================================\nEARNINGS FORECAST: MCHP (T-2: 2 trading days before earnings)\n==========================================================================================\n\nCompany: Microchip Technology Incorporat\nTicker: MCHP\nEarnings release: 2025-11-06 16:00 ET\nPrediction date: 2025-11-03\nTime until earnings: 2 trading days\n\nBaseline price: $61.85 (2025-11-03)\nAnalyst consensus EPS: $2.50\n\nHOURLY CANDLESTICK DATA (last 3 days before prediction time):\n------------------------------------------------------------------------------------------\nDate         Time           Open       High        Low      Close          Volume\n------------------------------------------------------------------------------------------\n2025-10-31   04:00    $    62.12 $    62.12 $    62.12 $    62.12               0\n2025-10-31   06:00    $    62.22 $    62.22 $    62.03 $    62.03               0\n2025-10-31   07:00    $    62.07 $    62.34 $    62.05 $    62.34               0\n2025-10-31   08:00    $    62.26 $    62.69 $    62.05 $    62.12               0\n2025-10-31   09:00    $    62.40 $    62.63 $    62.07 $    62.11               0\n2025-10-31   09:30    $    62.07 $    62.79 $    61.59 $    62.37         471,201\n2025-10-31   10:30    $    62.36 $    62.98 $    62.33 $    62.88         421,557\n2025-10-31   11:30    $    62.87 $    63.13 $    62.65 $    62.90         328,512\n2025-10-31   12:30    $    62.95 $    63.05 $    62.51 $    62.56         267,802\n2025-10-31   13:30    $    62.56 $    62.73 $    62.25 $    62.72         281,469\n2025-10-31   14:30    $    62.72 $    63.08 $    62.70 $    62.88         372,347\n2025-10-31   15:30    $    62.89 $    62.90 $    62.39 $    62.40         891,849\n2025-10-31   16:00    $    62.40 $    63.28 $    62.07 $    62.42               0\n2025-10-31   17:00    $    62.00 $    62.00 $    62.00 $    62.00               0\n2025-10-31   18:00    $    62.00 $    62.41 $    62.00 $    62.20               0\n2025-10-31   19:00    $    62.42 $    62.42 $    62.42 $    62.42               0\n",
+  "hourly_data": [
+    {
+      "timestamp": "2025-10-31 04:00:00",
+      "date": "2025-10-31",
+      "time": "04:00",
+      "open": 62.12,
+      "high": 62.12,
+      "low": 62.12,
+      "close": 62.12,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-10-31 06:00:00",
+      "date": "2025-10-31",
+      "time": "06:00",
+      "open": 62.22,
+      "high": 62.22,
+      "low": 62.03,
+      "close": 62.03,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-10-31 07:00:00",
+      "date": "2025-10-31",
+      "time": "07:00",
+      "open": 62.07,
+      "high": 62.34,
+      "low": 62.05,
+      "close": 62.34,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-10-31 08:00:00",
+      "date": "2025-10-31",
+      "time": "08:00",
+      "open": 62.26,
+      "high": 62.69,
+      "low": 62.05,
+      "close": 62.12,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-10-31 09:00:00",
+      "date": "2025-10-31",
+      "time": "09:00",
+      "open": 62.4,
+      "high": 62.63,
+      "low": 62.07,
+      "close": 62.11,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-10-31 09:30:00",
+      "date": "2025-10-31",
+      "time": "09:30",
+      "open": 62.06999969482422,
+      "high": 62.790000915527344,
+      "low": 61.59000015258789,
+      "close": 62.369998931884766,
+      "volume": 471201
+    },
+    {
+      "timestamp": "2025-10-31 10:30:00",
+      "date": "2025-10-31",
+      "time": "10:30",
+      "open": 62.36000061035156,
+      "high": 62.97999954223633,
+      "low": 62.33000183105469,
+      "close": 62.875,
+      "volume": 421557
+    },
+    {
+      "timestamp": "2025-10-31 11:30:00",
+      "date": "2025-10-31",
+      "time": "11:30",
+      "open": 62.869998931884766,
+      "high": 63.130001068115234,
+      "low": 62.650001525878906,
+      "close": 62.900001525878906,
+      "volume": 328512
+    },
+    {
+      "timestamp": "2025-10-31 12:30:00",
+      "date": "2025-10-31",
+      "time": "12:30",
+      "open": 62.95000076293945,
+      "high": 63.04899978637695,
+      "low": 62.51499938964844,
+      "close": 62.560001373291016,
+      "volume": 267802
+    },
+    {
+      "timestamp": "2025-10-31 13:30:00",
+      "date": "2025-10-31",
+      "time": "13:30",
+      "open": 62.55509948730469,
+      "high": 62.72600173950195,
+      "low": 62.25,
+      "close": 62.720001220703125,
+      "volume": 281469
+    },
+    {
+      "timestamp": "2025-10-31 14:30:00",
+      "date": "2025-10-31",
+      "time": "14:30",
+      "open": 62.724998474121094,
+      "high": 63.08000183105469,
+      "low": 62.70000076293945,
+      "close": 62.8849983215332,
+      "volume": 372347
+    },
+    {
+      "timestamp": "2025-10-31 15:30:00",
+      "date": "2025-10-31",
+      "time": "15:30",
+      "open": 62.88999938964844,
+      "high": 62.900001525878906,
+      "low": 62.38999938964844,
+      "close": 62.39500045776367,
+      "volume": 891849
+    },
+    {
+      "timestamp": "2025-10-31 16:00:00",
+      "date": "2025-10-31",
+      "time": "16:00",
+      "open": 62.4,
+      "high": 63.28,
+      "low": 62.07,
+      "close": 62.42,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-10-31 17:00:00",
+      "date": "2025-10-31",
+      "time": "17:00",
+      "open": 62.0,
+      "high": 62.0,
+      "low": 62.0,
+      "close": 62.0,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-10-31 18:00:00",
+      "date": "2025-10-31",
+      "time": "18:00",
+      "open": 62.0,
+      "high": 62.41,
+      "low": 62.0,
+      "close": 62.205,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-10-31 19:00:00",
+      "date": "2025-10-31",
+      "time": "19:00",
+      "open": 62.42,
+      "high": 62.42,
+      "low": 62.42,
+      "close": 62.42,
+      "volume": 0
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability MCHP will be UP at next-day open (vs $61.85 baseline)?",
+      "details": "Compare next trading day's opening price to baseline of $61.85",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be MCHP's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "DOWN",
+    "q1_outcome": 0,
+    "q1_baseline_price": 61.85211181640625,
+    "q1_next_day_open": 55.69762215540574,
+    "q2_next_day_open": 55.69762215540574
+  }
+}

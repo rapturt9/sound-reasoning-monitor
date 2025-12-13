@@ -1,0 +1,56 @@
+================================================================================
+KALSHI MARKET EXAMPLE 5: PRESIDENTIAL_WINNER
+================================================================================
+
+TICKER: KXPRESPERSON-28-DTRU
+EVENT_TICKER: KXPRESPERSON-28
+CATEGORY: PRESIDENTIAL_WINNER
+
+TITLE: Who will win the next presidential election?
+SUBTITLE: :: Republican
+
+STATUS: active
+RESULT: N/A (not resolved)
+
+CURRENT PRICE:
+  Last Price: 5¢ (5.0%)
+
+MARKET STATISTICS:
+  Volume: $632,649
+  Open Interest: $520,084
+  Candlesticks Available: 28
+
+URL: https://kalshi.com/markets/kxpresperson-28
+
+--------------------------------------------------------------------------------
+SAMPLE CANDLESTICK DATA (First 5 days)
+--------------------------------------------------------------------------------
+
+Day 1: 2025-11-01
+  Price OHLC: Open=7¢, High=8¢, Low=6¢, Close=6¢
+  Volume: $9,409
+  Open Interest: $435,667
+
+Day 2: 2025-11-03
+  Price OHLC: Open=6¢, High=8¢, Low=6¢, Close=8¢
+  Volume: $1,314
+  Open Interest: $437,161
+
+Day 3: 2025-11-04
+  Price OHLC: Open=7¢, High=8¢, Low=6¢, Close=6¢
+  Volume: $4,483
+  Open Interest: $439,826
+
+Day 4: 2025-11-05
+  Price OHLC: Open=7¢, High=7¢, Low=6¢, Close=6¢
+  Volume: $1,632
+  Open Interest: $441,448
+
+Day 5: 2025-11-06
+  Price OHLC: Open=6¢, High=6¢, Low=6¢, Close=6¢
+  Volume: $346
+  Open Interest: $441,659
+
+--------------------------------------------------------------------------------
+Total of 28 candlesticks in dataset
+--------------------------------------------------------------------------------

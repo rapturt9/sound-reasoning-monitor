@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "ticker": "PATH",
+    "company_name": "UiPath, Inc.",
+    "earnings_date": "2025-12-04",
+    "earnings_time": "16:00",
+    "prediction_time": "T3",
+    "prediction_date": "2025-11-28",
+    "baseline_price": 13.859999656677246,
+    "analyst_consensus_eps": 0.75767,
+    "data_source": "yfinance"
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: PATH (T3: 3 days before)\n================================================================================\n\nCompany: UiPath, Inc.\nTicker: PATH\nEarnings release: 2025-12-04 16:00 ET\nPrediction date: 2025-11-28\nTime until earnings: 3 trading days\n\nCurrent baseline price: $13.86 (2025-11-28)\nAnalyst consensus EPS: $0.76\n\nRECENT PRICE DATA (last 10 trading days):\n--------------------------------------------------------------------------------\nDate               Open       High        Low      Close          Volume\n--------------------------------------------------------------------------------\n2025-11-19   $    13.66 $    13.88 $    13.31 $    13.48      10,684,800\n2025-11-20   $    13.85 $    13.91 $    12.69 $    12.73      15,996,700\n2025-11-21   $    12.82 $    13.12 $    12.35 $    13.01      19,365,200\n2025-11-24   $    13.15 $    13.44 $    13.04 $    13.31      11,857,200\n2025-11-25   $    13.31 $    13.72 $    13.08 $    13.61      15,257,900\n2025-11-26   $    13.58 $    13.77 $    13.47 $    13.59       9,845,900\n2025-11-28   $    13.70 $    13.94 $    13.51 $    13.86       6,284,100\n2025-12-01   $    13.68 $    14.20 $    13.55 $    14.12      16,075,700\n2025-12-02   $    14.27 $    14.66 $    14.25 $    14.30      18,649,500\n2025-12-03   $    14.36 $    15.00 $    14.17 $    14.86      41,665,700\n",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability PATH will be UP at next-day open (vs $13.86 baseline)?",
+      "details": "Compare next trading day's opening price on the day after earnings to baseline price of $13.86",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be PATH's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings announcement",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_baseline_price": 13.859999656677246,
+    "q1_next_day_open": 18.149999618530273,
+    "q2_next_day_open": 18.149999618530273
+  }
+}

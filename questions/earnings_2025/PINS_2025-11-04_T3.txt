@@ -1,0 +1,54 @@
+================================================================================
+EARNINGS FORECAST: PINS (T3: 3 days before)
+================================================================================
+
+Company: Pinterest, Inc.
+Ticker: PINS
+Earnings release: 2025-11-04 16:00 ET
+Prediction date: 2025-10-29
+Time until earnings: 3 trading days
+
+Current baseline price: $32.81 (2025-10-29)
+Analyst consensus EPS: $1.94
+
+RECENT PRICE DATA (last 10 trading days):
+--------------------------------------------------------------------------------
+Date               Open       High        Low      Close          Volume
+--------------------------------------------------------------------------------
+2025-10-21   $    32.97 $    34.00 $    32.88 $    33.75       7,229,900
+2025-10-22   $    33.69 $    33.82 $    32.78 $    32.99       8,287,100
+2025-10-23   $    33.10 $    33.53 $    32.87 $    33.45       6,165,400
+2025-10-24   $    34.00 $    34.30 $    33.57 $    33.97       7,956,300
+2025-10-27   $    34.54 $    35.42 $    34.40 $    35.24       7,858,600
+2025-10-28   $    34.02 $    34.54 $    33.12 $    33.20      13,418,000
+2025-10-29   $    33.00 $    33.44 $    32.49 $    32.81      10,058,400
+2025-10-30   $    32.41 $    32.99 $    32.03 $    32.51      10,678,500
+2025-10-31   $    32.79 $    33.57 $    32.75 $    33.10      15,351,200
+2025-11-03   $    33.33 $    34.12 $    32.81 $    33.70      11,646,300
+
+================================================================================
+QUESTIONS (2 predictions for next trading day)
+================================================================================
+
+Question 1 (Binary):
+What is the probability PINS will be UP at next-day open (vs $32.81 baseline)?
+[Compare next trading day's opening price on the day after earnings to baseline price of $32.81]
+
+Question 2 (Numeric - Distribution):
+What will be PINS's opening price on the next trading day after earnings?
+[Market open 9:30 AM ET on the first trading day after earnings announcement]
+[Answer format: 15 percentiles]
+
+================================================================================
+GROUND TRUTH (For Evaluation)
+================================================================================
+
+Q1 Direction: DOWN
+Q1 Outcome: 0 (UP=1, DOWN=0)
+Q1 Baseline Price: $32.81
+Q1 Next-day Open: $26.31
+
+Q2 Next-day Open: $26.31
+
+Prediction window: 2025-10-29 to 2025-11-04
+Data source: yfinance

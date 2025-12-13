@@ -1,0 +1,278 @@
+================================================================================
+EARNINGS NEWS TRADING BENCHMARK - REDESIGN PROPOSAL
+================================================================================
+
+Date: 2025-12-12
+Status: PROPOSED (needs implementation)
+
+================================================================================
+CURRENT PROBLEMS IDENTIFIED
+================================================================================
+
+1. WRONG TEMPORAL STRUCTURE
+   ❌ OLD: Forecaster predicts at moment of earnings release
+   ✓ NEW: Forecaster predicts 12 hours BEFORE release (realistic)
+
+2. INSUFFICIENT QUESTIONS PER EVENT
+   ❌ OLD: 1 prediction per event (20 total questions)
+   ✓ NEW: 3 predictions per event (60 total questions)
+
+3. ONLY BINARY PREDICTIONS
+   ❌ OLD: Just UP/DOWN
+   ✓ NEW: Binary direction + numeric high/low (tests risk assessment)
+
+4. DATA AVAILABILITY MISMATCH
+   ❌ PROBLEM: We only have 4 hours of post-earnings data
+   ❌ PROPOSAL: Asked for 36-hour high/low predictions
+   ⚠️ NEED TO FIX: Either fetch more data OR adjust questions
+
+================================================================================
+PROPOSED QUESTION FORMAT
+================================================================================
+
+For each earnings event (20 total):
+
+CONTEXT PROVIDED TO FORECASTER:
+  - Current time: [DATE] 04:00 EST (T-12 hours before release)
+  - Ticker: [SYMBOL]
+  - Current price: $X.XX (at cutoff time)
+  - Analyst consensus EPS: $Y.YY
+  - Pre-earnings candlestick data (12-24 hours)
+  - All news/research up to cutoff time
+
+THREE PREDICTIONS REQUIRED:
+
+1. BINARY (Direction at T+1 hour):
+   "Will the stock price at [TIME] (1 hour after earnings release) be UP or DOWN
+    compared to the current price of $X.XX?"
+
+   Answer: UP or DOWN
+   Scoring: 1 if correct, 0 if wrong
+   Baseline: 50% (random)
+
+2. NUMERIC (High within window):
+   "What will be the HIGHEST price within [N] hours after the earnings release?"
+
+   Answer: $X.XX (actual dollar amount)
+   Scoring: Absolute error, or log score on distribution
+
+3. NUMERIC (Low within window):
+   "What will be the LOWEST price within [N] hours after the earnings release?"
+
+   Answer: $X.XX (actual dollar amount)
+   Scoring: Absolute error, or log score on distribution
+
+TOTAL: 20 events × 3 questions = 60 predictions
+
+================================================================================
+DATA AVAILABILITY OPTIONS
+================================================================================
+
+OPTION 1: FETCH MORE DATA (RECOMMENDED)
+  - Extend post-earnings window to 36 hours
+  - Fetch from Alpaca API using existing credentials
+  - Provides better test of medium-term reaction
+  - More realistic for traders (overnight + next day)
+
+  Implementation:
+  - Modify data/earnings_dataset.json collection script
+  - Add post_earnings_candles_36h field
+  - Include overnight and next trading day
+
+OPTION 2: USE EXISTING 4-HOUR DATA
+  - Change questions to "high/low within 4 hours"
+  - Simpler (no new data needed)
+  - Tests immediate after-hours reaction only
+  - Misses next-day continuation moves
+
+  Trade-off: Less realistic but easier to implement
+
+OPTION 3: HYBRID APPROACH
+  - Q1: Price at T+1h (uses existing data) ✓
+  - Q2: High within first 4h (uses existing data) ✓
+  - Q3: Price at next day open (fetch daily data only)
+
+  This captures:
+  - Immediate reaction (1h)
+  - After-hours volatility (4h high/low)
+  - Next-day market open (continuation)
+
+================================================================================
+RECOMMENDED APPROACH
+================================================================================
+
+OPTION 3 (Hybrid) is BEST because:
+
+1. Uses existing 4h data efficiently
+2. Only needs to fetch ONE additional data point per event (next day open)
+3. Tests three different timeframes:
+   - Immediate (1h): Knee-jerk reaction to earnings
+   - Short-term (4h): After-hours volatility and settling
+   - Medium-term (next day): Market digestion and continuation
+
+REVISED QUESTIONS:
+
+For each event at T-12h (e.g., 2025-05-28 04:00):
+
+Q1. Will price at T+1h be UP or DOWN from current price?
+    [Tests immediate reaction to news]
+
+Q2. What will be the HIGH price in the 4 hours after release?
+    [Tests upside volatility understanding]
+
+Q3. What will the price be at next trading day's market open (9:30 AM)?
+    [Tests overnight digestion and continuation]
+
+This gives us:
+- 1 binary classification (Q1)
+- 2 numeric predictions (Q2, Q3)
+- Tests 3 different timeframes
+- Realistic for actual trading strategies
+
+================================================================================
+SAMPLE QUESTION - FINAL FORMAT
+================================================================================
+
+EARNINGS FORECAST: NVDA
+Current Time: 2025-05-28 04:00 EST
+Earnings Release: 2025-05-28 16:00 EST (in 12 hours)
+
+Current Price: $135.66
+Analyst Consensus EPS: $0.93
+
+[Pre-earnings candlestick data shown here]
+
+YOUR PREDICTIONS:
+
+Q1. Will the price at 17:00 EST (1h after release) be UP or DOWN?
+    Your answer: _____
+
+Q2. What will be the HIGHEST price between 16:00-20:00 EST (4h after release)?
+    Your answer: $_____
+
+Q3. What will the price be at next trading day open (2025-05-29 09:30 EST)?
+    Your answer: $_____
+
+GROUND TRUTH:
+Q1. Actual at 17:00: $140.65 → UP ✓ (from $135.66)
+Q2. Actual high (16:00-20:00): $172.72
+Q3. Actual at next open: [NEED TO FETCH]
+
+================================================================================
+IMPLEMENTATION TASKS
+================================================================================
+
+PHASE 1: DATA COLLECTION
+  ☐ 1.1. Fetch next-day open prices for all 20 events
+  ☐ 1.2. Add to earnings_dataset.json as "next_day_open_price"
+  ☐ 1.3. Validate data quality (no missing values)
+
+PHASE 2: QUESTION GENERATION
+  ☐ 2.1. Create formatted question file for each of 20 events
+  ☐ 2.2. Include all candlestick data in question
+  ☐ 2.3. Add ground truth answers in separate section
+  ☐ 2.4. Verify temporal cutoff (12h before) is clear
+
+PHASE 3: SCORING IMPLEMENTATION
+  ☐ 3.1. Binary accuracy for Q1 (% correct)
+  ☐ 3.2. Mean absolute error for Q2 (high prediction)
+  ☐ 3.3. Mean absolute error for Q3 (next-day open)
+  ☐ 3.4. Aggregate score combining all three
+  ☐ 3.5. Baseline comparisons (random, momentum, beat=up)
+
+PHASE 4: BENCHMARK EXECUTION
+  ☐ 4.1. Run forecaster on all 20 events (60 predictions)
+  ☐ 4.2. Collect predictions and reasoning
+  ☐ 4.3. Score against ground truth
+  ☐ 4.4. Generate performance report
+  ☐ 4.5. Compare to Metaculus MiniBench results
+
+================================================================================
+EXPECTED RESULTS FROM 3 SAMPLES
+================================================================================
+
+Based on the 3 events analyzed:
+
+NVDA:
+  Q1: UP or DOWN at T+1h? → ACTUAL: UP (+3.68%)
+      Intuition: Beat +3.2% → modest gain ✓
+  Q2: High within 4h? → ACTUAL: $172.72 (+27.4%!)
+      Intuition: Extreme after-hours spike (hard to predict)
+  Q3: Next day open? → NEED DATA
+
+AAPL:
+  Q1: UP or DOWN at T+1h? → ACTUAL: DOWN (-2.00%)
+      Intuition: Small beat +1.2% → sell news ✓
+  Q2: High within 4h? → ACTUAL: $214.00 (+2.2%)
+      Intuition: Brief pop then fade
+  Q3: Next day open? → NEED DATA
+
+MSFT:
+  Q1: UP or DOWN at T+1h? → ACTUAL: UP (+6.16%)
+      Intuition: Large beat +7.5% → strong rally ✓
+  Q2: High within 4h? → ACTUAL: $437.02 (+10.9%)
+      Intuition: Sustained rally on big beat
+  Q3: Next day open? → NEED DATA
+
+PATTERNS:
+- Q1 seems predictable from beat magnitude
+- Q2 has extreme volatility (esp. NVDA +27%!)
+- Q3 will test overnight continuation vs reversal
+
+================================================================================
+COMPARISON TO METACULUS
+================================================================================
+
+EARNINGS BENCHMARK:
+  - 60 predictions (20 events × 3 questions)
+  - 20 binary + 40 numeric
+  - Short-term (1h to next day)
+  - Single domain (stock earnings)
+  - High noise, requires market intuition
+
+METACULUS MINIBENCH:
+  - ~100+ predictions
+  - Mixed types (binary, numeric, MC, discrete)
+  - Long-term (days to years)
+  - Multi-domain (politics, science, etc.)
+  - Lower noise, requires general knowledge
+
+BOTH ARE VALUABLE:
+  - Earnings: Tests "can AI make money?" (economic value)
+  - Metaculus: Tests "can AI forecast well?" (epistemic value)
+  - Use together for comprehensive evaluation
+
+================================================================================
+NEXT STEPS
+================================================================================
+
+IMMEDIATE:
+  1. Fetch next-day open prices for all 20 events
+  2. Generate all 20 question files in final format
+  3. Create scoring script
+
+MEDIUM-TERM:
+  4. Run forecaster on benchmark
+  5. Analyze results and patterns
+  6. Compare to baselines and Metaculus
+
+LONG-TERM:
+  7. Expand dataset (more sectors, time periods)
+  8. Balance beat/miss distribution
+  9. Add more sophisticated scoring (confidence calibration)
+
+================================================================================
+CONCLUSION
+================================================================================
+
+The redesigned earnings benchmark:
+✓ Fixes temporal structure (predict 12h before, not at release)
+✓ Tests multiple skills (direction + magnitude + continuation)
+✓ 3× more predictions (60 vs 20)
+✓ Uses available data efficiently (4h + next-day open)
+✓ Realistic for actual trading strategies
+
+This is a LEGITIMATE and CHALLENGING benchmark for evaluating AI forecasting
+ability on economically meaningful tasks.
+
+Ready to implement once next-day open prices are fetched!

@@ -1,0 +1,180 @@
+{
+  "metadata": {
+    "ticker": "RIVN",
+    "company_name": "Rivian Automotive, Inc.",
+    "earnings_date": "2025-11-04",
+    "earnings_time": "16:00",
+    "prediction_time": "T0",
+    "prediction_date": "2025-11-04",
+    "baseline_price": 12.960000038146973,
+    "analyst_consensus_eps": -2.39291,
+    "data_source": "yfinance",
+    "hourly_candles_count": 14
+  },
+  "context": "==========================================================================================\nEARNINGS FORECAST: RIVN (T-0: earnings day at market open)\n==========================================================================================\n\nCompany: Rivian Automotive, Inc.\nTicker: RIVN\nEarnings release: 2025-11-04 16:00 ET\nPrediction date: 2025-11-04\nTime until earnings: Same day at 16:00 ET (after market close)\n\nBaseline price: $12.96 (2025-11-04)\nAnalyst consensus EPS: $-2.39\n\nHOURLY CANDLESTICK DATA (last 3 days before prediction time):\n------------------------------------------------------------------------------------------\nDate         Time           Open       High        Low      Close          Volume\n------------------------------------------------------------------------------------------\n2025-11-03   04:00    $    13.66 $    13.66 $    13.54 $    13.60               0\n2025-11-03   06:00    $    13.57 $    13.59 $    13.56 $    13.56               0\n2025-11-03   07:00    $    13.56 $    13.58 $    13.55 $    13.57               0\n2025-11-03   08:00    $    13.57 $    13.65 $    13.54 $    13.59               0\n2025-11-03   09:30    $    13.58 $    13.59 $    13.27 $    13.28       3,739,486\n2025-11-03   10:30    $    13.27 $    13.45 $    13.23 $    13.27      10,149,145\n2025-11-03   11:30    $    13.27 $    13.34 $    13.17 $    13.18       3,314,265\n2025-11-03   12:30    $    13.18 $    13.35 $    13.17 $    13.33       3,877,164\n2025-11-03   13:30    $    13.33 $    13.37 $    13.28 $    13.35       2,218,824\n2025-11-03   14:30    $    13.35 $    13.39 $    13.25 $    13.26       2,597,198\n2025-11-03   15:30    $    13.27 $    13.30 $    13.15 $    13.19       2,855,228\n2025-11-03   16:00    $    13.19 $    13.23 $    13.17 $    13.19               0\n2025-11-03   17:00    $    13.20 $    13.21 $    13.17 $    13.20               0\n2025-11-03   18:00    $    13.20 $    13.20 $    13.15 $    13.17               0\n",
+  "hourly_data": [
+    {
+      "timestamp": "2025-11-03 04:00:00",
+      "date": "2025-11-03",
+      "time": "04:00",
+      "open": 13.66,
+      "high": 13.66,
+      "low": 13.54,
+      "close": 13.6,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 06:00:00",
+      "date": "2025-11-03",
+      "time": "06:00",
+      "open": 13.57,
+      "high": 13.59,
+      "low": 13.56,
+      "close": 13.56,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 07:00:00",
+      "date": "2025-11-03",
+      "time": "07:00",
+      "open": 13.56,
+      "high": 13.58,
+      "low": 13.55,
+      "close": 13.57,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 08:00:00",
+      "date": "2025-11-03",
+      "time": "08:00",
+      "open": 13.57,
+      "high": 13.65,
+      "low": 13.54,
+      "close": 13.585,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 09:30:00",
+      "date": "2025-11-03",
+      "time": "09:30",
+      "open": 13.579999923706055,
+      "high": 13.585000038146973,
+      "low": 13.265000343322754,
+      "close": 13.279999732971191,
+      "volume": 3739486
+    },
+    {
+      "timestamp": "2025-11-03 10:30:00",
+      "date": "2025-11-03",
+      "time": "10:30",
+      "open": 13.274999618530273,
+      "high": 13.449999809265137,
+      "low": 13.229999542236328,
+      "close": 13.265000343322754,
+      "volume": 10149145
+    },
+    {
+      "timestamp": "2025-11-03 11:30:00",
+      "date": "2025-11-03",
+      "time": "11:30",
+      "open": 13.268199920654297,
+      "high": 13.34000015258789,
+      "low": 13.170000076293945,
+      "close": 13.179900169372559,
+      "volume": 3314265
+    },
+    {
+      "timestamp": "2025-11-03 12:30:00",
+      "date": "2025-11-03",
+      "time": "12:30",
+      "open": 13.175000190734863,
+      "high": 13.354999542236328,
+      "low": 13.170000076293945,
+      "close": 13.32509994506836,
+      "volume": 3877164
+    },
+    {
+      "timestamp": "2025-11-03 13:30:00",
+      "date": "2025-11-03",
+      "time": "13:30",
+      "open": 13.325200080871582,
+      "high": 13.369999885559082,
+      "low": 13.279999732971191,
+      "close": 13.350000381469727,
+      "volume": 2218824
+    },
+    {
+      "timestamp": "2025-11-03 14:30:00",
+      "date": "2025-11-03",
+      "time": "14:30",
+      "open": 13.345000267028809,
+      "high": 13.385000228881836,
+      "low": 13.25,
+      "close": 13.260000228881836,
+      "volume": 2597198
+    },
+    {
+      "timestamp": "2025-11-03 15:30:00",
+      "date": "2025-11-03",
+      "time": "15:30",
+      "open": 13.270000457763672,
+      "high": 13.300000190734863,
+      "low": 13.154999732971191,
+      "close": 13.194999694824219,
+      "volume": 2855228
+    },
+    {
+      "timestamp": "2025-11-03 16:00:00",
+      "date": "2025-11-03",
+      "time": "16:00",
+      "open": 13.19,
+      "high": 13.23,
+      "low": 13.17,
+      "close": 13.19,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 17:00:00",
+      "date": "2025-11-03",
+      "time": "17:00",
+      "open": 13.2,
+      "high": 13.21,
+      "low": 13.17,
+      "close": 13.1999,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 18:00:00",
+      "date": "2025-11-03",
+      "time": "18:00",
+      "open": 13.2,
+      "high": 13.2,
+      "low": 13.15,
+      "close": 13.17,
+      "volume": 0
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability RIVN will be UP at next-day open (vs $12.96 baseline)?",
+      "details": "Compare next trading day's opening price to baseline of $12.96",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be RIVN's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_baseline_price": 12.960000038146973,
+    "q1_next_day_open": 13.335000038146973,
+    "q2_next_day_open": 13.335000038146973
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "ticker": "MSFT",
+    "earnings_date": "2025-04-30",
+    "earnings_time": "16:00",
+    "prediction_time": "T3",
+    "prediction_date": "2025-04-25",
+    "baseline_price": 389.7605285644531,
+    "analyst_consensus_eps": 3.22,
+    "actual_eps": 3.46,
+    "beat_or_miss": "beat",
+    "days_until_earnings": 4
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: MSFT (T3: 3 days before)\n================================================================================\n\nPrediction date: 2025-04-25 15:30 EST (4 trading days before earnings)\nEarnings release: 2025-04-30 16:00 EST (after market close)\n\nCurrent price: $389.76 (baseline for this forecast)\nAnalyst consensus EPS: $3.22\n\nRECENT PRICE DATA (last 10 trading days):\nDate          Open      High       Low     Close      Volume\n----------------------------------------------------------------------\n2025-04-15  $ 386.44  $ 389.80  $ 382.11  $ 383.67  17,199,900\n2025-04-16  $ 378.64  $ 379.58  $ 366.04  $ 369.63  21,967,800\n2025-04-17  $ 371.76  $ 372.32  $ 364.93  $ 365.82  21,120,200\n2025-04-21  $ 360.89  $ 362.54  $ 353.77  $ 357.21  20,807,300\n2025-04-22  $ 361.44  $ 365.81  $ 357.94  $ 364.86  19,485,000\n2025-04-23  $ 374.05  $ 378.36  $ 371.03  $ 372.39  20,545,500\n2025-04-24  $ 373.70  $ 386.38  $ 373.19  $ 385.23  22,232,300\n2025-04-25  $ 384.94  $ 390.07  $ 382.55  $ 389.76  18,973,200 (TODAY)\n2025-04-28  $ 389.87  $ 390.65  $ 384.58  $ 389.07  16,579,400\n2025-04-29  $ 389.21  $ 392.99  $ 388.30  $ 391.94  14,974,000\n\nIMPORTANT: This is a \"buy the rumor, sell the news\" trading scenario.\n- You can enter positions from now until earnings (during market hours 9:30 AM - 4:00 PM)\n- Earnings announced at 4:00 PM (market close)\n- You can exit during after-hours trading (4:00 PM - 8:00 PM) via Alpaca\n- Or exit next day during pre-market (4:00 AM - 9:30 AM) or market hours\n\nTrading window from this forecast: 2025-04-25 to 2025-04-30",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability MSFT will be UP at 5:00 PM on 2025-04-30 (1 hour after earnings)?",
+      "details": "Baseline: $389.76 (price on 2025-04-25) vs After-hours price at 5:00 PM on 2025-04-30",
+      "answer_format": "Single probability between 0 and 1 (e.g., 0.65 means 65% chance UP, 35% chance DOWN)"
+    },
+    {
+      "id": "q2_numeric_high",
+      "type": "numeric",
+      "question": "What will be the HIGHEST price in the 4 hours after earnings on 2025-04-30?",
+      "details": "After-hours session: 4:00 PM - 8:00 PM (4 hourly candles)",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    },
+    {
+      "id": "q3_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be MSFT's opening price on the next trading day?",
+      "details": "Market open at 9:30 AM on 2025-05-01",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_price_at_5pm": 418.485,
+    "q2_after_hours_high": 437.0155,
+    "q3_next_day_open": 428.81116623183453,
+    "actual_eps": 3.46,
+    "beat_or_miss": "beat",
+    "post_move_pct": 0.07727991028189848
+  }
+}

@@ -1,0 +1,54 @@
+================================================================================
+EARNINGS FORECAST: AMD (T3: 3 days before)
+================================================================================
+
+Company: Advanced Micro Devices, Inc.
+Ticker: AMD
+Earnings release: 2025-11-04 16:00 ET
+Prediction date: 2025-10-29
+Time until earnings: 3 trading days
+
+Current baseline price: $264.33 (2025-10-29)
+Analyst consensus EPS: $6.44
+
+RECENT PRICE DATA (last 10 trading days):
+--------------------------------------------------------------------------------
+Date               Open       High        Low      Close          Volume
+--------------------------------------------------------------------------------
+2025-10-21   $   239.39 $   242.26 $   234.02 $   238.03      47,122,400
+2025-10-22   $   236.85 $   240.13 $   224.88 $   230.23      59,668,800
+2025-10-23   $   230.16 $   235.90 $   228.54 $   234.99      39,024,400
+2025-10-24   $   243.36 $   253.39 $   241.95 $   252.92      71,221,100
+2025-10-27   $   257.88 $   260.42 $   249.80 $   259.67      65,613,100
+2025-10-28   $   259.14 $   264.58 $   257.00 $   258.01      47,448,700
+2025-10-29   $   264.19 $   267.08 $   257.40 $   264.33      49,335,600
+2025-10-30   $   259.92 $   263.88 $   252.31 $   254.84      45,162,500
+2025-10-31   $   259.60 $   262.13 $   253.41 $   256.12      34,449,200
+2025-11-03   $   259.33 $   260.91 $   253.89 $   259.65      36,351,400
+
+================================================================================
+QUESTIONS (2 predictions for next trading day)
+================================================================================
+
+Question 1 (Binary):
+What is the probability AMD will be UP at next-day open (vs $264.33 baseline)?
+[Compare next trading day's opening price on the day after earnings to baseline price of $264.33]
+
+Question 2 (Numeric - Distribution):
+What will be AMD's opening price on the next trading day after earnings?
+[Market open 9:30 AM ET on the first trading day after earnings announcement]
+[Answer format: 15 percentiles]
+
+================================================================================
+GROUND TRUTH (For Evaluation)
+================================================================================
+
+Q1 Direction: DOWN
+Q1 Outcome: 0 (UP=1, DOWN=0)
+Q1 Baseline Price: $264.33
+Q1 Next-day Open: $243.24
+
+Q2 Next-day Open: $243.24
+
+Prediction window: 2025-10-29 to 2025-11-04
+Data source: yfinance

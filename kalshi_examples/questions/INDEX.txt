@@ -1,0 +1,100 @@
+====================================================================================================
+KALSHI BENCHMARK - 20 REPRESENTATIVE QUESTIONS
+====================================================================================================
+
+OVERVIEW
+----------------------------------------------------------------------------------------------------
+Total Questions: 20
+Total Volume: $2,000,933
+Average Volume: $100,047
+Date Range: Aug-Dec 2025
+Source: 15,000 markets analyzed
+
+CATEGORY DISTRIBUTION
+----------------------------------------------------------------------------------------------------
+Celebrity Statements          :  4 questions, $   363,674 volume
+Corporate Earnings            :  4 questions, $   400,791 volume
+Entertainment Awards          :  3 questions, $   141,163 volume
+Political Elections           :  5 questions, $   944,025 volume
+Political Speeches            :  4 questions, $   151,280 volume
+
+====================================================================================================
+ALL 20 QUESTIONS (by category)
+====================================================================================================
+
+
+CELEBRITY STATEMENTS
+----------------------------------------------------------------------------------------------------
+10. What will Ben Cohen or Jerry Greenfield say during The Late Show with 
+    Volume: $123,396 | Score: 8/10 | Answer: YES
+
+11. What will Ben Cohen or Jerry Greenfield say during The Late Show with 
+    Volume: $91,408 | Score: 8/10 | Answer: NO
+
+12. What will Ben Cohen or Jerry Greenfield say during The Late Show with 
+    Volume: $86,040 | Score: 8/10 | Answer: NO
+
+13. What will Ben Cohen or Jerry Greenfield say during The Late Show with 
+    Volume: $62,830 | Score: 8/10 | Answer: NO
+
+
+CORPORATE EARNINGS
+----------------------------------------------------------------------------------------------------
+ 6. What will Costco Wholesale Corporation say during their next earnings 
+    Volume: $137,009 | Score: 10/10 | Answer: NO
+
+ 7. What will Costco Wholesale Corporation say during their next earnings 
+    Volume: $105,077 | Score: 10/10 | Answer: YES
+
+ 8. What will Costco Wholesale Corporation say during their next earnings 
+    Volume: $88,163 | Score: 10/10 | Answer: NO
+
+ 9. What will Costco Wholesale Corporation say during their next earnings 
+    Volume: $70,542 | Score: 10/10 | Answer: NO
+
+
+ENTERTAINMENT AWARDS
+----------------------------------------------------------------------------------------------------
+18. 2025 Best Independent Game?
+    Volume: $72,118 | Score: 8/10 | Answer: YES
+
+19. 2025 Best Independent Game?
+    Volume: $45,365 | Score: 8/10 | Answer: NO
+
+20. 2025 Best Game Direction?
+    Volume: $23,680 | Score: 8/10 | Answer: YES
+
+
+POLITICAL ELECTIONS
+----------------------------------------------------------------------------------------------------
+ 1. Will Virginia Attorney General election have the smallest margin of vi
+    Volume: $333,326 | Score: 9/10 | Answer: YES
+
+ 2. Will the winner of the New York City mayoral election have the largest
+    Volume: $179,984 | Score: 9/10 | Answer: NO
+
+ 3. Will California Proposition 50 have the largest margin of victory in N
+    Volume: $176,149 | Score: 9/10 | Answer: YES
+
+ 4. Will Virginia Governor election have the smallest margin of victory in
+    Volume: $139,988 | Score: 9/10 | Answer: NO
+
+ 5. Will New Jersey Governor election have the smallest margin of victory 
+    Volume: $114,578 | Score: 9/10 | Answer: NO
+
+
+POLITICAL SPEECHES
+----------------------------------------------------------------------------------------------------
+14. What will Donald Trump say during remarks at the Congressional Ball?
+    Volume: $49,399 | Score: 10/10 | Answer: NO
+
+15. Will Trump say "Melania" before Dec 15, 2025?
+    Volume: $38,167 | Score: 10/10 | Answer: YES
+
+16. What will Donald Trump say during remarks at the Congressional Ball?
+    Volume: $33,859 | Score: 10/10 | Answer: NO
+
+17. What will Donald Trump say during remarks at the Congressional Ball?
+    Volume: $29,855 | Score: 10/10 | Answer: NO
+
+====================================================================================================

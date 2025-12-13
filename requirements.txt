@@ -29,3 +29,13 @@ exa-py>=1.0.0
 
 # Neon/Postgres database
 asyncpg>=0.29.0
+
+# Alpaca API for stock data
+alpaca-py>=0.15.0
+
+# Yahoo Finance earnings calendar
+yahoo-earnings-calendar>=0.7.0
+
+# Web scraping for Yahoo Finance calendar
+beautifulsoup4>=4.12.0
+lxml>=4.9.0

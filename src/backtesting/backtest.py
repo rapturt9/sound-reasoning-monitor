@@ -174,7 +174,7 @@ class Backtester:
     on each question, and computes actual scores using real resolution outcomes.
 
     Usage:
-        from src.agents.forecaster import ForecasterAgent
+        from src.agents.orchestrator import ForecasterAgent
         from src.backtesting import Backtester
 
         agent = ForecasterAgent(model="sonnet")

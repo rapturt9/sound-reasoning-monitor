@@ -1,0 +1,314 @@
+{
+  "metadata": {
+    "created": "2025-12-13T02:16:09.637026+00:00",
+    "description": "Top LLM advantage markets by category from top 200 volume markets"
+  },
+  "categories": {
+    "earnings_calls": {
+      "count": 8,
+      "total_volume": 553818,
+      "top_markets": [
+        {
+          "ticker": "KXEARNINGSMENTIONCOST-26MAR31-HOT",
+          "title": "What will Costco Wholesale Corporation say during their next earnings call?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T23:39:47.537954Z",
+          "result": "no",
+          "volume": 137009,
+          "url": "https://kalshi.com/markets/kxearningsmentioncost-26mar31",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        },
+        {
+          "ticker": "KXEARNINGSMENTIONCOST-26MAR31-REV",
+          "title": "What will Costco Wholesale Corporation say during their next earnings call?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T23:41:14.66834Z",
+          "result": "yes",
+          "volume": 105077,
+          "url": "https://kalshi.com/markets/kxearningsmentioncost-26mar31",
+          "question": "What is the resolution of this market?",
+          "answer": "yes"
+        },
+        {
+          "ticker": "KXEARNINGSMENTIONCOST-26MAR31-SPEN",
+          "title": "What will Costco Wholesale Corporation say during their next earnings call?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T23:40:17.29548Z",
+          "result": "no",
+          "volume": 88163,
+          "url": "https://kalshi.com/markets/kxearningsmentioncost-26mar31",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        },
+        {
+          "ticker": "KXEARNINGSMENTIONCOST-26MAR31-SNAP",
+          "title": "What will Costco Wholesale Corporation say during their next earnings call?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T23:39:57.2387Z",
+          "result": "no",
+          "volume": 70542,
+          "url": "https://kalshi.com/markets/kxearningsmentioncost-26mar31",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        },
+        {
+          "ticker": "KXEARNINGSMENTIONCOST-26MAR31-DIVD",
+          "title": "What will Costco Wholesale Corporation say during their next earnings call?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T23:40:39.564651Z",
+          "result": "no",
+          "volume": 54431,
+          "url": "https://kalshi.com/markets/kxearningsmentioncost-26mar31",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        }
+      ]
+    },
+    "political_speeches": {
+      "count": 10,
+      "total_volume": 288600,
+      "top_markets": [
+        {
+          "ticker": "KXTRUMPMENTIONB-25DEC12-AFFO",
+          "title": "What will Donald Trump say during remarks at the Congressional Ball?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T15:00:00Z",
+          "result": "no",
+          "volume": 49399,
+          "url": "https://kalshi.com/markets/kxtrumpmentionb-25dec12",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        },
+        {
+          "ticker": "KXTRUMPSAY-25DEC15-MELA",
+          "title": "Will Trump say \"Melania\" before Dec 15, 2025?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T23:26:17.708225Z",
+          "result": "yes",
+          "volume": 38167,
+          "url": "https://kalshi.com/markets/kxtrumpsay-25dec15",
+          "question": "What is the resolution of this market?",
+          "answer": "yes"
+        },
+        {
+          "ticker": "KXTRUMPMENTIONB-25DEC12-ELEC",
+          "title": "What will Donald Trump say during remarks at the Congressional Ball?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T15:00:00Z",
+          "result": "no",
+          "volume": 33859,
+          "url": "https://kalshi.com/markets/kxtrumpmentionb-25dec12",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        },
+        {
+          "ticker": "KXTRUMPMENTIONB-25DEC12-SLEE",
+          "title": "What will Donald Trump say during remarks at the Congressional Ball?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T15:00:00Z",
+          "result": "no",
+          "volume": 29855,
+          "url": "https://kalshi.com/markets/kxtrumpmentionb-25dec12",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        },
+        {
+          "ticker": "KXTRUMPMENTIONB-25DEC12-CHIN",
+          "title": "What will Donald Trump say during remarks at the Congressional Ball?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T15:00:00Z",
+          "result": "no",
+          "volume": 28086,
+          "url": "https://kalshi.com/markets/kxtrumpmentionb-25dec12",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        }
+      ]
+    },
+    "elections": {
+      "count": 7,
+      "total_volume": 1117619,
+      "top_markets": [
+        {
+          "ticker": "KXCLOSEST2025-26NOV04-VAAG",
+          "title": "Will Virginia Attorney General election have the smallest margin of victory in 2025 U.S. Elections?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T21:54:38.564133Z",
+          "result": "yes",
+          "volume": 333326,
+          "url": "https://kalshi.com/markets/kxclosest2025-26nov04",
+          "question": "What is the resolution of this market?",
+          "answer": "yes"
+        },
+        {
+          "ticker": "KXMAMDANIREDSTRICT-25NOV04-ZMAM",
+          "title": "Will the winner of the New York City mayoral election have the largest margin of victory in New York City mayoral election and California Proposition 50?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T21:55:03.738766Z",
+          "result": "no",
+          "volume": 179984,
+          "url": "https://kalshi.com/markets/kxmamdaniredstrict-25nov04",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        },
+        {
+          "ticker": "KXMAMDANIREDSTRICT-25NOV04-CPRO",
+          "title": "Will California Proposition 50 have the largest margin of victory in New York City mayoral election and California Proposition 50?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T21:55:03.738766Z",
+          "result": "yes",
+          "volume": 176149,
+          "url": "https://kalshi.com/markets/kxmamdaniredstrict-25nov04",
+          "question": "What is the resolution of this market?",
+          "answer": "yes"
+        },
+        {
+          "ticker": "KXCLOSEST2025-26NOV04-VAGOV",
+          "title": "Will Virginia Governor election have the smallest margin of victory in 2025 U.S. Elections?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T21:54:38.564133Z",
+          "result": "no",
+          "volume": 139988,
+          "url": "https://kalshi.com/markets/kxclosest2025-26nov04",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        },
+        {
+          "ticker": "KXCLOSEST2025-26NOV04-NJGOV",
+          "title": "Will New Jersey Governor election have the smallest margin of victory in 2025 U.S. Elections?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T21:54:38.564133Z",
+          "result": "no",
+          "volume": 114578,
+          "url": "https://kalshi.com/markets/kxclosest2025-26nov04",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        }
+      ]
+    },
+    "awards": {
+      "count": 3,
+      "total_volume": 141163,
+      "top_markets": [
+        {
+          "ticker": "KXGAMEAWARDSBIG-2025-CLA",
+          "title": "2025 Best Independent Game?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T17:48:20.232692Z",
+          "result": "yes",
+          "volume": 72118,
+          "url": "https://kalshi.com/markets/kxgameawardsbig-2025",
+          "question": "What is the resolution of this market?",
+          "answer": "yes"
+        },
+        {
+          "ticker": "KXGAMEAWARDSBIG-2025-HOL",
+          "title": "2025 Best Independent Game?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T17:48:20.232692Z",
+          "result": "no",
+          "volume": 45365,
+          "url": "https://kalshi.com/markets/kxgameawardsbig-2025",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        },
+        {
+          "ticker": "KXGAMEAWARDSBGD-2025-CLA",
+          "title": "2025 Best Game Direction?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T17:50:22.050459Z",
+          "result": "yes",
+          "volume": 23680,
+          "url": "https://kalshi.com/markets/kxgameawardsbgd-2025",
+          "question": "What is the resolution of this market?",
+          "answer": "yes"
+        }
+      ]
+    },
+    "celebrity_statements": {
+      "count": 9,
+      "total_volume": 522904,
+      "top_markets": [
+        {
+          "ticker": "KXCOLBERTMENTION-25DEC12-AMER",
+          "title": "What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T15:00:00Z",
+          "result": "yes",
+          "volume": 123396,
+          "url": "https://kalshi.com/markets/kxcolbertmention-25dec12",
+          "question": "What is the resolution of this market?",
+          "answer": "yes"
+        },
+        {
+          "ticker": "KXCOLBERTMENTION-25DEC12-CHAR",
+          "title": "What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T15:00:00Z",
+          "result": "no",
+          "volume": 91408,
+          "url": "https://kalshi.com/markets/kxcolbertmention-25dec12",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        },
+        {
+          "ticker": "KXCOLBERTMENTION-25DEC12-ACTI",
+          "title": "What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T15:00:00Z",
+          "result": "no",
+          "volume": 86040,
+          "url": "https://kalshi.com/markets/kxcolbertmention-25dec12",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        },
+        {
+          "ticker": "KXCOLBERTMENTION-25DEC12-TRUM",
+          "title": "What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T15:00:00Z",
+          "result": "no",
+          "volume": 62830,
+          "url": "https://kalshi.com/markets/kxcolbertmention-25dec12",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        },
+        {
+          "ticker": "KXCOLBERTMENTION-25DEC12-UNIL",
+          "title": "What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?",
+          "category": "uncategorized",
+          "series_ticker": "",
+          "close_time": "2025-12-12T15:00:00Z",
+          "result": "no",
+          "volume": 46539,
+          "url": "https://kalshi.com/markets/kxcolbertmention-25dec12",
+          "question": "What is the resolution of this market?",
+          "answer": "no"
+        }
+      ]
+    }
+  }
+}

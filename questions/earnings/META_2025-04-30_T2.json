@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "ticker": "META",
+    "earnings_date": "2025-04-30",
+    "earnings_time": "16:00",
+    "prediction_time": "T2",
+    "prediction_date": "2025-04-28",
+    "baseline_price": 548.9468383789062,
+    "analyst_consensus_eps": 5.28,
+    "actual_eps": 6.43,
+    "beat_or_miss": "beat",
+    "days_until_earnings": 3
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: META (T2: 2 days before)\n================================================================================\n\nPrediction date: 2025-04-28 15:30 EST (3 trading days before earnings)\nEarnings release: 2025-04-30 16:00 EST (after market close)\n\nCurrent price: $548.95 (baseline for this forecast)\nAnalyst consensus EPS: $5.28\n\nRECENT PRICE DATA (last 10 trading days):\nDate          Open      High       Low     Close      Volume\n----------------------------------------------------------------------\n2025-04-15  $ 531.34  $ 537.16  $ 516.75  $ 520.77  15,558,700\n2025-04-16  $ 507.78  $ 512.63  $ 494.91  $ 501.59  18,735,100\n2025-04-17  $ 504.52  $ 506.57  $ 497.29  $ 500.76  14,593,500\n2025-04-21  $ 490.62  $ 492.79  $ 479.11  $ 483.96  16,166,000\n2025-04-22  $ 491.16  $ 506.15  $ 485.66  $ 499.56  17,399,400\n2025-04-23  $ 527.77  $ 534.57  $ 515.77  $ 519.52  18,173,900\n2025-04-24  $ 517.98  $ 533.13  $ 516.75  $ 532.38  13,910,000\n2025-04-25  $ 546.01  $ 549.07  $ 535.48  $ 546.48  17,098,900\n2025-04-28  $ 554.84  $ 557.68  $ 539.81  $ 548.95  15,179,000 (TODAY)\n2025-04-29  $ 545.21  $ 555.77  $ 543.33  $ 553.64  11,835,000\n\nIMPORTANT: This is a \"buy the rumor, sell the news\" trading scenario.\n- You can enter positions from now until earnings (during market hours 9:30 AM - 4:00 PM)\n- Earnings announced at 4:00 PM (market close)\n- You can exit during after-hours trading (4:00 PM - 8:00 PM) via Alpaca\n- Or exit next day during pre-market (4:00 AM - 9:30 AM) or market hours\n\nTrading window from this forecast: 2025-04-28 to 2025-04-30",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability META will be UP at 5:00 PM on 2025-04-30 (1 hour after earnings)?",
+      "details": "Baseline: $548.95 (price on 2025-04-28) vs After-hours price at 5:00 PM on 2025-04-30",
+      "answer_format": "Single probability between 0 and 1 (e.g., 0.65 means 65% chance UP, 35% chance DOWN)"
+    },
+    {
+      "id": "q2_numeric_high",
+      "type": "numeric",
+      "question": "What will be the HIGHEST price in the 4 hours after earnings on 2025-04-30?",
+      "details": "After-hours session: 4:00 PM - 8:00 PM (4 hourly candles)",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    },
+    {
+      "id": "q3_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be META's opening price on the next trading day?",
+      "details": "Market open at 9:30 AM on 2025-05-01",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_price_at_5pm": 571.0,
+    "q2_after_hours_high": 596.9892,
+    "q3_next_day_open": 591.2257247848668,
+    "actual_eps": 6.43,
+    "beat_or_miss": "beat",
+    "post_move_pct": 0.05853127401822642
+  }
+}

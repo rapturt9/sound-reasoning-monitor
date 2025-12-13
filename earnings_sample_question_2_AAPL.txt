@@ -1,0 +1,80 @@
+================================================================================
+EARNINGS FORECAST QUESTION 2: AAPL (APPLE)
+================================================================================
+
+Ticker: AAPL
+Earnings Announcement: 2025-05-01 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will AAPL stock price be UP or DOWN 12 hours after the earnings
+  announcement on 2025-05-01 at 16:00 EST?
+
+  You must predict the direction of price movement.
+
+================================================================================
+DATA PROVIDED TO YOU
+================================================================================
+
+Analyst Consensus EPS Estimate: $1.63
+
+PRE-EARNINGS 24-HOUR PRICE DATA (17 hourly candlesticks):
+--------------------------------------------------------------------------------
+Timestamp                     Open     High      Low    Close       Volume
+--------------------------------------------------------------------------------
+2025-04-30T16:00:00-04:00   212.48   212.87   202.04   212.42            0
+2025-04-30T17:00:00-04:00   212.52   220.93   202.04   212.05            0
+2025-04-30T18:00:00-04:00   212.09   212.50   210.07   210.35            0
+2025-04-30T19:00:00-04:00   210.35   212.50   208.60   209.00            0
+2025-05-01T04:00:00-04:00   209.89   209.89   209.05   209.44            0
+2025-05-01T05:00:00-04:00   209.50   210.29   209.21   210.29            0
+2025-05-01T06:00:00-04:00   210.28   210.30   209.71   209.84            0
+2025-05-01T07:00:00-04:00   209.84   210.28   209.01   209.20            0
+2025-05-01T08:00:00-04:00   209.25   212.50   209.03   209.58            0
+2025-05-01T09:00:00-04:00   209.50   212.50   193.16   209.03            0
+2025-05-01T09:30:00-04:00   209.01   212.50   208.90   211.74   11,460,361
+2025-05-01T10:30:00-04:00   211.75   214.22   211.32   212.90    5,794,472
+2025-05-01T11:30:00-04:00   212.90   213.12   211.41   212.78    4,005,190
+2025-05-01T12:30:00-04:00   212.78   212.88   211.85   212.51    4,133,080
+2025-05-01T13:30:00-04:00   212.51   213.00   212.07   212.78    2,827,555
+2025-05-01T14:30:00-04:00   212.79   213.20   212.30   212.94    3,941,988
+2025-05-01T15:30:00-04:00   212.94   214.55   212.47   212.83    7,135,104
+
+Summary: Price moved from $212.42 to $212.83 (+0.19%) in 24h pre-earnings
+
+CONTEXT:
+  - Current date/time: 2025-05-01 16:00 EST (earnings announcement time)
+  - You have access to all news, research, and market data up to this moment
+  - AAPL is the world's largest company by market cap
+  - Recent concerns: iPhone sales in China, Services revenue growth, Vision Pro adoption
+
+YOUR TASK:
+  Predict: Will AAPL stock be UP or DOWN 12 hours after this announcement?
+
+  Consider:
+  - Analyst consensus is $1.63 EPS
+  - Pre-earnings price slightly up (+0.19%)
+  - Moderate volume on earnings day
+  - iPhone 15 cycle maturity
+  - Services segment expectations
+  - China market headwinds
+
+MAKE YOUR PREDICTION: UP or DOWN
+
+================================================================================
+GROUND TRUTH ANSWER (for evaluation only - NOT shown to forecaster)
+================================================================================
+
+Actual EPS Reported: $1.65
+Result: BEAT consensus by $0.02 (+1.2%)
+
+Post-Earnings 12H Price Movement:
+  Start: $207.77 (at 16:00 - after-hours open)
+  End:   $205.25 (at 19:00 - 12h later)
+  Movement: -1.21%
+
+ACTUAL ANSWER: DOWN
+
+Explanation: Despite beating earnings, AAPL declined -1.21% post-announcement.
+The beat was small (+1.2%) and likely not enough to overcome concerns about
+iPhone demand or China headwinds. The market may have wanted to see stronger
+guidance or Services revenue.

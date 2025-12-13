@@ -171,7 +171,7 @@ from forecasting_tools import (
 )
 
 from src.clients.metaculus import MetaculusClient
-from src.agents.forecaster import ForecasterAgent
+from src.agents.orchestrator import ForecasterAgent
 from src.backtesting.scorer import (
     binary_baseline_score,
     multiple_choice_baseline_score,

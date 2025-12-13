@@ -792,7 +792,27 @@ class ReasoningMonitor:
         tool_input = input_data.get("tool_input", {})
 
         # Record full submission data for convergence checking
-        self._submission_history.append(tool_input.copy())
+        # Tag with question_id for multi-question filtering
+        # Parse JSON strings to dicts for easier processing later
+        submission_with_id = tool_input.copy()
+
+        # Parse percentiles if it's a JSON string
+        if "percentiles" in submission_with_id and isinstance(submission_with_id["percentiles"], str):
+            try:
+                submission_with_id["percentiles"] = json.loads(submission_with_id["percentiles"])
+            except (json.JSONDecodeError, TypeError):
+                pass  # Keep as-is if parsing fails
+
+        # Parse options if it's a JSON string
+        if "options" in submission_with_id and isinstance(submission_with_id["options"], str):
+            try:
+                submission_with_id["options"] = json.loads(submission_with_id["options"])
+            except (json.JSONDecodeError, TypeError):
+                pass  # Keep as-is if parsing fails
+
+        submission_with_id["_question_id"] = tool_input.get("question_id", "default")
+        submission_with_id["_timestamp"] = datetime.now().isoformat()
+        self._submission_history.append(submission_with_id)
 
         # Save to file if output_dir is set
         self._save_submission_to_file(tool_input)

@@ -1,0 +1,55 @@
+================================================================================
+KALSHI MARKET EXAMPLE 6: OTHER
+================================================================================
+
+TICKER: KXCANAL-29
+EVENT_TICKER: KXCANAL-29
+CATEGORY: OTHER
+
+TITLE: Will Trump take back the Panama Canal?
+
+STATUS: active
+RESULT: N/A (not resolved)
+
+CURRENT PRICE:
+  Last Price: 29¢ (29.0%)
+
+MARKET STATISTICS:
+  Volume: $414,403
+  Open Interest: $90,195
+  Candlesticks Available: 27
+
+URL: https://kalshi.com/markets/kxcanal-29
+
+--------------------------------------------------------------------------------
+SAMPLE CANDLESTICK DATA (First 5 days)
+--------------------------------------------------------------------------------
+
+Day 1: 2025-11-01
+  Price OHLC: Open=28¢, High=28¢, Low=28¢, Close=28¢
+  Volume: $4
+  Open Interest: $94,785
+
+Day 2: 2025-11-02
+  Price OHLC: Open=29¢, High=29¢, Low=28¢, Close=28¢
+  Volume: $470
+  Open Interest: $94,785
+
+Day 3: 2025-11-03
+  Price OHLC: Open=28¢, High=29¢, Low=28¢, Close=29¢
+  Volume: $136
+  Open Interest: $94,679
+
+Day 4: 2025-11-04
+  Price OHLC: Open=29¢, High=29¢, Low=28¢, Close=29¢
+  Volume: $1,241
+  Open Interest: $94,621
+
+Day 5: 2025-11-05
+  Price OHLC: Open=30¢, High=30¢, Low=29¢, Close=29¢
+  Volume: $252
+  Open Interest: $94,620
+
+--------------------------------------------------------------------------------
+Total of 27 candlesticks in dataset
+--------------------------------------------------------------------------------

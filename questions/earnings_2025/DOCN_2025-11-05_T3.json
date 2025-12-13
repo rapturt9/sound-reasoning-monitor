@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "ticker": "DOCN",
+    "company_name": "DigitalOcean Holdings, Inc.",
+    "earnings_date": "2025-11-05",
+    "earnings_time": "16:00",
+    "prediction_time": "T3",
+    "prediction_date": "2025-10-30",
+    "baseline_price": 37.939998626708984,
+    "analyst_consensus_eps": 1.96945,
+    "data_source": "yfinance"
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: DOCN (T3: 3 days before)\n================================================================================\n\nCompany: DigitalOcean Holdings, Inc.\nTicker: DOCN\nEarnings release: 2025-11-05 16:00 ET\nPrediction date: 2025-10-30\nTime until earnings: 3 trading days\n\nCurrent baseline price: $37.94 (2025-10-30)\nAnalyst consensus EPS: $1.97\n\nRECENT PRICE DATA (last 10 trading days):\n--------------------------------------------------------------------------------\nDate               Open       High        Low      Close          Volume\n--------------------------------------------------------------------------------\n2025-10-22   $    39.32 $    39.94 $    38.25 $    38.98       2,519,800\n2025-10-23   $    38.53 $    40.18 $    38.53 $    39.61       1,797,000\n2025-10-24   $    40.37 $    40.76 $    39.22 $    39.45       1,497,100\n2025-10-27   $    40.00 $    40.95 $    39.71 $    40.38       1,793,200\n2025-10-28   $    40.34 $    41.14 $    39.71 $    39.73       1,801,100\n2025-10-29   $    40.00 $    40.76 $    39.15 $    39.60       2,478,700\n2025-10-30   $    39.05 $    39.53 $    37.83 $    37.94       1,901,400\n2025-10-31   $    39.00 $    41.05 $    38.84 $    40.66       3,878,000\n2025-11-03   $    40.99 $    41.80 $    39.92 $    41.43       2,499,000\n2025-11-04   $    40.00 $    40.19 $    38.45 $    38.82       4,639,800\n",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability DOCN will be UP at next-day open (vs $37.94 baseline)?",
+      "details": "Compare next trading day's opening price on the day after earnings to baseline price of $37.94",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be DOCN's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings announcement",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_baseline_price": 37.939998626708984,
+    "q1_next_day_open": 48.025001525878906,
+    "q2_next_day_open": 48.025001525878906
+  }
+}

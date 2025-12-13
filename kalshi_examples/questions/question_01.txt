@@ -1,0 +1,44 @@
+================================================================================
+KALSHI BENCHMARK QUESTION 1/20
+================================================================================
+
+Market Ticker: KXCLOSEST2025-26NOV04-VAAG
+Category: Political Elections
+LLM Advantage Score: 9/10
+Volume: $333,326
+Resolved: 2025-12-12
+
+Market Title:
+Will Virginia Attorney General election have the smallest margin of victory in 2025 U.S. Elections?
+
+URL: https://kalshi.com/markets/kxclosest2025-26nov04
+
+================================================================================
+QUESTION
+================================================================================
+
+What is the resolution of this market?
+
+================================================================================
+ANSWER
+================================================================================
+
+YES
+
+================================================================================
+WHY THIS SHOWCASES LLM ADVANTAGE
+================================================================================
+
+Category: Political Elections
+LLM Score: 9/10
+
+This question showcases LLM forecasting advantages because it requires:
+- Qualitative reasoning and synthesis from multiple sources
+- Understanding of context, incentives, and strategic behavior
+- Integration of news, trends, and domain knowledge
+- NOT pure quantitative patterns that favor quant models
+
+LLMs outperform both human forecasters (via rapid multi-source synthesis) and
+quant traders (who lack qualitative reasoning capabilities) on these markets.
+
+================================================================================

@@ -1,0 +1,170 @@
+{
+  "metadata": {
+    "ticker": "S",
+    "company_name": "SentinelOne, Inc.",
+    "earnings_date": "2025-12-03",
+    "earnings_time": "16:00",
+    "prediction_time": "T1",
+    "prediction_date": "2025-12-01",
+    "baseline_price": 16.079999923706055,
+    "analyst_consensus_eps": 0.30119,
+    "data_source": "yfinance",
+    "hourly_candles_count": 13
+  },
+  "context": "==========================================================================================\nEARNINGS FORECAST: S (T-1: 1 trading days before earnings)\n==========================================================================================\n\nCompany: SentinelOne, Inc.\nTicker: S\nEarnings release: 2025-12-03 16:00 ET\nPrediction date: 2025-12-01\nTime until earnings: 1 trading days\n\nBaseline price: $16.08 (2025-12-01)\nAnalyst consensus EPS: $0.30\n\nHOURLY CANDLESTICK DATA (last 3 days before prediction time):\n------------------------------------------------------------------------------------------\nDate         Time           Open       High        Low      Close          Volume\n------------------------------------------------------------------------------------------\n2025-11-28   04:00    $    16.10 $    16.10 $    16.00 $    16.00               0\n2025-11-28   05:00    $    16.00 $    16.05 $    16.00 $    16.05               0\n2025-11-28   06:00    $    16.05 $    16.07 $    16.04 $    16.07               0\n2025-11-28   07:00    $    16.07 $    16.07 $    15.95 $    16.00               0\n2025-11-28   08:00    $    16.08 $    16.11 $    15.91 $    16.04               0\n2025-11-28   09:00    $    16.05 $    16.22 $    16.02 $    16.05               0\n2025-11-28   09:30    $    16.09 $    16.32 $    16.09 $    16.24         811,860\n2025-11-28   10:30    $    16.24 $    16.35 $    16.21 $    16.30         548,066\n2025-11-28   11:30    $    16.29 $    16.33 $    16.22 $    16.29         469,374\n2025-11-28   13:00    $    16.29 $    16.35 $    16.15 $    16.32               0\n2025-11-28   14:00    $    16.25 $    16.25 $    16.20 $    16.21               0\n2025-11-28   15:00    $    16.21 $    16.25 $    16.15 $    16.22               0\n2025-11-28   16:00    $    16.22 $    16.25 $    16.20 $    16.22               0\n",
+  "hourly_data": [
+    {
+      "timestamp": "2025-11-28 04:00:00",
+      "date": "2025-11-28",
+      "time": "04:00",
+      "open": 16.1,
+      "high": 16.1,
+      "low": 16.0,
+      "close": 16.0,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 05:00:00",
+      "date": "2025-11-28",
+      "time": "05:00",
+      "open": 16.0,
+      "high": 16.05,
+      "low": 16.0,
+      "close": 16.05,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 06:00:00",
+      "date": "2025-11-28",
+      "time": "06:00",
+      "open": 16.05,
+      "high": 16.07,
+      "low": 16.04,
+      "close": 16.07,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 07:00:00",
+      "date": "2025-11-28",
+      "time": "07:00",
+      "open": 16.07,
+      "high": 16.07,
+      "low": 15.95,
+      "close": 16.0,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 08:00:00",
+      "date": "2025-11-28",
+      "time": "08:00",
+      "open": 16.08,
+      "high": 16.11,
+      "low": 15.9057,
+      "close": 16.04,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 09:00:00",
+      "date": "2025-11-28",
+      "time": "09:00",
+      "open": 16.05,
+      "high": 16.22,
+      "low": 16.02,
+      "close": 16.05,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 09:30:00",
+      "date": "2025-11-28",
+      "time": "09:30",
+      "open": 16.09000015258789,
+      "high": 16.315000534057617,
+      "low": 16.09000015258789,
+      "close": 16.239999771118164,
+      "volume": 811860
+    },
+    {
+      "timestamp": "2025-11-28 10:30:00",
+      "date": "2025-11-28",
+      "time": "10:30",
+      "open": 16.235000610351562,
+      "high": 16.350000381469727,
+      "low": 16.209999084472656,
+      "close": 16.295000076293945,
+      "volume": 548066
+    },
+    {
+      "timestamp": "2025-11-28 11:30:00",
+      "date": "2025-11-28",
+      "time": "11:30",
+      "open": 16.290000915527344,
+      "high": 16.325000762939453,
+      "low": 16.21500015258789,
+      "close": 16.290000915527344,
+      "volume": 469374
+    },
+    {
+      "timestamp": "2025-11-28 13:00:00",
+      "date": "2025-11-28",
+      "time": "13:00",
+      "open": 16.290000915527344,
+      "high": 16.350000381469727,
+      "low": 16.149999618530273,
+      "close": 16.31999969482422,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 14:00:00",
+      "date": "2025-11-28",
+      "time": "14:00",
+      "open": 16.25,
+      "high": 16.25,
+      "low": 16.2,
+      "close": 16.21,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 15:00:00",
+      "date": "2025-11-28",
+      "time": "15:00",
+      "open": 16.21,
+      "high": 16.25,
+      "low": 16.15,
+      "close": 16.22,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 16:00:00",
+      "date": "2025-11-28",
+      "time": "16:00",
+      "open": 16.22,
+      "high": 16.25,
+      "low": 16.2,
+      "close": 16.22,
+      "volume": 0
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability S will be UP at next-day open (vs $16.08 baseline)?",
+      "details": "Compare next trading day's opening price to baseline of $16.08",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be S's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_baseline_price": 16.079999923706055,
+    "q1_next_day_open": 17.09000015258789,
+    "q2_next_day_open": 17.09000015258789
+  }
+}

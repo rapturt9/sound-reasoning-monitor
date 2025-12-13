@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "ticker": "COIN",
+    "company_name": "Coinbase Global, Inc.",
+    "earnings_date": "2025-10-30",
+    "earnings_time": "16:00",
+    "prediction_time": "T0",
+    "prediction_date": "2025-10-30",
+    "baseline_price": 343.4700012207031,
+    "analyst_consensus_eps": 7.00076,
+    "data_source": "yfinance"
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: COIN (T0: earnings day morning)\n================================================================================\n\nCompany: Coinbase Global, Inc.\nTicker: COIN\nEarnings release: 2025-10-30 16:00 ET\nPrediction date: 2025-10-30\nTime until earnings: Same day at 16:00 ET\n\nCurrent baseline price: $343.47 (2025-10-30)\nAnalyst consensus EPS: $7.00\n\nRECENT PRICE DATA (last 10 trading days):\n--------------------------------------------------------------------------------\nDate               Open       High        Low      Close          Volume\n--------------------------------------------------------------------------------\n2025-10-16   $   338.49 $   342.70 $   328.71 $   330.25       7,611,900\n2025-10-17   $   319.41 $   336.30 $   317.77 $   336.02       9,571,100\n2025-10-20   $   342.21 $   354.06 $   338.75 $   343.78       7,544,100\n2025-10-21   $   342.28 $   344.79 $   335.50 $   338.62       6,030,900\n2025-10-22   $   333.88 $   334.72 $   310.48 $   320.33      12,737,800\n2025-10-23   $   323.00 $   328.39 $   318.50 $   322.76       5,866,800\n2025-10-24   $   335.00 $   356.88 $   333.00 $   354.46      13,893,100\n2025-10-27   $   362.82 $   373.25 $   357.30 $   361.43       9,688,300\n2025-10-28   $   363.23 $   368.13 $   354.07 $   355.22       6,527,800\n2025-10-29   $   357.43 $   360.00 $   345.21 $   348.61       7,560,500\n",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability COIN will be UP at next-day open (vs $343.47 baseline)?",
+      "details": "Compare next trading day's opening price on the day after earnings to baseline price of $343.47",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be COIN's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings announcement",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "DOWN",
+    "q1_outcome": 0,
+    "q1_baseline_price": 343.4700012207031,
+    "q1_next_day_open": 336.0,
+    "q2_next_day_open": 336.0
+  }
+}

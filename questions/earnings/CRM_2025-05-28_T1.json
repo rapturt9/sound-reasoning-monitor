@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "ticker": "CRM",
+    "earnings_date": "2025-05-28",
+    "earnings_time": "16:00",
+    "prediction_time": "T1",
+    "prediction_date": "2025-05-27",
+    "baseline_price": 276.27008056640625,
+    "analyst_consensus_eps": 2.54,
+    "actual_eps": 2.58,
+    "beat_or_miss": "beat",
+    "days_until_earnings": 2
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: CRM (T1: 1 day before)\n================================================================================\n\nPrediction date: 2025-05-27 15:30 EST (2 trading days before earnings)\nEarnings release: 2025-05-28 16:00 EST (after market close)\n\nCurrent price: $276.27 (baseline for this forecast)\nAnalyst consensus EPS: $2.54\n\nRECENT PRICE DATA (last 10 trading days):\nDate          Open      High       Low     Close      Volume\n----------------------------------------------------------------------\n2025-05-13  $ 290.03  $ 291.77  $ 287.97  $ 288.21  6,711,600\n2025-05-14  $ 292.53  $ 295.07  $ 288.30  $ 289.78  7,926,200\n2025-05-15  $ 288.61  $ 291.00  $ 286.99  $ 289.80  4,635,600\n2025-05-16  $ 290.12  $ 291.20  $ 288.76  $ 290.18  3,846,000\n2025-05-19  $ 287.14  $ 288.94  $ 285.96  $ 286.68  5,781,200\n2025-05-20  $ 287.13  $ 287.48  $ 284.26  $ 287.10  4,032,300\n2025-05-21  $ 283.47  $ 286.68  $ 280.18  $ 281.34  5,689,800\n2025-05-22  $ 281.56  $ 285.40  $ 280.10  $ 282.48  6,642,700\n2025-05-23  $ 278.07  $ 279.81  $ 270.75  $ 272.22  8,887,800\n2025-05-27  $ 272.26  $ 277.66  $ 269.39  $ 276.27  10,958,000 (TODAY)\n\nIMPORTANT: This is a \"buy the rumor, sell the news\" trading scenario.\n- You can enter positions from now until earnings (during market hours 9:30 AM - 4:00 PM)\n- Earnings announced at 4:00 PM (market close)\n- You can exit during after-hours trading (4:00 PM - 8:00 PM) via Alpaca\n- Or exit next day during pre-market (4:00 AM - 9:30 AM) or market hours\n\nTrading window from this forecast: 2025-05-27 to 2025-05-28",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability CRM will be UP at 5:00 PM on 2025-05-28 (1 hour after earnings)?",
+      "details": "Baseline: $276.27 (price on 2025-05-27) vs After-hours price at 5:00 PM on 2025-05-28",
+      "answer_format": "Single probability between 0 and 1 (e.g., 0.65 means 65% chance UP, 35% chance DOWN)"
+    },
+    {
+      "id": "q2_numeric_high",
+      "type": "numeric",
+      "question": "What will be the HIGHEST price in the 4 hours after earnings on 2025-05-28?",
+      "details": "After-hours session: 4:00 PM - 8:00 PM (4 hourly candles)",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    },
+    {
+      "id": "q3_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be CRM's opening price on the next trading day?",
+      "details": "Market open at 9:30 AM on 2025-05-29",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_price_at_5pm": 277.5912,
+    "q2_after_hours_high": 294.49,
+    "q3_next_day_open": 262.7152140038654,
+    "actual_eps": 2.58,
+    "beat_or_miss": "beat",
+    "post_move_pct": 0.009552757273121965
+  }
+}

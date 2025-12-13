@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "ticker": "LYFT",
+    "company_name": "Lyft, Inc.",
+    "earnings_date": "2025-11-05",
+    "earnings_time": "16:00",
+    "prediction_time": "T3",
+    "prediction_date": "2025-10-30",
+    "baseline_price": 19.75,
+    "analyst_consensus_eps": 1.48654,
+    "data_source": "yfinance"
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: LYFT (T3: 3 days before)\n================================================================================\n\nCompany: Lyft, Inc.\nTicker: LYFT\nEarnings release: 2025-11-05 16:00 ET\nPrediction date: 2025-10-30\nTime until earnings: 3 trading days\n\nCurrent baseline price: $19.75 (2025-10-30)\nAnalyst consensus EPS: $1.49\n\nRECENT PRICE DATA (last 10 trading days):\n--------------------------------------------------------------------------------\nDate               Open       High        Low      Close          Volume\n--------------------------------------------------------------------------------\n2025-10-22   $    20.55 $    20.60 $    19.84 $    20.26      13,310,400\n2025-10-23   $    20.25 $    20.68 $    20.24 $    20.57       8,253,600\n2025-10-24   $    20.87 $    20.97 $    20.38 $    20.47      10,913,900\n2025-10-27   $    20.53 $    20.78 $    20.20 $    20.63      14,721,300\n2025-10-28   $    20.79 $    20.82 $    20.01 $    20.03      11,391,000\n2025-10-29   $    20.04 $    20.38 $    19.77 $    20.02      13,969,100\n2025-10-30   $    19.76 $    20.22 $    19.58 $    19.75      16,461,100\n2025-10-31   $    19.92 $    20.64 $    19.90 $    20.46      18,037,700\n2025-11-03   $    20.55 $    21.07 $    20.48 $    20.95      16,099,500\n2025-11-04   $    19.98 $    20.23 $    19.39 $    19.42      17,043,200\n",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability LYFT will be UP at next-day open (vs $19.75 baseline)?",
+      "details": "Compare next trading day's opening price on the day after earnings to baseline price of $19.75",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be LYFT's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings announcement",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_baseline_price": 19.75,
+    "q1_next_day_open": 21.05500030517578,
+    "q2_next_day_open": 21.05500030517578
+  }
+}

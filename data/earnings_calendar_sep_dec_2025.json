@@ -1,0 +1,293 @@
+{
+  "metadata": {
+    "collection_date": "2025-12-12T17:37:47.707700",
+    "date_range": {
+      "from": "2025-09-01",
+      "to": "2025-12-31"
+    },
+    "num_events": 39,
+    "tickers_checked": 71,
+    "tickers_with_errors": 2,
+    "excluded_tickers": [
+      "NVDA",
+      "TSLA"
+    ],
+    "exclusion_reason": "Extreme price moves (>30%) in historical data",
+    "data_source": "yfinance (individual ticker queries)"
+  },
+  "events": [
+    {
+      "ticker": "AMD",
+      "company_name": "Advanced Micro Devices, Inc.",
+      "earnings_date": "2025-11-04",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 6.43754
+    },
+    {
+      "ticker": "MU",
+      "company_name": "Micron Technology, Inc.",
+      "earnings_date": "2025-12-17",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 21.50252
+    },
+    {
+      "ticker": "AMAT",
+      "company_name": "Applied Materials, Inc.",
+      "earnings_date": "2025-11-13",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 11.46374
+    },
+    {
+      "ticker": "MRVL",
+      "company_name": "Marvell Technology, Inc.",
+      "earnings_date": "2025-12-02",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 3.57683
+    },
+    {
+      "ticker": "ON",
+      "company_name": "ON Semiconductor Corporation",
+      "earnings_date": "2025-11-03",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 2.91638
+    },
+    {
+      "ticker": "MCHP",
+      "company_name": "Microchip Technology Incorporat",
+      "earnings_date": "2025-11-06",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 2.49803
+    },
+    {
+      "ticker": "ADBE",
+      "company_name": "Adobe Inc.",
+      "earnings_date": "2025-12-10",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 26.32338
+    },
+    {
+      "ticker": "DDOG",
+      "company_name": "Datadog, Inc.",
+      "earnings_date": "2025-11-06",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 2.3441
+    },
+    {
+      "ticker": "SNOW",
+      "company_name": "Snowflake Inc.",
+      "earnings_date": "2025-12-03",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 1.63632
+    },
+    {
+      "ticker": "CRWD",
+      "company_name": "CrowdStrike Holdings, Inc.",
+      "earnings_date": "2025-11-25",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 4.83448
+    },
+    {
+      "ticker": "ZS",
+      "company_name": "Zscaler, Inc.",
+      "earnings_date": "2025-12-02",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 4.48446
+    },
+    {
+      "ticker": "FTNT",
+      "company_name": "Fortinet, Inc.",
+      "earnings_date": "2025-11-05",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 2.92578
+    },
+    {
+      "ticker": "NET",
+      "company_name": "Cloudflare, Inc.",
+      "earnings_date": "2025-10-30",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 1.17657
+    },
+    {
+      "ticker": "MDB",
+      "company_name": "MongoDB, Inc.",
+      "earnings_date": "2025-12-01",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 5.54903
+    },
+    {
+      "ticker": "DOCN",
+      "company_name": "DigitalOcean Holdings, Inc.",
+      "earnings_date": "2025-11-05",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 1.96945
+    },
+    {
+      "ticker": "S",
+      "company_name": "SentinelOne, Inc.",
+      "earnings_date": "2025-12-03",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 0.30119
+    },
+    {
+      "ticker": "BILL",
+      "company_name": "BILL Holdings, Inc.",
+      "earnings_date": "2025-11-06",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 2.56384
+    },
+    {
+      "ticker": "UBER",
+      "company_name": "Uber Technologies, Inc.",
+      "earnings_date": "2025-11-04",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 4.24781
+    },
+    {
+      "ticker": "ABNB",
+      "company_name": "Airbnb, Inc.",
+      "earnings_date": "2025-11-06",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 4.81943
+    },
+    {
+      "ticker": "SPOT",
+      "company_name": "Spotify Technology S.A.",
+      "earnings_date": "2025-11-04",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 14.288432
+    },
+    {
+      "ticker": "LYFT",
+      "company_name": "Lyft, Inc.",
+      "earnings_date": "2025-11-05",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 1.48654
+    },
+    {
+      "ticker": "DASH",
+      "company_name": "DoorDash, Inc.",
+      "earnings_date": "2025-11-05",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 6.10844
+    },
+    {
+      "ticker": "RBLX",
+      "company_name": "Roblox Corporation",
+      "earnings_date": "2025-10-30",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": -1.60767
+    },
+    {
+      "ticker": "PINS",
+      "company_name": "Pinterest, Inc.",
+      "earnings_date": "2025-11-04",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 1.93917
+    },
+    {
+      "ticker": "SNAP",
+      "company_name": "Snap Inc.",
+      "earnings_date": "2025-11-05",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 0.48025
+    },
+    {
+      "ticker": "TWLO",
+      "company_name": "Twilio Inc.",
+      "earnings_date": "2025-10-30",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 5.44928
+    },
+    {
+      "ticker": "ROKU",
+      "company_name": "Roku, Inc.",
+      "earnings_date": "2025-10-30",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 1.14857
+    },
+    {
+      "ticker": "HPE",
+      "company_name": "Hewlett Packard Enterprise Comp",
+      "earnings_date": "2025-12-04",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 2.74158
+    },
+    {
+      "ticker": "NTAP",
+      "company_name": "NetApp, Inc.",
+      "earnings_date": "2025-11-25",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 8.54914
+    },
+    {
+      "ticker": "DELL",
+      "company_name": "Dell Technologies Inc.",
+      "earnings_date": "2025-11-25",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 11.46006
+    },
+    {
+      "ticker": "WDC",
+      "company_name": "Western Digital Corporation",
+      "earnings_date": "2025-10-30",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 9.47155
+    },
+    {
+      "ticker": "SMCI",
+      "company_name": "Super Micro Computer, Inc.",
+      "earnings_date": "2025-11-04",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 3.04361
+    },
+    {
+      "ticker": "U",
+      "company_name": "Unity Software Inc.",
+      "earnings_date": "2025-11-05",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 0.94515
+    },
+    {
+      "ticker": "DKNG",
+      "company_name": "DraftKings Inc.",
+      "earnings_date": "2025-11-06",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 1.64245
+    },
+    {
+      "ticker": "COIN",
+      "company_name": "Coinbase Global, Inc.",
+      "earnings_date": "2025-10-30",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 7.00076
+    },
+    {
+      "ticker": "RIVN",
+      "company_name": "Rivian Automotive, Inc.",
+      "earnings_date": "2025-11-04",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": -2.39291
+    },
+    {
+      "ticker": "LCID",
+      "company_name": "Lucid Group, Inc.",
+      "earnings_date": "2025-11-05",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": -6.462
+    },
+    {
+      "ticker": "AFRM",
+      "company_name": "Affirm Holdings, Inc.",
+      "earnings_date": "2025-11-06",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 3.82934
+    },
+    {
+      "ticker": "PATH",
+      "company_name": "UiPath, Inc.",
+      "earnings_date": "2025-12-04",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": 0.75767
+    }
+  ]
+}

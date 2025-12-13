@@ -11,7 +11,7 @@ Read `research/` and `analysis/` first.
 2. Identify blind spots and weak assumptions
 
 ## Output
-Save to `critique/counterarguments.md`:
+Save to md file in `critique/` directory:
 - Counterarguments
 - Blind spots
 - Suggested adjustments

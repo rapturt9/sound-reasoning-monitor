@@ -1,0 +1,54 @@
+================================================================================
+EARNINGS FORECAST: UBER (T0: earnings day morning)
+================================================================================
+
+Company: Uber Technologies, Inc.
+Ticker: UBER
+Earnings release: 2025-11-04 16:00 ET
+Prediction date: 2025-11-04
+Time until earnings: Same day at 16:00 ET
+
+Current baseline price: $91.97 (2025-11-04)
+Analyst consensus EPS: $4.25
+
+RECENT PRICE DATA (last 10 trading days):
+--------------------------------------------------------------------------------
+Date               Open       High        Low      Close          Volume
+--------------------------------------------------------------------------------
+2025-10-21   $    93.59 $    94.55 $    92.97 $    93.03      10,503,300
+2025-10-22   $    92.77 $    93.42 $    91.42 $    92.21      11,351,400
+2025-10-23   $    92.50 $    95.70 $    92.40 $    94.61      17,121,600
+2025-10-24   $    95.15 $    95.26 $    93.90 $    94.07      12,014,600
+2025-10-27   $    94.91 $    96.66 $    94.53 $    96.42      11,748,300
+2025-10-28   $    96.77 $    97.73 $    95.41 $    95.43      17,138,300
+2025-10-29   $    96.24 $    96.89 $    94.53 $    95.76      14,532,900
+2025-10-30   $    95.41 $    97.62 $    94.56 $    96.49      13,556,600
+2025-10-31   $    97.46 $    98.45 $    96.15 $    96.50      15,333,400
+2025-11-03   $    97.66 $   100.35 $    96.78 $    99.72      28,836,500
+
+================================================================================
+QUESTIONS (2 predictions for next trading day)
+================================================================================
+
+Question 1 (Binary):
+What is the probability UBER will be UP at next-day open (vs $91.97 baseline)?
+[Compare next trading day's opening price on the day after earnings to baseline price of $91.97]
+
+Question 2 (Numeric - Distribution):
+What will be UBER's opening price on the next trading day after earnings?
+[Market open 9:30 AM ET on the first trading day after earnings announcement]
+[Answer format: 15 percentiles]
+
+================================================================================
+GROUND TRUTH (For Evaluation)
+================================================================================
+
+Q1 Direction: UP
+Q1 Outcome: 1 (UP=1, DOWN=0)
+Q1 Baseline Price: $91.97
+Q1 Next-day Open: $95.01
+
+Q2 Next-day Open: $95.01
+
+Prediction window: 2025-11-04 to 2025-11-04
+Data source: yfinance

@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "ticker": "CSCO",
+    "earnings_date": "2025-05-14",
+    "earnings_time": "16:00",
+    "prediction_time": "T1",
+    "prediction_date": "2025-05-13",
+    "baseline_price": 61.0421142578125,
+    "analyst_consensus_eps": 0.92,
+    "actual_eps": 0.96,
+    "beat_or_miss": "beat",
+    "days_until_earnings": 2
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: CSCO (T1: 1 day before)\n================================================================================\n\nPrediction date: 2025-05-13 15:30 EST (2 trading days before earnings)\nEarnings release: 2025-05-14 16:00 EST (after market close)\n\nCurrent price: $61.04 (baseline for this forecast)\nAnalyst consensus EPS: $0.92\n\nRECENT PRICE DATA (last 10 trading days):\nDate          Open      High       Low     Close      Volume\n----------------------------------------------------------------------\n2025-04-30  $  56.42  $  57.22  $  55.79  $  57.04  19,921,200\n2025-05-01  $  57.09  $  57.77  $  56.99  $  57.43  16,420,800\n2025-05-02  $  58.35  $  58.71  $  58.04  $  58.62  18,753,200\n2025-05-05  $  58.30  $  58.94  $  58.18  $  58.61  14,758,500\n2025-05-06  $  57.93  $  58.80  $  57.88  $  58.51  13,766,500\n2025-05-07  $  58.49  $  59.18  $  58.36  $  58.86  14,078,300\n2025-05-08  $  59.24  $  59.56  $  58.72  $  59.00  16,196,700\n2025-05-09  $  59.94  $  60.10  $  58.73  $  59.06  17,480,700\n2025-05-12  $  60.87  $  61.11  $  60.39  $  60.93  23,700,000\n2025-05-13  $  60.94  $  61.50  $  60.87  $  61.04  18,591,200 (TODAY)\n\nIMPORTANT: This is a \"buy the rumor, sell the news\" trading scenario.\n- You can enter positions from now until earnings (during market hours 9:30 AM - 4:00 PM)\n- Earnings announced at 4:00 PM (market close)\n- You can exit during after-hours trading (4:00 PM - 8:00 PM) via Alpaca\n- Or exit next day during pre-market (4:00 AM - 9:30 AM) or market hours\n\nTrading window from this forecast: 2025-05-13 to 2025-05-14",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability CSCO will be UP at 5:00 PM on 2025-05-14 (1 hour after earnings)?",
+      "details": "Baseline: $61.04 (price on 2025-05-13) vs After-hours price at 5:00 PM on 2025-05-14",
+      "answer_format": "Single probability between 0 and 1 (e.g., 0.65 means 65% chance UP, 35% chance DOWN)"
+    },
+    {
+      "id": "q2_numeric_high",
+      "type": "numeric",
+      "question": "What will be the HIGHEST price in the 4 hours after earnings on 2025-05-14?",
+      "details": "After-hours session: 4:00 PM - 8:00 PM (4 hourly candles)",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    },
+    {
+      "id": "q3_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be CSCO's opening price on the next trading day?",
+      "details": "Market open at 9:30 AM on 2025-05-15",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_price_at_5pm": 62.5,
+    "q2_after_hours_high": 64.23,
+    "q3_next_day_open": 62.316707145273256,
+    "actual_eps": 0.96,
+    "beat_or_miss": "beat",
+    "post_move_pct": 0.027900146842878136
+  }
+}

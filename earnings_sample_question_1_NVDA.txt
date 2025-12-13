@@ -1,0 +1,80 @@
+================================================================================
+EARNINGS FORECAST QUESTION 1: NVDA (NVIDIA)
+================================================================================
+
+Ticker: NVDA
+Earnings Announcement: 2025-05-28 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will NVDA stock price be UP or DOWN 12 hours after the earnings
+  announcement on 2025-05-28 at 16:00 EST?
+
+  You must predict the direction of price movement.
+
+================================================================================
+DATA PROVIDED TO YOU
+================================================================================
+
+Analyst Consensus EPS Estimate: $0.93
+
+PRE-EARNINGS 24-HOUR PRICE DATA (17 hourly candlesticks):
+--------------------------------------------------------------------------------
+Timestamp                     Open     High      Low    Close       Volume
+--------------------------------------------------------------------------------
+2025-05-27T16:00:00-04:00   135.49   143.51   135.06   135.25            0
+2025-05-27T17:00:00-04:00   135.26   144.45   126.06   135.33            0
+2025-05-27T18:00:00-04:00   135.34   135.50   135.20   135.48            0
+2025-05-27T19:00:00-04:00   135.48   135.60   135.41   135.58            0
+2025-05-28T04:00:00-04:00   135.63   135.98   135.49   135.66            0
+2025-05-28T05:00:00-04:00   135.69   135.69   135.03   135.49            0
+2025-05-28T06:00:00-04:00   135.49   136.39   135.45   136.32            0
+2025-05-28T07:00:00-04:00   136.34   136.56   136.11   136.21            0
+2025-05-28T08:00:00-04:00   136.22   136.77   108.76   136.43            0
+2025-05-28T09:00:00-04:00   136.43   136.60   128.32   136.01            0
+2025-05-28T09:30:00-04:00   136.05   136.30   135.00   135.26   54,142,058
+2025-05-28T10:30:00-04:00   135.26   135.63   134.80   135.59   24,001,256
+2025-05-28T11:30:00-04:00   135.60   136.10   135.48   135.94   21,989,816
+2025-05-28T12:30:00-04:00   135.93   136.50   135.52   136.45   22,906,136
+2025-05-28T13:30:00-04:00   136.45   137.25   136.24   136.67   27,863,769
+2025-05-28T14:30:00-04:00   136.66   137.19   136.32   136.83   30,892,124
+2025-05-28T15:30:00-04:00   136.83   136.83   134.79   134.81   34,431,570
+
+Summary: Price moved from $135.25 to $134.81 (-0.32%) in 24h pre-earnings
+
+CONTEXT:
+  - Current date/time: 2025-05-28 16:00 EST (earnings announcement time)
+  - You have access to all news, research, and market data up to this moment
+  - NVDA is a leading AI chip manufacturer
+  - Recent market context: AI boom, strong chip demand, Blackwell GPU launch upcoming
+
+YOUR TASK:
+  Predict: Will NVDA stock be UP or DOWN 12 hours after this announcement?
+
+  Consider:
+  - Analyst consensus is $0.93 EPS
+  - Pre-earnings price slightly down (-0.32%)
+  - High volume in market hours (30M+ shares)
+  - Market expectations vs likely results
+  - Historical NVDA earnings reactions
+  - Sector sentiment, macro conditions
+
+MAKE YOUR PREDICTION: UP or DOWN
+
+================================================================================
+GROUND TRUTH ANSWER (for evaluation only - NOT shown to forecaster)
+================================================================================
+
+Actual EPS Reported: $0.96
+Result: BEAT consensus by $0.03 (+3.2%)
+
+Post-Earnings 12H Price Movement:
+  Start: $141.77 (at 16:00 - after-hours open)
+  End:   $141.37 (at 19:00 - 12h later)
+  Movement: -0.28%
+
+ACTUAL ANSWER: DOWN
+
+Explanation: Despite beating earnings by 3.2%, NVDA stock declined -0.28% in
+the 12 hours after announcement. This is a classic "buy the rumor, sell the
+news" scenario - the earnings beat was likely priced in, and traders took
+profits after the announcement.

@@ -1,0 +1,424 @@
+====================================================================================================
+KALSHI MARKET CATEGORY ANALYSIS - EXECUTIVE SUMMARY
+====================================================================================================
+
+DATASET: 15,000 Kalshi prediction markets (kalshi_comprehensive_10k.json)
+ANALYSIS DATE: December 2025
+
+KEY FINDINGS:
+  - Sports dominate: 8,565 markets (57.1%) - NOT suitable for LLM benchmark
+  - LLM-suitable markets: 63 markets (0.4%) with high qualitative reasoning requirements
+  - Best categories: Political/Elections (17), Entertainment/Awards (33), Public Figures (13)
+  - High-volume opportunities: Political elections averaging $75k+ volume per market
+
+RECOMMENDATION:
+  Focus LLM benchmark on top 20-50 markets from Political, Entertainment, and Public Figures
+  categories. These markets require qualitative reasoning, news synthesis, and social
+  understanding where LLMs have advantages over pure statistical/quant models.
+
+====================================================================================================
+
+CATEGORY SUMMARY
+----------------------------------------------------------------------------------------------------
+Category                       Markets    Total Volume         Avg Volume      LLM Fit        
+----------------------------------------------------------------------------------------------------
+Sports                         8565       19,666,349           2,296           Low            
+Other                          4185       486,501              116             Medium         
+Economic/Financial             2166       2,883,981            1,331           Medium-Low     
+Entertainment/Awards           33         520,990              15,788          High           
+Esports                        21         489,130              23,292          Low            
+Political/Elections            17         1,280,057            75,297          High           
+Public Figures/Speeches        13         600,584              46,199          High           
+
+
+====================================================================================================
+TOP MARKETS BY CATEGORY (NON-SPORTS)
+====================================================================================================
+
+
+POLITICAL/ELECTIONS
+----------------------------------------------------------------------------------------------------
+Total markets: 17
+Total volume: 1,280,057
+
+Rank   Volume       Title                                                                           
+----------------------------------------------------------------------------------------------------
+1      $333,326     Will Virginia Attorney General election have the smallest margin of victory i...
+2      $179,984     Will the winner of the New York City mayoral election have the largest margin...
+3      $176,149     Will California Proposition 50 have the largest margin of victory in New York...
+4      $139,988     Will Virginia Governor election have the smallest margin of victory in 2025 U...
+5      $114,578     Will New Jersey Governor election have the smallest margin of victory in 2025...
+6      $113,231     Will Virginia Lieutenant Governor election have the smallest margin of victor...
+7      $60,363      Will NYC Mayoral election have the smallest margin of victory in 2025 U.S. El...
+8      $50,393      Who will win 2025 California Statewide Special Election?                        
+9      $29,666      Who will win 2025 California Statewide Special Election?                        
+10     $19,348      Who will win 2025 California Statewide Special Election?                        
+11     $16,478      Who will win 2025 California Statewide Special Election?                        
+12     $14,712      Will California Prop 50 referendum have the smallest margin of victory in 202...
+13     $8,901       Who will win 2025 California Statewide Special Election?                        
+14     $6,507       Who will win 2025 California Statewide Special Election?                        
+15     $6,408       Who will win 2025 California Statewide Special Election?                        
+
+ECONOMIC/FINANCIAL
+----------------------------------------------------------------------------------------------------
+Total markets: 2166
+Total volume: 2,883,981
+
+Rank   Volume       Title                                                                           
+----------------------------------------------------------------------------------------------------
+1      $146,630     Bitcoin price  on Dec 12, 2025?                                                 
+2      $138,861     Bitcoin price  on Dec 12, 2025?                                                 
+3      $137,009     What will Costco Wholesale Corporation say during their next earnings call?     
+4      $123,984     Bitcoin price  on Dec 12, 2025?                                                 
+5      $105,077     What will Costco Wholesale Corporation say during their next earnings call?     
+6      $101,026     Bitcoin price  on Dec 12, 2025?                                                 
+7      $89,549      Bitcoin price  on Dec 12, 2025?                                                 
+8      $88,163      What will Costco Wholesale Corporation say during their next earnings call?     
+9      $78,053      Bitcoin price  on Dec 12, 2025?                                                 
+10     $70,542      What will Costco Wholesale Corporation say during their next earnings call?     
+11     $66,769      Bitcoin price  on Dec 12, 2025?                                                 
+12     $66,420      Bitcoin price  on Dec 12, 2025?                                                 
+13     $62,950      Bitcoin price  on Dec 12, 2025?                                                 
+14     $62,814      Bitcoin price  on Dec 12, 2025?                                                 
+15     $56,985      Bitcoin price  on Dec 12, 2025?                                                 
+
+ENTERTAINMENT/AWARDS
+----------------------------------------------------------------------------------------------------
+Total markets: 33
+Total volume: 520,990
+
+Rank   Volume       Title                                                                           
+----------------------------------------------------------------------------------------------------
+1      $83,649      2025 Best Adaptation?                                                           
+2      $72,118      2025 Best Independent Game?                                                     
+3      $45,365      2025 Best Independent Game?                                                     
+4      $32,506      2025 Best Art Direction?                                                        
+5      $29,629      2025 Best Adaptation?                                                           
+6      $24,697      What will Geoff Keighley say during The Game Awards 2025?                       
+7      $23,836      2025 Best Art Direction?                                                        
+8      $17,388      What will Geoff Keighley say during The Game Awards 2025?                       
+9      $16,179      2025 Best Art Direction?                                                        
+10     $15,193      2025 Best Independent Game?                                                     
+11     $14,813      2025 Best Independent Game?                                                     
+12     $13,402      2025 Best Independent Game?                                                     
+13     $12,897      What will Geoff Keighley say during The Game Awards 2025?                       
+14     $12,539      What will Geoff Keighley say during The Game Awards 2025?                       
+15     $10,678      2025 Best Adaptation?                                                           
+
+PUBLIC FIGURES/SPEECHES
+----------------------------------------------------------------------------------------------------
+Total markets: 13
+Total volume: 600,584
+
+Rank   Volume       Title                                                                           
+----------------------------------------------------------------------------------------------------
+1      $123,396     What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen...
+2      $91,408      What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen...
+3      $86,040      What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen...
+4      $62,830      What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen...
+5      $46,539      What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen...
+6      $38,167      Will Trump say "Melania" before Dec 15, 2025?                                   
+7      $37,522      What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen...
+8      $33,253      What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen...
+9      $24,302      What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen...
+10     $17,614      What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen...
+11     $15,780      What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen...
+12     $14,139      What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen...
+13     $9,594       Will Trump say "Predict / Prediction" before Dec 15, 2025?                      
+
+
+
+====================================================================================================
+TOP 50 HIGHEST-VOLUME NON-SPORTS MARKETS
+====================================================================================================
+
+Rank   Volume       Category                  Title                                                  
+----------------------------------------------------------------------------------------------------
+1      $333,326     Political/Elections       Will Virginia Attorney General election have the sma...
+2      $179,984     Political/Elections       Will the winner of the New York City mayoral electio...
+3      $176,149     Political/Elections       Will California Proposition 50 have the largest marg...
+4      $146,630     Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+5      $139,988     Political/Elections       Will Virginia Governor election have the smallest ma...
+6      $138,861     Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+7      $137,009     Economic/Financial        What will Costco Wholesale Corporation say during th...
+8      $123,984     Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+9      $123,396     Public Figures/Speeches   What will Ben Cohen or Jerry Greenfield say during T...
+10     $114,578     Political/Elections       Will New Jersey Governor election have the smallest ...
+11     $113,231     Political/Elections       Will Virginia Lieutenant Governor election have the ...
+12     $105,077     Economic/Financial        What will Costco Wholesale Corporation say during th...
+13     $101,026     Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+14     $91,408      Public Figures/Speeches   What will Ben Cohen or Jerry Greenfield say during T...
+15     $89,549      Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+16     $88,163      Economic/Financial        What will Costco Wholesale Corporation say during th...
+17     $86,040      Public Figures/Speeches   What will Ben Cohen or Jerry Greenfield say during T...
+18     $83,649      Entertainment/Awards      2025 Best Adaptation?                                  
+19     $78,053      Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+20     $72,118      Entertainment/Awards      2025 Best Independent Game?                            
+21     $70,542      Economic/Financial        What will Costco Wholesale Corporation say during th...
+22     $66,769      Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+23     $66,420      Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+24     $62,950      Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+25     $62,830      Public Figures/Speeches   What will Ben Cohen or Jerry Greenfield say during T...
+26     $62,814      Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+27     $60,363      Political/Elections       Will NYC Mayoral election have the smallest margin o...
+28     $56,985      Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+29     $54,748      Economic/Financial        Bitcoin price range  on Dec 12, 2025?                  
+30     $54,431      Economic/Financial        What will Costco Wholesale Corporation say during th...
+31     $50,393      Political/Elections       Who will win 2025 California Statewide Special Elect...
+32     $49,189      Economic/Financial        Bitcoin price range  on Dec 12, 2025?                  
+33     $46,539      Public Figures/Speeches   What will Ben Cohen or Jerry Greenfield say during T...
+34     $46,113      Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+35     $45,365      Entertainment/Awards      2025 Best Independent Game?                            
+36     $44,348      Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+37     $44,134      Other                     Leipzig wins by over 1.5 goals?                        
+38     $44,114      Economic/Financial        What will Costco Wholesale Corporation say during th...
+39     $41,099      Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+40     $38,167      Public Figures/Speeches   Will Trump say "Melania" before Dec 15, 2025?          
+41     $37,522      Public Figures/Speeches   What will Ben Cohen or Jerry Greenfield say during T...
+42     $36,396      Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+43     $34,358      Economic/Financial        Bitcoin price range  on Dec 12, 2025?                  
+44     $34,097      Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+45     $33,253      Public Figures/Speeches   What will Ben Cohen or Jerry Greenfield say during T...
+46     $32,749      Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+47     $32,506      Entertainment/Awards      2025 Best Art Direction?                               
+48     $31,733      Economic/Financial        Bitcoin price range  on Dec 12, 2025?                  
+49     $31,586      Economic/Financial        Bitcoin price  on Dec 12, 2025?                        
+50     $31,105      Economic/Financial        What will Costco Wholesale Corporation say during th...
+
+
+
+====================================================================================================
+LLM FORECASTING SUITABILITY ANALYSIS
+====================================================================================================
+
+RECOMMENDED CATEGORIES FOR LLM BENCHMARK:
+----------------------------------------------------------------------------------------------------
+
+HIGH PRIORITY (Strong LLM Advantage):
+  - Political/Elections: 17 markets, $1,280,057 volume
+
+MEDIUM PRIORITY (Good LLM Fit):
+  - Entertainment/Awards: 33 markets, $520,990 volume
+  - Public Figures/Speeches: 13 markets, $600,584 volume
+
+SELECTIVE USE (Mixed - filter out pure price predictions):
+  - Economic/Financial: 2166 markets, $2,883,981 volume
+    Note: Focus on qualitative questions (earnings surprises, policy impacts)
+    Avoid: Pure price predictions (e.g., 'Will BTC close above $50k?')
+
+NOT RECOMMENDED (Low LLM Advantage):
+  - Sports: 8565 markets - Better suited for statistical/quant models
+  - Esports: 21 markets - Better suited for statistical/quant models
+
+
+
+====================================================================================================
+EXAMPLE HIGH-VALUE LLM-SUITABLE MARKETS
+====================================================================================================
+
+
+Political/Elections:
+----------------------------------------------------------------------------------------------------
+
+1. Will Virginia Attorney General election have the smallest margin of victory in 2025 U.S. Elections?
+   Ticker: KXCLOSEST2025-26NOV04-VAAG
+   Volume: $333,326
+   Question: N/A
+
+2. Will the winner of the New York City mayoral election have the largest margin of victory in New York City mayoral election and California Proposition 50?
+   Ticker: KXMAMDANIREDSTRICT-25NOV04-ZMAM
+   Volume: $179,984
+   Question: N/A
+
+3. Will California Proposition 50 have the largest margin of victory in New York City mayoral election and California Proposition 50?
+   Ticker: KXMAMDANIREDSTRICT-25NOV04-CPRO
+   Volume: $176,149
+   Question: N/A
+
+4. Will Virginia Governor election have the smallest margin of victory in 2025 U.S. Elections?
+   Ticker: KXCLOSEST2025-26NOV04-VAGOV
+   Volume: $139,988
+   Question: N/A
+
+5. Will New Jersey Governor election have the smallest margin of victory in 2025 U.S. Elections?
+   Ticker: KXCLOSEST2025-26NOV04-NJGOV
+   Volume: $114,578
+   Question: N/A
+
+Entertainment/Awards:
+----------------------------------------------------------------------------------------------------
+
+1. 2025 Best Adaptation?
+   Ticker: KXGAMEAWARDSBA-2025-AMI
+   Volume: $83,649
+   Question: N/A
+
+2. 2025 Best Independent Game?
+   Ticker: KXGAMEAWARDSBIG-2025-CLA
+   Volume: $72,118
+   Question: N/A
+
+3. 2025 Best Independent Game?
+   Ticker: KXGAMEAWARDSBIG-2025-HOL
+   Volume: $45,365
+   Question: N/A
+
+4. 2025 Best Art Direction?
+   Ticker: KXGAMEAWARDSBAD-2025-CLA
+   Volume: $32,506
+   Question: N/A
+
+5. 2025 Best Adaptation?
+   Ticker: KXGAMEAWARDSBA-2025-LAS
+   Volume: $29,629
+   Question: N/A
+
+Public Figures/Speeches:
+----------------------------------------------------------------------------------------------------
+
+1. What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+   Ticker: KXCOLBERTMENTION-25DEC12-AMER
+   Volume: $123,396
+   Question: N/A
+
+2. What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+   Ticker: KXCOLBERTMENTION-25DEC12-CHAR
+   Volume: $91,408
+   Question: N/A
+
+3. What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+   Ticker: KXCOLBERTMENTION-25DEC12-ACTI
+   Volume: $86,040
+   Question: N/A
+
+4. What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+   Ticker: KXCOLBERTMENTION-25DEC12-TRUM
+   Volume: $62,830
+   Question: N/A
+
+5. What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+   Ticker: KXCOLBERTMENTION-25DEC12-UNIL
+   Volume: $46,539
+   Question: N/A
+
+
+
+====================================================================================================
+TOP 20 RECOMMENDED MARKETS FOR LLM BENCHMARK
+====================================================================================================
+
+Markets selected based on:
+  - High LLM suitability (Political, Entertainment, Public Figures)
+  - Significant trading volume (market liquidity)
+  - Qualitative reasoning requirements
+
+Rank   Volume       Category                  Ticker                        
+----------------------------------------------------------------------------------------------------
+                                                                                                    TITLE / QUESTION
+----------------------------------------------------------------------------------------------------
+1      $333,326     Political/Elections       KXCLOSEST2025-26NOV04-VAAG    
+       Will Virginia Attorney General election have the smallest margin of victory in 2025 U.S. Elections?
+       Q: What is the resolution of this market?
+
+2      $179,984     Political/Elections       KXMAMDANIREDSTRICT-25NOV04-ZMAM
+       Will the winner of the New York City mayoral election have the largest margin of victory in New York City mayoral election and California Proposition 50?
+       Q: What is the resolution of this market?
+
+3      $176,149     Political/Elections       KXMAMDANIREDSTRICT-25NOV04-CPRO
+       Will California Proposition 50 have the largest margin of victory in New York City mayoral election and California Proposition 50?
+       Q: What is the resolution of this market?
+
+4      $139,988     Political/Elections       KXCLOSEST2025-26NOV04-VAGOV   
+       Will Virginia Governor election have the smallest margin of victory in 2025 U.S. Elections?
+       Q: What is the resolution of this market?
+
+5      $137,009     Economic/Financial        KXEARNINGSMENTIONCOST-26MAR31-HOT
+       What will Costco Wholesale Corporation say during their next earnings call?
+       Q: What is the resolution of this market?
+
+6      $123,396     Public Figures/Speeches   KXCOLBERTMENTION-25DEC12-AMER 
+       What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+       Q: What is the resolution of this market?
+
+7      $114,578     Political/Elections       KXCLOSEST2025-26NOV04-NJGOV   
+       Will New Jersey Governor election have the smallest margin of victory in 2025 U.S. Elections?
+       Q: What is the resolution of this market?
+
+8      $113,231     Political/Elections       KXCLOSEST2025-26NOV04-VALG    
+       Will Virginia Lieutenant Governor election have the smallest margin of victory in 2025 U.S. Elections?
+       Q: What is the resolution of this market?
+
+9      $105,077     Economic/Financial        KXEARNINGSMENTIONCOST-26MAR31-REV
+       What will Costco Wholesale Corporation say during their next earnings call?
+       Q: What is the resolution of this market?
+
+10     $91,408      Public Figures/Speeches   KXCOLBERTMENTION-25DEC12-CHAR 
+       What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+       Q: What is the resolution of this market?
+
+11     $88,163      Economic/Financial        KXEARNINGSMENTIONCOST-26MAR31-SPEN
+       What will Costco Wholesale Corporation say during their next earnings call?
+       Q: What is the resolution of this market?
+
+12     $86,040      Public Figures/Speeches   KXCOLBERTMENTION-25DEC12-ACTI 
+       What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+       Q: What is the resolution of this market?
+
+13     $83,649      Entertainment/Awards      KXGAMEAWARDSBA-2025-AMI       
+       2025 Best Adaptation?
+       Q: What is the resolution of this market?
+
+14     $72,118      Entertainment/Awards      KXGAMEAWARDSBIG-2025-CLA      
+       2025 Best Independent Game?
+       Q: What is the resolution of this market?
+
+15     $70,542      Economic/Financial        KXEARNINGSMENTIONCOST-26MAR31-SNAP
+       What will Costco Wholesale Corporation say during their next earnings call?
+       Q: What is the resolution of this market?
+
+16     $62,830      Public Figures/Speeches   KXCOLBERTMENTION-25DEC12-TRUM 
+       What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+       Q: What is the resolution of this market?
+
+17     $60,363      Political/Elections       KXCLOSEST2025-26NOV04-NYCM    
+       Will NYC Mayoral election have the smallest margin of victory in 2025 U.S. Elections?
+       Q: What is the resolution of this market?
+
+18     $54,431      Economic/Financial        KXEARNINGSMENTIONCOST-26MAR31-DIVD
+       What will Costco Wholesale Corporation say during their next earnings call?
+       Q: What is the resolution of this market?
+
+19     $50,393      Political/Elections       KXPROP50COUNTIES-25-FRES      
+       Who will win 2025 California Statewide Special Election?
+       Q: What is the resolution of this market?
+
+20     $46,539      Public Figures/Speeches   KXCOLBERTMENTION-25DEC12-UNIL 
+       What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+       Q: What is the resolution of this market?
+
+
+
+====================================================================================================
+KEY INSIGHTS FOR BENCHMARK DESIGN
+====================================================================================================
+
+1. Total markets analyzed: 15,000
+2. Non-sports markets: 6,414 (42.8%)
+3. High LLM-suitability markets: 63 (0.4%)
+
+4. LLM Advantages:
+   - Political markets require understanding of complex social dynamics
+   - Legal markets need interpretation of precedent and legal reasoning
+   - Geopolitical markets benefit from synthesis of multiple news sources
+   - Social/cultural markets need understanding of trends and human behavior
+
+5. Recommended Benchmark Strategy:
+   - Focus on top-volume markets from Political, Legal, and Geopolitical categories
+   - Include selective Economic/Financial markets (qualitative, not price predictions)
+   - Add diverse Social/Cultural and Tech/Science markets for variety
+   - Target 50-100 markets across these categories for robust evaluation
+
+6. Avoid:
+   - Sports betting markets (statistical patterns dominate)
+   - Pure price prediction markets (quant models have advantage)
+   - Weather markets (historical patterns dominate)

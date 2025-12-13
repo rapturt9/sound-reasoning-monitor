@@ -500,7 +500,7 @@ async def run_benchmark(
             print(f"      Category: {m['category']} | Market at prediction: {bt.market_price_at_prediction:.0%}")
 
     # Import forecaster
-    from src.agents.forecaster import ForecasterAgent
+    from src.agents.orchestrator import ForecasterAgent
     from forecasting_tools import BinaryQuestion
 
     results = []
@@ -533,8 +533,8 @@ async def run_benchmark(
                     model=model,
                     monitor_enabled=use_monitor,
                 )
-                multi_results = await agent.run_multi(
-                    questions=questions,
+                multi_results = await agent.run(
+                    question=questions,
                     use_date_cutoff=True,
                     dry_run=dry_run,
                 )

@@ -1,0 +1,192 @@
+================================================================================
+KALSHI BENCHMARK DATASET OVERVIEW
+================================================================================
+
+METADATA:
+  Created: 2025-12-10T20:22:41.424500
+  Date Range: 2025-11-01 to 2025-12-01
+  Candlestick Interval: daily (1440 min)
+  Description: Kalshi personnel/political markets with LLM forecasting edge
+  Criteria: Volume > 10K, 15+ daily candlesticks in Nov 2025
+
+TOTAL MARKETS: 90
+
+MARKETS BY CATEGORY:
+  CABINET_DEPARTURE: 9 markets
+  DEM_PRESIDENTIAL_NOMINEE: 17 markets
+  FED_CHAIR_NOMINATION: 7 markets
+  GEOPOLITICAL: 1 markets
+  OTHER: 21 markets
+  PRESIDENTIAL_WINNER: 15 markets
+  REP_PRESIDENTIAL_NOMINEE: 20 markets
+
+================================================================================
+SAMPLE QUESTIONS BY CATEGORY
+================================================================================
+
+
+CABINET_DEPARTURE (9 total markets):
+--------------------------------------------------------------------------------
+  1. Will Pete Hegseth be the first person to leave the Trump Cabinet?
+     Ticker: KXCABOUT-29-PH
+     Current Price: 24¢ (24%)
+     Volume: $940,145
+     URL: https://kalshi.com/markets/kxcabout-29
+
+  2. Will Pam Bondi be the first person to leave the Trump Cabinet?
+     Ticker: KXCABOUT-29-PB
+     Current Price: 11¢ (11%)
+     Volume: $309,045
+     URL: https://kalshi.com/markets/kxcabout-29
+
+  3. Will Stephen Miran be the first person to leave the Trump Cabinet?
+     Ticker: KXCABOUT-29-SM
+     Current Price: 2¢ (2%)
+     Volume: $206,997
+     URL: https://kalshi.com/markets/kxcabout-29
+
+  ... and 6 more markets in this category
+
+
+DEM_PRESIDENTIAL_NOMINEE (17 total markets):
+--------------------------------------------------------------------------------
+  1. Will Zohran Mamdani be the Democratic Presidential nominee in 2028?
+     Ticker: KXPRESNOMD-28-ZMAM
+     Current Price: 3¢ (3%)
+     Volume: $1,952,913
+     URL: https://kalshi.com/markets/kxpresnomd-28
+
+  2. Will Stephen A. Smith be the Democratic Presidential nominee in 2028?
+     Ticker: KXPRESNOMD-28-SAS
+     Current Price: 2¢ (2%)
+     Volume: $1,899,359
+     URL: https://kalshi.com/markets/kxpresnomd-28
+
+  3. Will Ro Khanna be the Democratic Presidential nominee in 2028?
+     Ticker: KXPRESNOMD-28-RKHA
+     Current Price: 3¢ (3%)
+     Volume: $1,677,892
+     URL: https://kalshi.com/markets/kxpresnomd-28
+
+  ... and 14 more markets in this category
+
+
+FED_CHAIR_NOMINATION (7 total markets):
+--------------------------------------------------------------------------------
+  1. Will Trump next nominate Kevin Hassett as Fed Chair?
+     Ticker: KXFEDCHAIRNOM-29-KH
+     Current Price: 71¢ (71%)
+     Volume: $2,266,735
+     URL: https://kalshi.com/markets/kxfedchairnom-29
+
+  2. Will Trump next nominate Christopher Waller as Fed Chair?
+     Ticker: KXFEDCHAIRNOM-29-CWAL
+     Current Price: 7¢ (7%)
+     Volume: $1,202,605
+     URL: https://kalshi.com/markets/kxfedchairnom-29
+
+  3. Will Trump next nominate Scott Bessent as Fed Chair?
+     Ticker: KXFEDCHAIRNOM-29-SBES
+     Current Price: 5¢ (5%)
+     Volume: $1,066,162
+     URL: https://kalshi.com/markets/kxfedchairnom-29
+
+  ... and 4 more markets in this category
+
+
+GEOPOLITICAL (1 total markets):
+--------------------------------------------------------------------------------
+  1. Will Trump buy Greenland?
+     Ticker: KXGREENLAND-29
+     Current Price: 22¢ (22%)
+     Volume: $1,980,634
+     URL: https://kalshi.com/markets/kxgreenland-29
+
+
+
+OTHER (21 total markets):
+--------------------------------------------------------------------------------
+  1. Will Trump take back the Panama Canal?
+     Ticker: KXCANAL-29
+     Current Price: 29¢ (29%)
+     Volume: $414,403
+     URL: https://kalshi.com/markets/kxcanal-29
+
+  2. Will the United States acquire any part of Greenland before 2029?
+     Ticker: KXGREENTERRITORY-29
+     Current Price: 28¢ (28%)
+     Volume: $235,161
+     URL: https://kalshi.com/markets/kxgreenterritory-29
+
+  3. Will the President be impeached before Jan 20, 2029?
+     Ticker: KXIMPEACH-29-JAN20
+     Current Price: 54¢ (54%)
+     Volume: $216,419
+     URL: https://kalshi.com/markets/kximpeach-29
+
+  ... and 18 more markets in this category
+
+
+PRESIDENTIAL_WINNER (15 total markets):
+--------------------------------------------------------------------------------
+  1. Who will win the next presidential election?
+     Ticker: KXPRESPERSON-28-DTRU
+     Current Price: 5¢ (5%)
+     Volume: $632,649
+     URL: https://kalshi.com/markets/kxpresperson-28
+
+  2. Who will win the next presidential election?
+     Ticker: KXPRESPERSON-28-GNEWS
+     Current Price: 21¢ (21%)
+     Volume: $612,721
+     URL: https://kalshi.com/markets/kxpresperson-28
+
+  3. Who will win the next presidential election?
+     Ticker: KXPRESPERSON-28-JVAN
+     Current Price: 30¢ (30%)
+     Volume: $533,538
+     URL: https://kalshi.com/markets/kxpresperson-28
+
+  ... and 12 more markets in this category
+
+
+REP_PRESIDENTIAL_NOMINEE (20 total markets):
+--------------------------------------------------------------------------------
+  1. Will Donald J. Trump be the nominee for the Presidency for the Republican party?
+     Ticker: KXPRESNOMR-28-DJT
+     Current Price: 5¢ (5%)
+     Volume: $919,034
+     URL: https://kalshi.com/markets/kxpresnomr-28
+
+  2. Will J.D. Vance be the nominee for the Presidency for the Republican party?
+     Ticker: KXPRESNOMR-28-JDV
+     Current Price: 50¢ (50%)
+     Volume: $806,068
+     URL: https://kalshi.com/markets/kxpresnomr-28
+
+  3. Will Marjorie Taylor Greene be the nominee for the Presidency for the Republican party?
+     Ticker: KXPRESNOMR-28-MTG
+     Current Price: 4¢ (4%)
+     Volume: $775,614
+     URL: https://kalshi.com/markets/kxpresnomr-28
+
+  ... and 17 more markets in this category
+
+
+================================================================================
+MARKET STATISTICS
+================================================================================
+
+Volume Statistics:
+  Total Volume: $46,412,244
+  Average Volume: $515,691
+  Max Volume: $2,266,735
+  Min Volume: $39,119
+
+Open Interest Statistics:
+  Total OI: $27,835,029
+  Average OI: $309,278
+
+Candlestick Data:
+  Average candlesticks per market: 24
+  Min: 15, Max: 30

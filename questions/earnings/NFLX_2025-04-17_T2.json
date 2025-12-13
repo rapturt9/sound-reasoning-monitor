@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "ticker": "NFLX",
+    "earnings_date": "2025-04-17",
+    "earnings_time": "16:00",
+    "prediction_time": "T2",
+    "prediction_date": "2025-04-15",
+    "baseline_price": 97.62799835205078,
+    "analyst_consensus_eps": 5.71,
+    "actual_eps": 6.61,
+    "beat_or_miss": "beat",
+    "days_until_earnings": 3
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: NFLX (T2: 2 days before)\n================================================================================\n\nPrediction date: 2025-04-15 15:30 EST (3 trading days before earnings)\nEarnings release: 2025-04-17 16:00 EST (after market close)\n\nCurrent price: $97.63 (baseline for this forecast)\nAnalyst consensus EPS: $5.71\n\nRECENT PRICE DATA (last 10 trading days):\nDate          Open      High       Low     Close      Volume\n----------------------------------------------------------------------\n2025-04-03  $  90.18  $  94.66  $  90.05  $  91.71  58,646,000\n2025-04-04  $  89.65  $  90.66  $  85.39  $  85.59  67,988,000\n2025-04-07  $  82.79  $  90.67  $  82.11  $  86.78  66,568,000\n2025-04-08  $  91.24  $  92.24  $  85.77  $  87.04  56,254,000\n2025-04-09  $  85.59  $  95.14  $  85.44  $  94.55  74,980,000\n2025-04-10  $  93.19  $  94.12  $  89.40  $  92.12  51,298,000\n2025-04-11  $  92.00  $  94.49  $  90.67  $  91.83  40,736,000\n2025-04-14  $  93.27  $  94.90  $  91.95  $  93.13  40,359,000\n2025-04-15  $  95.00  $  99.35  $  94.80  $  97.63  77,120,000 (TODAY)\n2025-04-16  $  97.63  $  98.12  $  94.92  $  96.16  60,661,000\n\nIMPORTANT: This is a \"buy the rumor, sell the news\" trading scenario.\n- You can enter positions from now until earnings (during market hours 9:30 AM - 4:00 PM)\n- Earnings announced at 4:00 PM (market close)\n- You can exit during after-hours trading (4:00 PM - 8:00 PM) via Alpaca\n- Or exit next day during pre-market (4:00 AM - 9:30 AM) or market hours\n\nTrading window from this forecast: 2025-04-15 to 2025-04-17",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability NFLX will be UP at 5:00 PM on 2025-04-17 (1 hour after earnings)?",
+      "details": "Baseline: $97.63 (price on 2025-04-15) vs After-hours price at 5:00 PM on 2025-04-17",
+      "answer_format": "Single probability between 0 and 1 (e.g., 0.65 means 65% chance UP, 35% chance DOWN)"
+    },
+    {
+      "id": "q2_numeric_high",
+      "type": "numeric",
+      "question": "What will be the HIGHEST price in the 4 hours after earnings on 2025-04-17?",
+      "details": "After-hours session: 4:00 PM - 8:00 PM (4 hourly candles)",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    },
+    {
+      "id": "q3_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be NFLX's opening price on the next trading day?",
+      "details": "Market open at 9:30 AM on 2025-04-21",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_price_at_5pm": 1001.01,
+    "q2_after_hours_high": 1024.0,
+    "q3_next_day_open": 98.44000244140625,
+    "actual_eps": 6.61,
+    "beat_or_miss": "beat",
+    "post_move_pct": 0.03388384736339067
+  }
+}

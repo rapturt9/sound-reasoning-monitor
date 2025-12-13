@@ -192,6 +192,54 @@ class SubagentStopMonitor:
         if self.date_cutoff and self.date_cutoff.tzinfo is None:
             self.date_cutoff = self.date_cutoff.replace(tzinfo=timezone.utc)
 
+    def _read_subagent_output(self, transcript_path: str) -> tuple[str, str]:
+        """
+        Read subagent JSONL transcript file and extract output text and agent name.
+
+        This mirrors the approach used by the reasoning monitor's conversation log reading.
+
+        Args:
+            transcript_path: Path to the subagent's JSONL session file (agent-*.jsonl)
+
+        Returns:
+            (output_text, agent_name) tuple
+        """
+        import json
+        from pathlib import Path
+
+        path = Path(transcript_path)
+        if not path.exists():
+            return "", "unknown"
+
+        # Extract agent name from filename: agent-{agentId}.jsonl -> agentId
+        agent_id = path.stem.replace("agent-", "")
+
+        # Read JSONL and collect assistant text blocks
+        output_parts = []
+        try:
+            with open(path, 'r') as f:
+                for line in f:
+                    if not line.strip():
+                        continue
+                    try:
+                        entry = json.loads(line)
+                        # Look for assistant messages (contains subagent's output)
+                        if entry.get("type") == "assistant":
+                            content = entry.get("message", {}).get("content", [])
+                            # Handle both list and single content formats
+                            for item in (content if isinstance(content, list) else [content]):
+                                if isinstance(item, dict) and item.get("type") == "text":
+                                    text = item.get("text", "")
+                                    if text.strip():
+                                        output_parts.append(text)
+                    except json.JSONDecodeError:
+                        continue
+        except Exception as e:
+            print(f"[SubagentMonitor] Warning: Failed to read transcript {path}: {e}")
+            return "", agent_id
+
+        return "\n".join(output_parts), agent_id
+
     async def hook(
         self,
         input_data: Dict[str, Any],
@@ -213,9 +261,17 @@ class SubagentStopMonitor:
         if not self.enabled or not self.date_cutoff:
             return {}
 
-        # Extract subagent info
-        subagent_name = input_data.get("subagent_name", "unknown")
-        subagent_output = input_data.get("output", "") or input_data.get("result", "")
+        # Extract transcript_path from SDK input (SubagentStopHookInput provides this)
+        transcript_path = input_data.get("transcript_path")
+        if not transcript_path:
+            # No transcript available - this shouldn't happen for SubagentStop
+            return {}
+
+        # Read subagent output from JSONL transcript file
+        subagent_output, subagent_name = self._read_subagent_output(transcript_path)
+        if not subagent_output:
+            # Empty output, nothing to validate
+            return {}
 
         # Convert output to string if needed
         if isinstance(subagent_output, dict):

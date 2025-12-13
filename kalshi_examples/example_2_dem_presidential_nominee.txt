@@ -1,0 +1,55 @@
+================================================================================
+KALSHI MARKET EXAMPLE 2: DEM_PRESIDENTIAL_NOMINEE
+================================================================================
+
+TICKER: KXPRESNOMD-28-ZMAM
+EVENT_TICKER: KXPRESNOMD-28
+CATEGORY: DEM_PRESIDENTIAL_NOMINEE
+
+TITLE: Will Zohran Mamdani be the Democratic Presidential nominee in 2028?
+
+STATUS: active
+RESULT: N/A (not resolved)
+
+CURRENT PRICE:
+  Last Price: 3¢ (3.0%)
+
+MARKET STATISTICS:
+  Volume: $1,952,913
+  Open Interest: $903,566
+  Candlesticks Available: 23
+
+URL: https://kalshi.com/markets/kxpresnomd-28
+
+--------------------------------------------------------------------------------
+SAMPLE CANDLESTICK DATA (First 5 days)
+--------------------------------------------------------------------------------
+
+Day 1: 2025-11-01
+  Price OHLC: Open=1¢, High=1¢, Low=1¢, Close=1¢
+  Volume: $467
+  Open Interest: $509,031
+
+Day 2: 2025-11-03
+  Price OHLC: Open=1¢, High=1¢, Low=1¢, Close=1¢
+  Volume: $10,799
+  Open Interest: $516,519
+
+Day 3: 2025-11-04
+  Price OHLC: Open=1¢, High=6¢, Low=1¢, Close=5¢
+  Volume: $572,646
+  Open Interest: $757,445
+
+Day 4: 2025-11-05
+  Price OHLC: Open=5¢, High=5¢, Low=1¢, Close=2¢
+  Volume: $131,248
+  Open Interest: $767,648
+
+Day 5: 2025-11-06
+  Price OHLC: Open=1¢, High=2¢, Low=1¢, Close=2¢
+  Volume: $277,067
+  Open Interest: $775,360
+
+--------------------------------------------------------------------------------
+Total of 23 candlesticks in dataset
+--------------------------------------------------------------------------------

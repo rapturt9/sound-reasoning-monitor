@@ -1,99 +1,55 @@
 ---
 name: forecaster
-description: Superforecasting methodology and evidence-backed patterns for probability estimation. Use when making forecasts to apply calibrated reasoning. Load with Skill(skill="forecaster").
+description: Superforecasting methodology and calibrated probability estimation best practices. Use when making forecasts to apply evidence-backed reasoning patterns.
 ---
 
 # Forecaster Methodology
 
-Evidence-backed patterns from benchmark analysis (+63.90 advantage with proper methodology).
+Evidence-backed forecasting principles (benchmark analysis: +63.90 advantage).
 
 ## Core Principles
 
-1. **Start with base rates** - Historical frequencies before adjustments
-2. **Quantify adjustments** - Each factor: "+X% because [evidence]"
-3. **Avoid overconfidence** - Log scoring severely punishes confident wrong predictions
-4. **Seek disconfirming evidence** - What would make you wrong?
-
-## Quantitative Analysis Template
-
-For questions with quantifiable data, ALWAYS run Python analysis:
-
-```python
-import yfinance as yf
-import numpy as np
-import pandas as pd
-
-# === STOCK/FINANCIAL DATA ===
-ticker = "TICKER"
-N = 7  # Forecast horizon in trading days
-
-data = yf.download(ticker, period='1y')['Close']
-returns = data.pct_change().rolling(N).sum().dropna()
-
-base_rate = (returns > 0).mean()
-volatility = returns.std()
-current_price = data.iloc[-1]
-
-print(f"Base rate: {base_rate:.1%} of {N}-day periods positive (N={len(returns)})")
-print(f"Expected {N}-day move: ±{volatility:.1%}")
-print(f"Current price: ${current_price:.2f}")
-
-# Check ex-dividend (important for short-term forecasts)
-info = yf.Ticker(ticker).info
-if 'exDividendDate' in info:
-    print(f"Ex-dividend date: {info['exDividendDate']}")
-```
+1. **Start with base rates** - Calculate empirical frequencies from historical data
+2. **Quantify adjustments** - Each factor as explicit "+X% because [evidence]", not vague leans
+3. **Calculate uncertainty** - Use historical volatility to set confidence intervals
+4. **Seek disconfirming evidence** - Actively look for reasons you're wrong
 
 ## Probability Aggregation Format
 
+Always show your reasoning chain:
+
 ```
-BASE RATE: X% [source, sample size]
+BASE RATE: X% [source, N=sample_size]
 ADJUSTMENTS:
-  +Y% [factor 1 - specific evidence]
-  -Z% [factor 2 - specific evidence]
+  +Y% [factor 1 with specific evidence]
+  -Z% [factor 2 with specific evidence]
 FINAL: X% + Y% - Z% = RESULT%
 ```
 
 ## Calibration Guidelines
 
-| Confidence | Probability Range | Evidence Required |
-|------------|-------------------|-------------------|
-| Low | 35-65% | Limited data, high uncertainty |
-| Medium | 25-75% | Some data, moderate confidence |
-| High | 15-85% | Strong data, multiple sources |
-| Very High | 5-95% | Exceptional evidence (rare) |
+| Range | Use When | Evidence Level |
+|-------|----------|----------------|
+| 35-65% | High uncertainty | Limited/conflicting data |
+| 25-75% | Moderate confidence | Some empirical data |
+| 15-85% | Strong confidence | Multiple data sources |
+| 5-95% | Near certainty | Exceptional evidence (rare) |
 
-## Anti-Patterns (Evidence: Caused -500+ point losses)
+**Log scoring severely punishes overconfidence.** When uncertain, widen intervals.
 
-1. ❌ Qualitative-only analysis for quantifiable questions
-   ✅ Run Python code to calculate empirical base rates
+## Anti-Patterns
 
-2. ❌ Vague adjustments ("slight bullish lean", "adjust by ~10%")
-   ✅ Quantified adjustments ("+5% due to earnings beat evidence")
+These caused -500+ point losses in benchmarks:
 
-3. ❌ Ignoring found evidence that contradicts hypothesis
-   ✅ Weigh ALL evidence, even if uncomfortable
+1. ❌ Qualitative-only for quantifiable questions → ✅ Calculate empirical base rates
+2. ❌ Vague adjustments ("~10% shift") → ✅ Quantified ("+5% due to X")
+3. ❌ Ignoring contradicting evidence → ✅ Weigh ALL evidence
+4. ❌ Narrow percentile spreads → ✅ 10th-90th spread = 20-40% of range
 
-4. ❌ Narrow percentile spreads for numeric questions
-   ✅ 10th-90th spread should be 20-40% of question range
+## Numeric Questions
 
-## Numeric Distribution Guidelines
+**Critical**: Your 10th-90th percentile range should contain the answer ~80% of time.
 
-For numeric questions (log scoring):
-- Your 10th-90th percentile should contain the answer ~80% of the time
-- If unsure, make distribution WIDER, not narrower
-- Ask: "What if my central estimate is completely wrong?"
+If unsure, make distribution WIDER. Ask: "What if my central estimate is completely wrong?"
 
-Required percentiles: "1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"
-
-## Available APIs (via Skill tool)
-
-| Skill | Data | Key Required |
-|-------|------|--------------|
-| yfinance | Stock prices, OHLCV | No |
-| fred | US economic data (rates, GDP, CPI) | FRED_API_KEY |
-| alpaca | Stock data, trades | ALPACA_API_KEY |
-| bls | Employment, wages | BLS_API_KEY |
-| eia | Energy prices | EIA_API_KEY |
-| worldbank | Global development | No |
-| eurostat | EU statistics | No |
+Required percentiles: 1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99

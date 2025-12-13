@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "ticker": "NET",
+    "company_name": "Cloudflare, Inc.",
+    "earnings_date": "2025-10-30",
+    "earnings_time": "16:00",
+    "prediction_time": "T3",
+    "prediction_date": "2025-10-24",
+    "baseline_price": 217.85000610351562,
+    "analyst_consensus_eps": 1.17657,
+    "data_source": "yfinance"
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: NET (T3: 3 days before)\n================================================================================\n\nCompany: Cloudflare, Inc.\nTicker: NET\nEarnings release: 2025-10-30 16:00 ET\nPrediction date: 2025-10-24\nTime until earnings: 3 trading days\n\nCurrent baseline price: $217.85 (2025-10-24)\nAnalyst consensus EPS: $1.18\n\nRECENT PRICE DATA (last 10 trading days):\n--------------------------------------------------------------------------------\nDate               Open       High        Low      Close          Volume\n--------------------------------------------------------------------------------\n2025-10-16   $   218.78 $   221.46 $   209.14 $   211.40       2,588,400\n2025-10-17   $   208.23 $   210.08 $   203.51 $   210.01       3,070,700\n2025-10-20   $   212.41 $   213.45 $   208.80 $   213.04       2,008,000\n2025-10-21   $   213.20 $   213.73 $   208.17 $   212.98       1,395,400\n2025-10-22   $   211.92 $   213.83 $   206.29 $   210.73       1,684,700\n2025-10-23   $   210.73 $   217.29 $   210.01 $   217.16       2,108,000\n2025-10-24   $   220.10 $   222.13 $   217.76 $   217.85       1,357,700\n2025-10-27   $   222.44 $   225.44 $   219.29 $   225.11       2,085,900\n2025-10-28   $   226.25 $   228.20 $   223.75 $   223.99       1,864,300\n2025-10-29   $   224.65 $   227.93 $   223.01 $   227.38       2,253,200\n",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability NET will be UP at next-day open (vs $217.85 baseline)?",
+      "details": "Compare next trading day's opening price on the day after earnings to baseline price of $217.85",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be NET's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings announcement",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_baseline_price": 217.85000610351562,
+    "q1_next_day_open": 236.5,
+    "q2_next_day_open": 236.5
+  }
+}

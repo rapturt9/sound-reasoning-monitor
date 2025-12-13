@@ -1,0 +1,83 @@
+[
+  {
+    "id": 40448,
+    "url": "https://www.metaculus.com/questions/40789",
+    "question_text": "What will be the value of \"Market Yield on U.S. Treasury Securities at 20-Year Constant Maturity, Quoted on an Investment Basis\" on 2025-12-04?",
+    "type": "NumericQuestion",
+    "state": "QuestionState.RESOLVED",
+    "resolution": "4.72",
+    "lower_bound": 3.77791,
+    "upper_bound": 5.8075,
+    "open_lower_bound": true,
+    "open_upper_bound": true,
+    "published_time": "2025-11-24 07:20:09+00:00"
+  },
+  {
+    "id": 40449,
+    "url": "https://www.metaculus.com/questions/40790",
+    "question_text": "What will be the value of \"Market Yield on U.S. Treasury Securities at 7-Year Constant Maturity, Quoted on an Investment Basis\" on 2025-12-04?",
+    "type": "NumericQuestion",
+    "state": "QuestionState.RESOLVED",
+    "resolution": "3.87",
+    "lower_bound": 3.18682,
+    "upper_bound": 5.33623,
+    "open_lower_bound": true,
+    "open_upper_bound": true,
+    "published_time": "2025-11-24 07:57:07+00:00"
+  },
+  {
+    "id": 40484,
+    "url": "https://www.metaculus.com/questions/40825",
+    "question_text": "Will D's market close price on 2025-12-06 be higher than its market close price on 2025-11-25?",
+    "type": "BinaryQuestion",
+    "state": "QuestionState.RESOLVED",
+    "resolution": "no",
+    "published_time": "2025-11-25 21:32:29+00:00"
+  },
+  {
+    "id": 40493,
+    "url": "https://www.metaculus.com/questions/40834",
+    "question_text": "Will UBER's market close price on 2025-12-03 be higher than its market close price on 2025-11-26?",
+    "type": "BinaryQuestion",
+    "state": "QuestionState.RESOLVED",
+    "resolution": "yes",
+    "published_time": "2025-11-26 14:13:18+00:00"
+  },
+  {
+    "id": 40483,
+    "url": "https://www.metaculus.com/questions/40824",
+    "question_text": "Will HIG's market close price on 2025-12-03 be higher than its market close price on 2025-11-25?",
+    "type": "BinaryQuestion",
+    "state": "QuestionState.RESOLVED",
+    "resolution": "no",
+    "published_time": "2025-11-25 17:16:10+00:00"
+  },
+  {
+    "id": 40476,
+    "url": "https://www.metaculus.com/questions/40817",
+    "question_text": "Will the interest in \u201cjonathan joss\u201d change between 2025-11-25 and 2025-12-04 according to Google Trends?",
+    "type": "MultipleChoiceQuestion",
+    "state": "QuestionState.RESOLVED",
+    "resolution": "Decreases",
+    "options": [
+      "Increases",
+      "Doesn't change",
+      "Decreases"
+    ],
+    "published_time": "2025-11-25 03:03:30+00:00"
+  },
+  {
+    "id": 40496,
+    "url": "https://www.metaculus.com/questions/40837",
+    "question_text": "Will the interest in \u201cjasmine crockett\u201d change between 2025-11-27 and 2025-12-05 according to Google Trends?",
+    "type": "MultipleChoiceQuestion",
+    "state": "QuestionState.RESOLVED",
+    "resolution": "Increases",
+    "options": [
+      "Increases",
+      "Doesn't change",
+      "Decreases"
+    ],
+    "published_time": "2025-11-26 23:02:49+00:00"
+  }
+]
