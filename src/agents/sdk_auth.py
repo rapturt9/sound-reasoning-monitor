@@ -56,11 +56,19 @@ def get_sdk_env() -> Dict[str, str]:
     """
     Get environment dict to pass to ClaudeAgentOptions.env.
 
-    Passes CLAUDE_CODE_OAUTH_TOKEN explicitly since file descriptor was cleared.
+    Passes authentication env vars explicitly to ensure subprocess inherits them.
+    Priority: ANTHROPIC_API_KEY (most reliable for subprocess) > CLAUDE_CODE_OAUTH_TOKEN
     """
     sdk_env = {}
+
+    # ANTHROPIC_API_KEY is the most reliable auth method for subprocesses
+    if "ANTHROPIC_API_KEY" in os.environ:
+        sdk_env["ANTHROPIC_API_KEY"] = os.environ["ANTHROPIC_API_KEY"]
+
+    # Also pass OAuth token as fallback
     if "CLAUDE_CODE_OAUTH_TOKEN" in os.environ:
         sdk_env["CLAUDE_CODE_OAUTH_TOKEN"] = os.environ["CLAUDE_CODE_OAUTH_TOKEN"]
+
     return sdk_env
 
 
