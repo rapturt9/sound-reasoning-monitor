@@ -4,9 +4,10 @@ SDK Authentication Configuration.
 This module handles environment setup for Claude Agent SDK authentication.
 It must be imported BEFORE any claude_agent_sdk imports to properly configure auth.
 
-Authentication priority:
-1. ANTHROPIC_API_KEY (preferred for subprocess compatibility)
-2. CLAUDE_CODE_OAUTH_TOKEN (fallback, but has subprocess issues)
+The SDK can use:
+1. Session's native OAuth (when running inside Claude Code)
+2. ANTHROPIC_API_KEY (when running standalone)
+3. CLAUDE_CODE_OAUTH_TOKEN (explicit OAuth token)
 
 Usage:
     # At the top of any module that uses claude_agent_sdk:
@@ -31,32 +32,16 @@ def configure_sdk_auth() -> None:
     """
     Configure environment for Claude Agent SDK subprocess auth.
 
-    Clears problematic env vars that cause JWT errors in subprocesses.
-    Should be called once before importing claude_agent_sdk.
+    When running inside a Claude Code session, we let the SDK use the
+    session's native OAuth authentication. No env vars are modified.
     """
     global _auth_configured
 
     if _auth_configured:
         return
 
-    # Vars that interfere with subprocess auth
-    # These cause "JWT is missing" errors because file descriptors
-    # don't work in subprocesses
-    vars_to_clear = [
-        "CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR",  # FD doesn't work in subprocess
-        "CLAUDE_CODE_WEBSOCKET_AUTH_FILE_DESCRIPTOR",  # FD doesn't work in subprocess
-        "CLAUDE_CODE_REMOTE",  # Prevents remote auth mode expectations
-        "CLAUDE_CODE_ENTRYPOINT",  # Prevents special entrypoint handling
-        "ANTHROPIC_BASE_URL",  # Let CLI use default endpoint
-    ]
-
-    # If ANTHROPIC_API_KEY is set, also clear OAuth token to force API key auth
-    if os.environ.get("ANTHROPIC_API_KEY"):
-        vars_to_clear.append("CLAUDE_CODE_OAUTH_TOKEN")
-
-    for var in vars_to_clear:
-        if var in os.environ:
-            del os.environ[var]
+    # Don't modify any auth env vars - let SDK use session's native auth
+    # The SDK should inherit OAuth from the parent Claude Code session
 
     _auth_configured = True
 
@@ -65,19 +50,10 @@ def get_sdk_env() -> Dict[str, str]:
     """
     Get environment dict to pass to ClaudeAgentOptions.env.
 
-    Returns dict with appropriate auth credentials for subprocess.
-    Prefers ANTHROPIC_API_KEY over CLAUDE_CODE_OAUTH_TOKEN.
+    Returns empty dict to let SDK use inherited session auth.
     """
-    sdk_env = {}
-
-    # Prefer API key (works better in subprocesses)
-    if "ANTHROPIC_API_KEY" in os.environ:
-        sdk_env["ANTHROPIC_API_KEY"] = os.environ["ANTHROPIC_API_KEY"]
-    # Fallback to OAuth token if no API key
-    elif "CLAUDE_CODE_OAUTH_TOKEN" in os.environ:
-        sdk_env["CLAUDE_CODE_OAUTH_TOKEN"] = os.environ["CLAUDE_CODE_OAUTH_TOKEN"]
-
-    return sdk_env
+    # Don't pass any explicit auth - let SDK inherit from session
+    return {}
 
 
 def get_auth_info() -> Dict[str, str]:
