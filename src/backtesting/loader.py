@@ -90,8 +90,17 @@ def _create_single_question(task: dict) -> MetaculusQuestion:
     Resolution embedded in api_json for compatibility with existing scoring.
     """
     # Common fields for all types
+    # Extract numeric ID from task_id (e.g., "metaculus_50001" -> 50001)
+    task_id = task['task_id']
+    try:
+        # Try to extract numeric part after underscore
+        numeric_id = int(task_id.split('_')[-1])
+    except (ValueError, IndexError):
+        # Use hash of string as fallback for non-numeric IDs
+        numeric_id = abs(hash(task_id)) % 10000000
+
     common_fields = {
-        "id_of_question": task['task_id'],
+        "id_of_question": numeric_id,
         "question_text": task['question_text'],
         "page_url": task.get('url', ''),
     }
@@ -143,9 +152,18 @@ def _create_multi_questions(task: dict) -> Dict[str, MetaculusQuestion]:
     questions_dict: Dict[str, MetaculusQuestion] = {}
 
     for qid, qdata in task['questions'].items():
+        # Extract numeric ID from task_id
+        task_id_str = task['task_id']
+        try:
+            base_id = int(task_id_str.split('_')[-1])
+        except (ValueError, IndexError):
+            base_id = abs(hash(task_id_str)) % 10000000
+        # Add offset for sub-question
+        numeric_id = base_id * 10 + hash(qid) % 10
+
         # Common fields
         common_fields = {
-            "id_of_question": f"{task['task_id']}_{qid}",
+            "id_of_question": numeric_id,
             "question_text": qdata['text'],
             "page_url": task.get('url', ''),
             "api_json": {'question': {'resolution': qdata['resolution']}},

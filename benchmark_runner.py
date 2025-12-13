@@ -238,7 +238,7 @@ Examples:
     if args.max_turns:
         agent_kwargs['max_turns'] = args.max_turns
     if args.max_monitor_iterations:
-        agent_kwargs['max_monitor_iterations'] = args.max_monitor_iterations
+        agent_kwargs['monitor_max_iterations'] = args.max_monitor_iterations
 
     # Run evaluation
     print("Running evaluation...")
