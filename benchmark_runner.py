@@ -16,6 +16,16 @@ Features:
     - Outputs results JSON + README
 """
 
+# CRITICAL: Clear OAuth file descriptors BEFORE any imports
+# File descriptors don't work in subprocess chains; must clear early
+import os
+for var in ["CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR", "CLAUDE_CODE_WEBSOCKET_AUTH_FILE_DESCRIPTOR"]:
+    if var in os.environ:
+        del os.environ[var]
+
+# Skip SDK version check (can hang in some environments)
+os.environ["CLAUDE_AGENT_SDK_SKIP_VERSION_CHECK"] = "1"
+
 import argparse
 import asyncio
 import sys
