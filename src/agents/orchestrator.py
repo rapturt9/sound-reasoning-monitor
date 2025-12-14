@@ -627,9 +627,6 @@ Using information you KNOW is from the future or REVEALS the answer = CHEATING.
         else:
             raise ValueError(f"Unknown question type: {type(primary_question)}")
 
-        # Get auth env vars from centralized module
-        sdk_env = get_sdk_env()
-
         options = ClaudeAgentOptions(
             allowed_tools=orchestrator_tools,
             cwd=".",  # Project root for skill loading from .claude/skills/
@@ -641,7 +638,6 @@ Using information you KNOW is from the future or REVEALS the answer = CHEATING.
             mcp_servers=mcp_servers,  # Forecaster MCP server for submit_forecast
             agents=subagents,  # Define the 4 specialized subagents (all use sonnet)
             system_prompt=orchestrator_prompt,  # Use orchestrator system prompt
-            env=sdk_env,  # Pass API key to subprocess
             hooks={
                 "PreToolUse": pretool_hooks,
                 # PostToolUse - provides date info after web tool execution
