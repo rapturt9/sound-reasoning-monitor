@@ -637,6 +637,7 @@ Using information you KNOW is from the future or REVEALS the answer = CHEATING.
             permission_mode="acceptEdits",
             model=self.model if self.model != "opus" else None,  # Default to opus for orchestrator
             setting_sources=["project"],  # Load skills from .claude/skills/
+            env=get_sdk_env(),  # Pass auth env vars to subprocess
             mcp_servers=mcp_servers,  # Forecaster MCP server for submit_forecast
             agents=subagents,  # Define the 4 specialized subagents (all use sonnet)
             system_prompt=orchestrator_prompt,  # Use orchestrator system prompt
