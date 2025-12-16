@@ -14,6 +14,7 @@ Features:
     - Unified scoring across all platforms
     - Optional graph generation
     - Outputs results JSON + README
+    - Database logging for reproducibility
 """
 
 import argparse
@@ -43,6 +44,12 @@ from src.backtesting import (
     numeric_baseline_score,
     multiple_choice_baseline_score,
     clamp_prediction,
+)
+
+# Database logging
+from src.db.benchmark_logger import (
+    log_benchmark_start,
+    log_benchmark_end,
 )
 
 
@@ -238,7 +245,18 @@ Examples:
     if args.max_turns:
         agent_kwargs['max_turns'] = args.max_turns
     if args.max_monitor_iterations:
-        agent_kwargs['max_monitor_iterations'] = args.max_monitor_iterations
+        agent_kwargs['monitor_max_iterations'] = args.max_monitor_iterations
+
+    # Log benchmark start to database
+    run_id = await log_benchmark_start(
+        benchmark_file=str(args.benchmark_path),
+        model=args.model,
+        monitor_model=args.monitor,
+        max_turns=args.max_turns,
+        monitor_max_iterations=args.max_monitor_iterations,
+        question_limit=args.limit,
+        cli_command=' '.join(sys.argv),
+    )
 
     # Run evaluation
     print("Running evaluation...")
@@ -263,6 +281,18 @@ Examples:
     # Compute scores using embedded resolutions
     print("\nComputing scores...")
     results = compute_scores(results, questions)
+
+    # Log benchmark completion to database
+    await log_benchmark_end(
+        run_id=run_id,
+        num_questions=len(questions),
+        num_completed=results.num_questions,
+        num_failed=len([r for r in results.results if r.error]),
+        avg_score=results.avg_bot_score,
+        total_cost_usd=results.total_cost_usd,
+        total_duration_seconds=results.total_time_seconds,
+        output_dir=output_dir,
+    )
 
     # Generate outputs
     print("\nGenerating outputs...")

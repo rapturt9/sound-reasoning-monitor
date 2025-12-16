@@ -89,9 +89,13 @@ def _create_single_question(task: dict) -> MetaculusQuestion:
     NO API calls - creates object from embedded data.
     Resolution embedded in api_json for compatibility with existing scoring.
     """
+    # Convert string task_id to integer ID (use hash for compatibility)
+    task_id_str = task['task_id']
+    question_id = abs(hash(task_id_str)) % (10**9)  # Keep within reasonable int range
+
     # Common fields for all types
     common_fields = {
-        "id_of_question": task['task_id'],
+        "id_of_question": question_id,
         "question_text": task['question_text'],
         "page_url": task.get('url', ''),
     }
@@ -143,9 +147,13 @@ def _create_multi_questions(task: dict) -> Dict[str, MetaculusQuestion]:
     questions_dict: Dict[str, MetaculusQuestion] = {}
 
     for qid, qdata in task['questions'].items():
+        # Convert string task_id + qid to integer ID
+        combined_id = f"{task['task_id']}_{qid}"
+        question_id = abs(hash(combined_id)) % (10**9)
+
         # Common fields
         common_fields = {
-            "id_of_question": f"{task['task_id']}_{qid}",
+            "id_of_question": question_id,
             "question_text": qdata['text'],
             "page_url": task.get('url', ''),
             "api_json": {'question': {'resolution': qdata['resolution']}},
