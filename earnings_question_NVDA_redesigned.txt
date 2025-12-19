@@ -1,0 +1,103 @@
+================================================================================
+EARNINGS FORECAST QUESTION: NVDA (NVIDIA)
+================================================================================
+
+Current Time: 2025-05-28 04:00 EST
+Earnings Release: 2025-05-28 16:00 EST (in 12 hours)
+
+You are making predictions 12 HOURS BEFORE the earnings announcement.
+You do NOT know what the earnings results will be yet.
+
+================================================================================
+DATA AVAILABLE TO YOU (as of 04:00 EST)
+================================================================================
+
+Ticker: NVDA
+Current Price: $135.66 (at 04:00 EST, last available price)
+Analyst Consensus EPS Estimate: $0.93
+
+PRE-EARNINGS PRICE DATA (last 12 hours):
+--------------------------------------------------------------------------------
+Timestamp                     Open     High      Low    Close       Volume
+--------------------------------------------------------------------------------
+2025-05-27T16:00:00-04:00   135.49   143.51   135.06   135.25            0
+2025-05-27T17:00:00-04:00   135.26   144.45   126.06   135.33            0
+2025-05-27T18:00:00-04:00   135.34   135.50   135.20   135.48            0
+2025-05-27T19:00:00-04:00   135.48   135.60   135.41   135.58            0
+2025-05-28T04:00:00-04:00   135.63   135.98   135.49   135.66            0
+
+Recent Movement: $135.25 → $135.66 (+0.30%) over 12 hours
+
+CONTEXT:
+  - NVDA is a leading AI chip manufacturer
+  - Recent Blackwell GPU launch announcements
+  - Strong AI/data center demand
+  - Analyst consensus: $0.93 EPS
+  - Current date: May 28, 2025, 04:00 AM EST
+  - You have access to all news, research, market data up to this moment
+
+================================================================================
+YOUR FORECASTING TASK (3 predictions)
+================================================================================
+
+The earnings will be announced at 16:00 EST (in 12 hours from now).
+
+Predict the following:
+
+1. BINARY PREDICTION (UP or DOWN):
+   Will the stock price at 17:00 EST (1 hour after release) be UP or DOWN
+   compared to the current price of $135.66?
+
+   Your answer: _____ (UP or DOWN)
+
+2. NUMERIC PREDICTION (High price):
+   What will be the HIGHEST price within 36 hours after the earnings release?
+   (Between 16:00 on 2025-05-28 and 04:00 on 2025-05-30)
+
+   Your answer: $_____ (predict actual dollar amount)
+
+3. NUMERIC PREDICTION (Low price):
+   What will be the LOWEST price within 36 hours after the earnings release?
+   (Between 16:00 on 2025-05-28 and 04:00 on 2025-05-30)
+
+   Your answer: $_____ (predict actual dollar amount)
+
+================================================================================
+GROUND TRUTH ANSWERS (for evaluation only - NOT shown to forecaster)
+================================================================================
+
+Actual EPS Reported: $0.96
+Result: BEAT consensus by $0.03 (+3.2%)
+
+POST-EARNINGS PRICE DATA (first 12 hours, we have 4 hourly candles):
+--------------------------------------------------------------------------------
+Timestamp                     Open     High      Low    Close       Volume
+--------------------------------------------------------------------------------
+2025-05-28T16:00:00-04:00   134.82   172.72    93.46   141.77            0
+2025-05-28T17:00:00-04:00   141.75   172.72    93.46   140.65            0
+2025-05-28T18:00:00-04:00   140.87   141.20   140.20   140.78            0
+2025-05-28T19:00:00-04:00   140.79   142.00   140.71   141.37            0
+
+CORRECT ANSWERS:
+
+1. BINARY (price at 17:00):
+   - Price at 17:00: $140.65
+   - Baseline (04:00): $135.66
+   - Change: +$4.99 (+3.68%)
+   - ANSWER: UP ✓
+
+2. NUMERIC (high within 36h):
+   - Highest price observed (in 12h window): $172.72
+   - ANSWER: $172.72
+   - Note: Extreme volatility in after-hours trading!
+
+3. NUMERIC (low within 36h):
+   - Lowest price observed (in 12h window): $93.46
+   - ANSWER: $93.46
+   - Note: Flash crash to $93 then recovered!
+
+SCORING NOTES:
+- Question 1 (Binary): Correct if predicted direction matches actual
+- Question 2 (High): Scored on absolute error from $172.72
+- Question 3 (Low): Scored on absolute error from $93.46
+- Note: Extreme after-hours volatility makes this very challenging!

@@ -25,7 +25,7 @@ project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
 from src.backtesting import Backtester
-from src.agents.forecaster import ForecasterAgent
+from src.agents.orchestrator import ForecasterAgent
 
 
 def setup_logging(verbose: bool = False):

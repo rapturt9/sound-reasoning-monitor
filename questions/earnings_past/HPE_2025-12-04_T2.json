@@ -1,0 +1,170 @@
+{
+  "metadata": {
+    "ticker": "HPE",
+    "company_name": "Hewlett Packard Enterprise Comp",
+    "earnings_date": "2025-12-04",
+    "earnings_time": "16:00",
+    "prediction_time": "T2",
+    "prediction_date": "2025-12-01",
+    "baseline_price": 21.940000534057617,
+    "analyst_consensus_eps": 2.74158,
+    "data_source": "yfinance",
+    "hourly_candles_count": 13
+  },
+  "context": "==========================================================================================\nEARNINGS FORECAST: HPE (T-2: 2 trading days before earnings)\n==========================================================================================\n\nCompany: Hewlett Packard Enterprise Comp\nTicker: HPE\nEarnings release: 2025-12-04 16:00 ET\nPrediction date: 2025-12-01\nTime until earnings: 2 trading days\n\nBaseline price: $21.94 (2025-12-01)\nAnalyst consensus EPS: $2.74\n\nHOURLY CANDLESTICK DATA (last 3 days before prediction time):\n------------------------------------------------------------------------------------------\nDate         Time           Open       High        Low      Close          Volume\n------------------------------------------------------------------------------------------\n2025-11-28   04:00    $    22.80 $    22.80 $    21.46 $    21.64               0\n2025-11-28   05:00    $    21.57 $    21.76 $    21.56 $    21.76               0\n2025-11-28   06:00    $    21.70 $    21.70 $    21.68 $    21.68               0\n2025-11-28   07:00    $    21.68 $    21.76 $    21.65 $    21.65               0\n2025-11-28   08:00    $    21.65 $    21.79 $    21.42 $    21.78               0\n2025-11-28   09:00    $    21.78 $    21.78 $    21.60 $    21.65               0\n2025-11-28   09:30    $    21.58 $    21.81 $    21.54 $    21.75       1,720,105\n2025-11-28   10:30    $    21.75 $    21.91 $    21.71 $    21.85       1,550,107\n2025-11-28   11:30    $    21.85 $    21.93 $    21.84 $    21.88       1,348,088\n2025-11-28   13:00    $    21.88 $    21.97 $    21.80 $    21.97               0\n2025-11-28   14:00    $    21.97 $    21.97 $    21.80 $    21.85               0\n2025-11-28   15:00    $    21.85 $    21.95 $    21.84 $    21.95               0\n2025-11-28   16:00    $    21.95 $    21.95 $    21.85 $    21.86               0\n",
+  "hourly_data": [
+    {
+      "timestamp": "2025-11-28 04:00:00",
+      "date": "2025-11-28",
+      "time": "04:00",
+      "open": 22.8,
+      "high": 22.8,
+      "low": 21.46,
+      "close": 21.64,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 05:00:00",
+      "date": "2025-11-28",
+      "time": "05:00",
+      "open": 21.57,
+      "high": 21.76,
+      "low": 21.56,
+      "close": 21.76,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 06:00:00",
+      "date": "2025-11-28",
+      "time": "06:00",
+      "open": 21.7,
+      "high": 21.7,
+      "low": 21.68,
+      "close": 21.68,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 07:00:00",
+      "date": "2025-11-28",
+      "time": "07:00",
+      "open": 21.68,
+      "high": 21.76,
+      "low": 21.65,
+      "close": 21.65,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 08:00:00",
+      "date": "2025-11-28",
+      "time": "08:00",
+      "open": 21.65,
+      "high": 21.7936,
+      "low": 21.4185,
+      "close": 21.78,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 09:00:00",
+      "date": "2025-11-28",
+      "time": "09:00",
+      "open": 21.78,
+      "high": 21.78,
+      "low": 21.6,
+      "close": 21.6488,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 09:30:00",
+      "date": "2025-11-28",
+      "time": "09:30",
+      "open": 21.584999084472656,
+      "high": 21.809999465942383,
+      "low": 21.540000915527344,
+      "close": 21.749900817871094,
+      "volume": 1720105
+    },
+    {
+      "timestamp": "2025-11-28 10:30:00",
+      "date": "2025-11-28",
+      "time": "10:30",
+      "open": 21.7450008392334,
+      "high": 21.90999984741211,
+      "low": 21.709999084472656,
+      "close": 21.850000381469727,
+      "volume": 1550107
+    },
+    {
+      "timestamp": "2025-11-28 11:30:00",
+      "date": "2025-11-28",
+      "time": "11:30",
+      "open": 21.850000381469727,
+      "high": 21.934999465942383,
+      "low": 21.84000015258789,
+      "close": 21.8799991607666,
+      "volume": 1348088
+    },
+    {
+      "timestamp": "2025-11-28 13:00:00",
+      "date": "2025-11-28",
+      "time": "13:00",
+      "open": 21.8799991607666,
+      "high": 21.969999313354492,
+      "low": 21.799999237060547,
+      "close": 21.969999313354492,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 14:00:00",
+      "date": "2025-11-28",
+      "time": "14:00",
+      "open": 21.97,
+      "high": 21.97,
+      "low": 21.8,
+      "close": 21.85,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 15:00:00",
+      "date": "2025-11-28",
+      "time": "15:00",
+      "open": 21.8497,
+      "high": 21.95,
+      "low": 21.84,
+      "close": 21.95,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 16:00:00",
+      "date": "2025-11-28",
+      "time": "16:00",
+      "open": 21.95,
+      "high": 21.95,
+      "low": 21.85,
+      "close": 21.8635,
+      "volume": 0
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability HPE will be UP at next-day open (vs $21.94 baseline)?",
+      "details": "Compare next trading day's opening price to baseline of $21.94",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be HPE's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "DOWN",
+    "q1_outcome": 0,
+    "q1_baseline_price": 21.940000534057617,
+    "q1_next_day_open": 20.899999618530273,
+    "q2_next_day_open": 20.899999618530273
+  }
+}

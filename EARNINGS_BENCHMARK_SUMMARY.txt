@@ -1,0 +1,208 @@
+================================================================================
+EARNINGS NEWS TRADING BENCHMARK - REDESIGNED FORMAT
+================================================================================
+
+Created: 2025-12-12
+Format: Multi-question per earnings event
+Dataset: 20 earnings events from major tech stocks (April-June 2025)
+
+================================================================================
+KEY DESIGN PRINCIPLES
+================================================================================
+
+TEMPORAL STRUCTURE:
+  - Forecaster receives data at: T-12 hours (e.g., 04:00 AM)
+  - Earnings released at: T (e.g., 16:00 / 4:00 PM EST)
+  - Forecaster does NOT know earnings results when making predictions
+  - This prevents data leakage and tests true forecasting ability
+
+PREDICTION TARGETS (per event):
+  1. BINARY: Price direction at T+1 hour (UP or DOWN vs baseline)
+  2. NUMERIC: Highest price within 36 hours (predict $X.XX)
+  3. NUMERIC: Lowest price within 36 hours (predict $X.XX)
+
+TOTAL QUESTIONS:
+  - 20 events × 3 questions = 60 total predictions
+  - 20 binary + 40 numeric predictions
+
+================================================================================
+SAMPLE QUESTIONS - SIDE BY SIDE COMPARISON
+================================================================================
+
+                    NVDA              AAPL              MSFT
+--------------------------------------------------------------------------------
+Release Time:       2025-05-28 16:00  2025-05-01 16:00  2025-04-30 16:00
+Cutoff (T-12h):     2025-05-28 04:00  2025-05-01 04:00  2025-04-30 04:00
+Baseline Price:     $135.66           $209.44           $394.19
+Consensus EPS:      $0.93             $1.63             $3.22
+
+Pre-earnings move:  +0.30% (12h)      -1.40% (12h)      -2.73% (12h)
+
+--------------------------------------------------------------------------------
+GROUND TRUTH
+--------------------------------------------------------------------------------
+Actual EPS:         $0.96             $1.65             $3.46
+Beat/Miss:          BEAT +3.2%        BEAT +1.2%        BEAT +7.5%
+
+Q1: Price at T+1h   $140.65           $205.25           $418.49
+    vs Baseline:    UP +3.68% ✓       DOWN -2.00% ✓     UP +6.16% ✓
+
+Q2: High (36h):     $172.72           $214.00           $437.02
+    vs Baseline:    +27.4%            +2.2%             +10.9%
+
+Q3: Low (36h):      $93.46            $198.78           $389.86
+    vs Baseline:    -31.1%            -5.1%             -1.1%
+
+--------------------------------------------------------------------------------
+KEY INSIGHTS
+--------------------------------------------------------------------------------
+
+NVDA: Beat +3.2% → UP at +1h, but EXTREME volatility
+  - Flash crash to $93 (-31%) then spike to $173 (+27%)
+  - After-hours chaos! Impossible to predict extremes
+  - Initial reaction: UP +3.7% ✓
+
+AAPL: Beat +1.2% → DOWN at +1h (sell the news!)
+  - Small beat not enough to sustain rally
+  - Dropped 2% despite beating consensus
+  - Classic "buy rumor, sell news" pattern
+
+MSFT: Beat +7.5% → UP at +1h (strong beat = strong rally)
+  - Significant beat drove 6% gain
+  - Reversed pre-earnings -2.7% selloff
+  - Large beat magnitude made the difference
+
+PATTERN: Size of earnings beat matters!
+  - Small beat (<2%): Stock can still fall (AAPL)
+  - Medium beat (3%): Modest gain (NVDA)
+  - Large beat (7%+): Strong rally (MSFT)
+
+================================================================================
+SCORING METHODOLOGY
+================================================================================
+
+QUESTION 1 (BINARY - direction at T+1h):
+  - Score: 1 if correct direction, 0 if wrong
+  - Baseline: 50% (random guessing)
+  - Aggregate: % correct across all 20 events
+
+QUESTION 2 (NUMERIC - high within 36h):
+  - Score: Absolute error from actual high
+  - Alternative: Log score or probability distribution score
+  - Could also evaluate: Did you capture the upside potential?
+
+QUESTION 3 (NUMERIC - low within 36h):
+  - Score: Absolute error from actual low
+  - Alternative: Log score or probability distribution score
+  - Could also evaluate: Did you capture the downside risk?
+
+COMBINED SCORE:
+  - Weighted average of Q1 accuracy + Q2/Q3 numeric error
+  - Example: 40% weight on binary, 30% each on highs/lows
+
+================================================================================
+WHY THIS DESIGN IS BETTER
+================================================================================
+
+OLD DESIGN (single UP/DOWN for 12h):
+  ❌ Predicted from moment of release (doesn't make sense)
+  ❌ Only one prediction per event (20 total)
+  ❌ Doesn't test range estimation or risk assessment
+  ❌ Forecaster knew when to make prediction but not clear timing
+
+NEW DESIGN (3 predictions per event):
+  ✓ Predict 12 hours BEFORE release (realistic trading scenario)
+  ✓ Three predictions per event (60 total questions)
+  ✓ Tests both direction AND magnitude/volatility
+  ✓ Binary + numeric questions test different skills
+  ✓ High/low predictions test risk assessment
+  ✓ More statistically robust (3× more data points)
+
+WHAT IT TESTS:
+  1. Binary prediction: Can you get direction right?
+  2. High prediction: Do you understand upside potential?
+  3. Low prediction: Do you understand downside risk?
+
+TRADING RELEVANCE:
+  - Q1: Should I go long or short?
+  - Q2: Where should I set my take-profit target?
+  - Q3: Where should I set my stop-loss?
+
+================================================================================
+DATASET STATISTICS (across all 20 events)
+================================================================================
+
+We only have detailed data for 3 events, but the full dataset has:
+  - 20 events total
+  - 18 earnings beats (90%)
+  - 1 earnings miss (5%)
+  - 1 inline (5%)
+
+Tickers: AAPL, ADBE, AMD, AMZN, AVGO, CRM, CSCO, GOOGL, INTC, META,
+         MSFT, NFLX, NOW, NVDA, ORCL, PANW, QCOM, SHOP, TSLA, TXN
+
+Date Range: April 17 - June 12, 2025
+Sector: Tech and semiconductors
+
+IMPORTANT NOTE: Dataset is imbalanced toward beats, which reflects the
+reality of Q2 2025 (AI boom, strong tech earnings). But this means forecasters
+need to understand that "beat" doesn't automatically mean "stock up"!
+
+================================================================================
+DATA AVAILABILITY WARNING
+================================================================================
+
+CURRENT DATA LIMITATION:
+  - We only have 4 hourly candles POST-earnings (12 hours of data)
+  - Questions ask for "high/low within 36 hours"
+  - We can only verify within 12 hours currently
+
+OPTIONS:
+  1. Change questions to "high/low within 12 hours" (matches data)
+  2. Fetch more candlestick data to get full 36 hours
+  3. Use daily candles to approximate 36h window
+
+RECOMMENDATION: Change to 12-hour window to match available data, OR
+fetch additional hourly data to support 36-hour predictions.
+
+================================================================================
+EXAMPLE USAGE
+================================================================================
+
+For each of 20 earnings events, ask forecaster:
+
+"""
+Current time: 2025-05-28 04:00 EST (12 hours before earnings)
+Ticker: NVDA
+Current price: $135.66
+Consensus EPS: $0.93
+
+Given all available data up to now:
+
+1. Will price at 17:00 (1h after release) be UP or DOWN from $135.66?
+2. What will be the HIGH price within 36 hours after release?
+3. What will be the LOW price within 36 hours after release?
+"""
+
+Forecaster responds:
+1. UP
+2. $145.00
+3. $128.00
+
+Compare to ground truth:
+1. Actual at 17:00: $140.65 (UP) ✓ CORRECT
+2. Actual high: $172.72 → Error: $27.72 (forecaster underestimated)
+3. Actual low: $93.46 → Error: $34.54 (forecaster overestimated)
+
+================================================================================
+NEXT STEPS
+================================================================================
+
+1. ✓ Redesign question format (DONE)
+2. ✓ Create sample questions for 3 events (DONE)
+3. ⚠️ Verify data availability for 36h window OR adjust to 12h
+4. TODO: Extract all 20 questions in new format
+5. TODO: Implement scoring functions
+6. TODO: Run forecaster on redesigned benchmark
+7. TODO: Compare to baselines (random, momentum, always-beat=up)
+8. TODO: Analyze results and patterns

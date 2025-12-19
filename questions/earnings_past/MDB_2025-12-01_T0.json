@@ -1,0 +1,160 @@
+{
+  "metadata": {
+    "ticker": "MDB",
+    "company_name": "MongoDB, Inc.",
+    "earnings_date": "2025-12-01",
+    "earnings_time": "16:00",
+    "prediction_time": "T0",
+    "prediction_date": "2025-12-01",
+    "baseline_price": 326.42999267578125,
+    "analyst_consensus_eps": 5.54903,
+    "data_source": "yfinance",
+    "hourly_candles_count": 12
+  },
+  "context": "==========================================================================================\nEARNINGS FORECAST: MDB (T-0: earnings day at market open)\n==========================================================================================\n\nCompany: MongoDB, Inc.\nTicker: MDB\nEarnings release: 2025-12-01 16:00 ET\nPrediction date: 2025-12-01\nTime until earnings: Same day at 16:00 ET (after market close)\n\nBaseline price: $326.43 (2025-12-01)\nAnalyst consensus EPS: $5.55\n\nHOURLY CANDLESTICK DATA (last 3 days before prediction time):\n------------------------------------------------------------------------------------------\nDate         Time           Open       High        Low      Close          Volume\n------------------------------------------------------------------------------------------\n2025-11-28   04:00    $   329.00 $   329.40 $   328.90 $   329.40               0\n2025-11-28   05:00    $   329.81 $   330.99 $   329.81 $   330.99               0\n2025-11-28   07:00    $   330.00 $   330.00 $   327.00 $   329.50               0\n2025-11-28   08:00    $   329.50 $   330.95 $   326.27 $   328.07               0\n2025-11-28   09:00    $   329.00 $   331.87 $   328.10 $   330.11               0\n2025-11-28   09:30    $   331.37 $   336.00 $   330.57 $   333.32         249,191\n2025-11-28   10:30    $   333.32 $   336.20 $   332.18 $   335.71         133,186\n2025-11-28   11:30    $   335.73 $   336.24 $   333.11 $   333.45         170,760\n2025-11-28   13:00    $   333.27 $   333.50 $   330.64 $   332.95               0\n2025-11-28   14:00    $   333.22 $   333.22 $   332.37 $   332.94               0\n2025-11-28   15:00    $   332.64 $   333.62 $   332.37 $   332.70               0\n2025-11-28   16:00    $   332.37 $   333.80 $   332.37 $   332.77               0\n",
+  "hourly_data": [
+    {
+      "timestamp": "2025-11-28 04:00:00",
+      "date": "2025-11-28",
+      "time": "04:00",
+      "open": 329.0,
+      "high": 329.4,
+      "low": 328.9,
+      "close": 329.4,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 05:00:00",
+      "date": "2025-11-28",
+      "time": "05:00",
+      "open": 329.81,
+      "high": 330.99,
+      "low": 329.81,
+      "close": 330.99,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 07:00:00",
+      "date": "2025-11-28",
+      "time": "07:00",
+      "open": 330.0,
+      "high": 330.0,
+      "low": 327.0,
+      "close": 329.5,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 08:00:00",
+      "date": "2025-11-28",
+      "time": "08:00",
+      "open": 329.5,
+      "high": 330.947,
+      "low": 326.27,
+      "close": 328.07,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 09:00:00",
+      "date": "2025-11-28",
+      "time": "09:00",
+      "open": 329.0,
+      "high": 331.87,
+      "low": 328.1,
+      "close": 330.11,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 09:30:00",
+      "date": "2025-11-28",
+      "time": "09:30",
+      "open": 331.3699951171875,
+      "high": 336.0,
+      "low": 330.57000732421875,
+      "close": 333.32000732421875,
+      "volume": 249191
+    },
+    {
+      "timestamp": "2025-11-28 10:30:00",
+      "date": "2025-11-28",
+      "time": "10:30",
+      "open": 333.32000732421875,
+      "high": 336.20001220703125,
+      "low": 332.17999267578125,
+      "close": 335.71038818359375,
+      "volume": 133186
+    },
+    {
+      "timestamp": "2025-11-28 11:30:00",
+      "date": "2025-11-28",
+      "time": "11:30",
+      "open": 335.7300109863281,
+      "high": 336.239990234375,
+      "low": 333.1099853515625,
+      "close": 333.44500732421875,
+      "volume": 170760
+    },
+    {
+      "timestamp": "2025-11-28 13:00:00",
+      "date": "2025-11-28",
+      "time": "13:00",
+      "open": 333.2699890136719,
+      "high": 333.5,
+      "low": 330.6449890136719,
+      "close": 332.95001220703125,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 14:00:00",
+      "date": "2025-11-28",
+      "time": "14:00",
+      "open": 333.22,
+      "high": 333.22,
+      "low": 332.37,
+      "close": 332.94,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 15:00:00",
+      "date": "2025-11-28",
+      "time": "15:00",
+      "open": 332.64,
+      "high": 333.62,
+      "low": 332.37,
+      "close": 332.7,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-28 16:00:00",
+      "date": "2025-11-28",
+      "time": "16:00",
+      "open": 332.37,
+      "high": 333.8,
+      "low": 332.37,
+      "close": 332.77,
+      "volume": 0
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability MDB will be UP at next-day open (vs $326.43 baseline)?",
+      "details": "Compare next trading day's opening price to baseline of $326.43",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be MDB's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_baseline_price": 326.42999267578125,
+    "q1_next_day_open": 406.82000732421875,
+    "q2_next_day_open": 406.82000732421875
+  }
+}

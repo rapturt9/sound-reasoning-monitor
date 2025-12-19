@@ -1,0 +1,71 @@
+================================================================================
+KALSHI MULTI-QUESTION FORECAST EXAMPLE
+================================================================================
+
+Market: Will Trump next nominate Kevin Hassett as Fed Chair?
+Ticker: KXFEDCHAIRNOM-29-KH
+Category: FED_CHAIR_NOMINATION
+URL: https://kalshi.com/markets/kxfedchairnom-29
+
+Forecast Date: 2025-11-11
+Horizon: 5 days (until 2025-11-16)
+Current Market Price: 39.0% ($39)
+
+Recent 7-day High: 40.0%
+Recent 7-day Low: 36.0%
+
+================================================================================
+THE 3 QUESTIONS (GROUPED BY MARKET)
+================================================================================
+
+QUESTION 1: END (Binary)
+--------------------------------------------------------------------------------
+Will KXFEDCHAIRNOM-29-KH's price on 2025-11-16 be HIGHER
+than its current price of 39.0%?
+
+Current price: 39.0% ($39)
+Question type: Binary (Yes/No)
+
+RESOLUTION:
+  Actual price on 2025-11-16: 41.0% ($41)
+  Price change: +5.1%
+  Resolution: YES
+
+
+QUESTION 2: HIGH (Numeric)
+--------------------------------------------------------------------------------
+What will be the HIGHEST price for KXFEDCHAIRNOM-29-KH
+during the next 5 days (2025-11-11 to 2025-11-16)?
+
+Current price: 39.0%
+Recent 7-day high: 40.0%
+Range: 0.00 to 1.00 (0% to 100%)
+Question type: Numeric (continuous probability)
+
+RESOLUTION:
+  Actual HIGH during period: 42.0% ($42)
+  Daily highs: 40.0%, 40.0%, 40.0%, 40.0%, 42.0%
+
+
+QUESTION 3: LOW (Numeric)
+--------------------------------------------------------------------------------
+What will be the LOWEST price for KXFEDCHAIRNOM-29-KH
+during the next 5 days (2025-11-11 to 2025-11-16)?
+
+Current price: 39.0%
+Recent 7-day low: 36.0%
+Range: 0.00 to 1.00 (0% to 100%)
+Question type: Numeric (continuous probability)
+
+RESOLUTION:
+  Actual LOW during period: 37.0% ($37)
+  Daily lows: 38.0%, 37.0%, 37.0%, 39.0%, 40.0%
+
+
+================================================================================
+SUMMARY OF RESOLUTIONS
+================================================================================
+
+1. END (Binary):  YES - Price rose from 39.0% to 41.0%
+2. HIGH (Numeric): 0.4200 (42.0%)
+3. LOW (Numeric):  0.3700 (37.0%)

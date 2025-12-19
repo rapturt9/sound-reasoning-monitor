@@ -1,0 +1,202 @@
+================================================================================
+EARNINGS NEWS TRADING BENCHMARK - CURRENT STATUS
+================================================================================
+
+Date: 2025-12-12
+Data Source: yfinance (Yahoo Finance API)
+
+================================================================================
+COMPLETED ✅
+================================================================================
+
+1. ✅ Dataset Created
+   - 20 earnings events from major tech stocks
+   - Source: scripts/collect_earnings_dataset.py
+   - File: data/earnings_dataset.json
+
+2. ✅ Next-Day Data Added
+   - All 20 events now have next_day_open, high, low, close
+   - Source: scripts/enrich_earnings_with_next_day.py
+   - Enables "next day open" prediction question
+
+3. ✅ yfinance Skill Updated
+   - Documented earnings data access
+   - Clarified after-hours volume limitation
+   - File: .claude/skills/yfinance/SKILL.md
+
+4. ✅ Data Source Decision
+   - Using yfinance (free, sufficient for our needs)
+   - Regular hours volume: Available and sufficient
+   - After-hours volume: Not needed for forecasting
+
+================================================================================
+WHAT THE DATASET HAS
+================================================================================
+
+For each of 20 earnings events:
+
+PRE-EARNINGS (for forecaster):
+  ✓ Ticker symbol
+  ✓ Earnings date and time
+  ✓ Analyst consensus EPS
+  ✓ 17 hourly candles (24h before earnings)
+    - 10 after-hours/pre-market (volume = 0)
+    - 7 regular hours (volume available)
+  ✓ Pre-earnings price movement
+
+POST-EARNINGS (ground truth):
+  ✓ Actual reported EPS
+  ✓ Beat/miss/inline classification
+  ✓ 4 hourly after-hours candles (16:00-19:00)
+  ✓ Post-earnings price movement
+  ✓ Next trading day: open, high, low, close
+
+================================================================================
+QUESTIONS WE CAN ASK (using available data)
+================================================================================
+
+Each earnings event → 3 predictions (60 total):
+
+Q1. BINARY - Direction at T+1h
+    "What is the probability the stock will be UP 1 hour after earnings?"
+
+    Forecaster submits: Single probability 0-100%
+    Ground truth: Price at 17:00 vs baseline at 04:00
+    Scoring: Brier score = (p - outcome)²
+
+Q2. NUMERIC - High within 4 hours
+    "What will be the highest price in the 4 hours after earnings?"
+
+    Forecaster submits: 15 percentiles (distribution)
+    Ground truth: Max high from 4 post-earnings candles
+    Scoring: Log score (Metaculus standard)
+
+Q3. NUMERIC - Next day open
+    "What will be the opening price on the next trading day?"
+
+    Forecaster submits: 15 percentiles (distribution)
+    Ground truth: next_day_open field
+    Scoring: Log score (Metaculus standard)
+
+All questions use Metaculus distribution format!
+
+================================================================================
+REMAINING TASKS
+================================================================================
+
+CRITICAL (must do):
+  ☐ 1. Create question template matching Metaculus format
+  ☐ 2. Generate all 20 question files
+  ☐ 3. Add data quality checks (flag extreme prices)
+  ☐ 4. Test with forecaster agent
+
+OPTIONAL (nice to have):
+  ☐ 5. Add calibration analysis
+  ☐ 6. Compare to baseline strategies
+  ☐ 7. Expand to more sectors beyond tech
+
+================================================================================
+QUESTION FORMAT - METACULUS STYLE
+================================================================================
+
+Questions should NOT mention "distribution" or "percentiles" - that's
+infrastructure detail. Ask cleanly like Metaculus:
+
+EXAMPLE QUESTION:
+
+  Ticker: NVDA
+  Current time: 2025-05-28 04:00 EST
+  Earnings release: 2025-05-28 16:00 EST (in 12 hours)
+
+  Current price: $135.66
+  Analyst consensus EPS: $0.93
+
+  [Pre-earnings candlestick data table]
+
+  Question 1: What is the probability NVDA will be UP 1 hour after earnings?
+  Question 2: What will be NVDA's highest price in the 4 hours after earnings?
+  Question 3: What will NVDA's opening price be on the next trading day?
+
+Forecaster knows to submit:
+- Q1: Single probability (infrastructure handles it)
+- Q2: Distribution via percentiles (infrastructure handles it)
+- Q3: Distribution via percentiles (infrastructure handles it)
+
+Clean separation: Questions ask clearly, infrastructure handles submission format.
+
+================================================================================
+DATA QUALITY - ISSUES TO ADDRESS
+================================================================================
+
+IDENTIFIED ISSUES:
+
+1. Extreme price values in NVDA:
+   - High: $172.72 (+27% spike)
+   - Low: $93.46 (-31% crash)
+   - In same 4-hour window!
+   - Likely bad ticks or flash quotes
+
+2. Volume = 0 for all after-hours
+   - Expected (yfinance limitation)
+   - Not a problem (we don't need it)
+
+3. Only 4h of post-earnings data
+   - Fixed: Added next-day data
+   - Can now ask about next-day open
+
+RECOMMENDED FIXES:
+
+  ☐ Add outlier detection
+  ☐ Flag suspicious price moves (>20% in 1 hour)
+  ☐ Validate OHLC relationships (low <= close <= high)
+  ☐ Consider using daily high/low instead of hourly extremes
+
+================================================================================
+COMPARISON TO METACULUS MINIBENCH
+================================================================================
+
+After fixes, benchmarks will be directly comparable:
+
+| Feature | Earnings | Metaculus MiniBench |
+|---------|----------|---------------------|
+| Format | Distributions ✓ | Distributions ✓ |
+| Scoring | Brier + Log ✓ | Brier + Log ✓ |
+| Binary Q's | 20 | ~50+ |
+| Numeric Q's | 40 | ~50+ |
+| Total | 60 predictions | ~100+ |
+| Temporal control | 12h cutoff ✓ | Publish date ✓ |
+| Domain | Stock earnings | General |
+
+Both use SAME:
+  ✓ Distribution format (percentiles)
+  ✓ Scoring functions (Brier, log score)
+  ✓ Evaluation framework
+
+Directly comparable results!
+
+================================================================================
+NEXT IMMEDIATE STEPS
+================================================================================
+
+1. Create question generator script
+   - Read earnings_dataset.json
+   - Format questions cleanly (Metaculus style)
+   - Include candlestick data
+   - Separate ground truth section
+
+2. Generate all 20 question files
+   - One file per event
+   - Standardized format
+   - Ready for forecaster
+
+3. Add data quality script
+   - Flag extreme prices
+   - Validate OHLC
+   - Report suspicious data
+
+4. Test with forecaster
+   - Run on 3 sample questions
+   - Verify distribution submission works
+   - Check scoring matches Metaculus
+
+Ready to proceed with question generation!

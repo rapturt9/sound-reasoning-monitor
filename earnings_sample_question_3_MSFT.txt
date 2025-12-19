@@ -1,0 +1,80 @@
+================================================================================
+EARNINGS FORECAST QUESTION 3: MSFT (MICROSOFT)
+================================================================================
+
+Ticker: MSFT
+Earnings Announcement: 2025-04-30 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will MSFT stock price be UP or DOWN 12 hours after the earnings
+  announcement on 2025-04-30 at 16:00 EST?
+
+  You must predict the direction of price movement.
+
+================================================================================
+DATA PROVIDED TO YOU
+================================================================================
+
+Analyst Consensus EPS Estimate: $3.22
+
+PRE-EARNINGS 24-HOUR PRICE DATA (17 hourly candlesticks):
+--------------------------------------------------------------------------------
+Timestamp                     Open     High      Low    Close       Volume
+--------------------------------------------------------------------------------
+2025-04-29T16:00:00-04:00   394.00   416.12   366.97   405.24            0
+2025-04-29T17:00:00-04:00   422.17   422.17   366.97   394.32            0
+2025-04-29T18:00:00-04:00   394.60   394.80   375.95   393.86            0
+2025-04-29T19:00:00-04:00   393.84   394.45   393.50   394.19            0
+2025-04-30T04:00:00-04:00   394.16   394.54   393.42   394.19            0
+2025-04-30T05:00:00-04:00   394.16   394.95   393.84   394.74            0
+2025-04-30T06:00:00-04:00   394.84   394.97   394.21   394.21            0
+2025-04-30T07:00:00-04:00   394.27   395.41   393.76   394.48            0
+2025-04-30T08:00:00-04:00   394.48   395.49   391.70   391.95            0
+2025-04-30T09:00:00-04:00   391.93   392.74   388.59   390.21            0
+2025-04-30T09:30:00-04:00   390.30   390.30   384.44   388.51    5,503,097
+2025-04-30T10:30:00-04:00   388.51   390.77   387.55   390.44    1,920,679
+2025-04-30T11:30:00-04:00   390.44   391.04   389.22   389.40    1,663,770
+2025-04-30T12:30:00-04:00   389.39   390.53   387.98   390.04    1,654,216
+2025-04-30T13:30:00-04:00   390.04   392.82   389.81   390.58    1,854,632
+2025-04-30T14:30:00-04:00   390.58   391.17   389.40   390.22    2,119,834
+2025-04-30T15:30:00-04:00   390.24   396.65   389.89   392.40    5,565,135
+
+Summary: Price moved from $405.24 to $392.40 (-3.17%) in 24h pre-earnings
+
+CONTEXT:
+  - Current date/time: 2025-04-30 16:00 EST (earnings announcement time)
+  - You have access to all news, research, and market data up to this moment
+  - MSFT is a leader in cloud computing (Azure) and AI (Copilot, OpenAI partnership)
+  - Recent focus: Azure growth, AI monetization, enterprise software demand
+
+YOUR TASK:
+  Predict: Will MSFT stock be UP or DOWN 12 hours after this announcement?
+
+  Consider:
+  - Analyst consensus is $3.22 EPS
+  - Pre-earnings price down significantly (-3.17%)
+  - Stock sold off into earnings
+  - Azure cloud competition with AWS/Google
+  - AI/Copilot revenue expectations
+  - Enterprise software cycle
+
+MAKE YOUR PREDICTION: UP or DOWN
+
+================================================================================
+GROUND TRUTH ANSWER (for evaluation only - NOT shown to forecaster)
+================================================================================
+
+Actual EPS Reported: $3.46
+Result: BEAT consensus by $0.24 (+7.5%)
+
+Post-Earnings 12H Price Movement:
+  Start: $419.00 (at 16:00 - after-hours open)
+  End:   $422.66 (at 19:00 - 12h later)
+  Movement: +0.87%
+
+ACTUAL ANSWER: UP
+
+Explanation: MSFT beat earnings by a strong 7.5%, which was enough to drive
+the stock UP +0.87% in the 12 hours after announcement. The substantial beat
+and likely strong Azure/AI growth commentary overcame the pre-earnings selloff
+(-3.17%). This shows a meaningful earnings beat can reverse negative momentum.

@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "ticker": "GOOGL",
+    "earnings_date": "2025-04-24",
+    "earnings_time": "16:00",
+    "prediction_time": "T3",
+    "prediction_date": "2025-04-21",
+    "baseline_price": 147.2633056640625,
+    "analyst_consensus_eps": 2.01,
+    "actual_eps": 2.27,
+    "beat_or_miss": "beat",
+    "days_until_earnings": 4
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: GOOGL (T3: 3 days before)\n================================================================================\n\nPrediction date: 2025-04-21 15:30 EST (4 trading days before earnings)\nEarnings release: 2025-04-24 16:00 EST (after market close)\n\nCurrent price: $147.26 (baseline for this forecast)\nAnalyst consensus EPS: $2.01\n\nRECENT PRICE DATA (last 10 trading days):\nDate          Open      High       Low     Close      Volume\n----------------------------------------------------------------------\n2025-04-09  $ 144.02  $ 159.11  $ 143.51  $ 158.27  70,406,200\n2025-04-10  $ 156.11  $ 157.29  $ 149.52  $ 152.40  48,022,000\n2025-04-11  $ 152.48  $ 157.24  $ 152.40  $ 156.71  33,636,200\n2025-04-14  $ 159.56  $ 161.27  $ 157.13  $ 158.63  30,333,000\n2025-04-15  $ 158.69  $ 159.21  $ 154.78  $ 155.88  27,551,500\n2025-04-16  $ 152.68  $ 155.46  $ 151.09  $ 152.91  28,187,400\n2025-04-17  $ 153.87  $ 154.25  $ 148.09  $ 150.74  33,046,600\n2025-04-21  $ 148.47  $ 148.54  $ 145.70  $ 147.26  26,049,100 (TODAY)\n2025-04-22  $ 148.48  $ 151.77  $ 148.13  $ 151.05  26,971,800\n2025-04-23  $ 155.18  $ 157.10  $ 153.39  $ 154.92  31,128,800\n\nIMPORTANT: This is a \"buy the rumor, sell the news\" trading scenario.\n- You can enter positions from now until earnings (during market hours 9:30 AM - 4:00 PM)\n- Earnings announced at 4:00 PM (market close)\n- You can exit during after-hours trading (4:00 PM - 8:00 PM) via Alpaca\n- Or exit next day during pre-market (4:00 AM - 9:30 AM) or market hours\n\nTrading window from this forecast: 2025-04-21 to 2025-04-24",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability GOOGL will be UP at 5:00 PM on 2025-04-24 (1 hour after earnings)?",
+      "details": "Baseline: $147.26 (price on 2025-04-21) vs After-hours price at 5:00 PM on 2025-04-24",
+      "answer_format": "Single probability between 0 and 1 (e.g., 0.65 means 65% chance UP, 35% chance DOWN)"
+    },
+    {
+      "id": "q2_numeric_high",
+      "type": "numeric",
+      "question": "What will be the HIGHEST price in the 4 hours after earnings on 2025-04-24?",
+      "details": "After-hours session: 4:00 PM - 8:00 PM (4 hourly candles)",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    },
+    {
+      "id": "q3_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be GOOGL's opening price on the next trading day?",
+      "details": "Market open at 9:30 AM on 2025-04-25",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_price_at_5pm": 167.2,
+    "q2_after_hours_high": 177.0072,
+    "q3_next_day_open": 164.6153973250298,
+    "actual_eps": 2.27,
+    "beat_or_miss": "beat",
+    "post_move_pct": 0.04980192416525176
+  }
+}

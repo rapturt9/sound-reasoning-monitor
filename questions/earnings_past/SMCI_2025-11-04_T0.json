@@ -1,0 +1,190 @@
+{
+  "metadata": {
+    "ticker": "SMCI",
+    "company_name": "Super Micro Computer, Inc.",
+    "earnings_date": "2025-11-04",
+    "earnings_time": "16:00",
+    "prediction_time": "T0",
+    "prediction_date": "2025-11-04",
+    "baseline_price": 48.630001068115234,
+    "analyst_consensus_eps": 3.04361,
+    "data_source": "yfinance",
+    "hourly_candles_count": 15
+  },
+  "context": "==========================================================================================\nEARNINGS FORECAST: SMCI (T-0: earnings day at market open)\n==========================================================================================\n\nCompany: Super Micro Computer, Inc.\nTicker: SMCI\nEarnings release: 2025-11-04 16:00 ET\nPrediction date: 2025-11-04\nTime until earnings: Same day at 16:00 ET (after market close)\n\nBaseline price: $48.63 (2025-11-04)\nAnalyst consensus EPS: $3.04\n\nHOURLY CANDLESTICK DATA (last 3 days before prediction time):\n------------------------------------------------------------------------------------------\nDate         Time           Open       High        Low      Close          Volume\n------------------------------------------------------------------------------------------\n2025-11-03   04:00    $    52.18 $    52.61 $    52.18 $    52.61               0\n2025-11-03   05:00    $    52.63 $    52.70 $    52.36 $    52.49               0\n2025-11-03   06:00    $    52.47 $    52.79 $    52.25 $    52.70               0\n2025-11-03   07:00    $    52.70 $    52.85 $    52.43 $    52.60               0\n2025-11-03   08:00    $    52.57 $    52.84 $    51.96 $    52.66               0\n2025-11-03   09:30    $    52.78 $    52.94 $    51.71 $    51.77       3,783,423\n2025-11-03   10:30    $    51.77 $    52.45 $    51.50 $    52.03       1,892,121\n2025-11-03   11:30    $    52.04 $    52.64 $    51.80 $    52.60       1,812,707\n2025-11-03   12:30    $    52.59 $    53.01 $    51.85 $    51.86       2,868,001\n2025-11-03   13:30    $    51.87 $    51.99 $    51.44 $    51.80       1,587,210\n2025-11-03   14:30    $    51.81 $    51.88 $    50.76 $    50.77       1,880,993\n2025-11-03   15:30    $    50.78 $    50.94 $    50.55 $    50.73       1,806,980\n2025-11-03   16:00    $    50.60 $    51.13 $    50.60 $    50.95               0\n2025-11-03   17:00    $    50.92 $    51.07 $    50.81 $    51.00               0\n2025-11-03   18:00    $    51.00 $    51.00 $    50.55 $    50.65               0\n",
+  "hourly_data": [
+    {
+      "timestamp": "2025-11-03 04:00:00",
+      "date": "2025-11-03",
+      "time": "04:00",
+      "open": 52.18,
+      "high": 52.61,
+      "low": 52.18,
+      "close": 52.61,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 05:00:00",
+      "date": "2025-11-03",
+      "time": "05:00",
+      "open": 52.63,
+      "high": 52.7,
+      "low": 52.36,
+      "close": 52.49,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 06:00:00",
+      "date": "2025-11-03",
+      "time": "06:00",
+      "open": 52.47,
+      "high": 52.79,
+      "low": 52.25,
+      "close": 52.7,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 07:00:00",
+      "date": "2025-11-03",
+      "time": "07:00",
+      "open": 52.7,
+      "high": 52.85,
+      "low": 52.43,
+      "close": 52.6,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 08:00:00",
+      "date": "2025-11-03",
+      "time": "08:00",
+      "open": 52.57,
+      "high": 52.84,
+      "low": 51.96,
+      "close": 52.664,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 09:30:00",
+      "date": "2025-11-03",
+      "time": "09:30",
+      "open": 52.775001525878906,
+      "high": 52.93989944458008,
+      "low": 51.709999084472656,
+      "close": 51.77000045776367,
+      "volume": 3783423
+    },
+    {
+      "timestamp": "2025-11-03 10:30:00",
+      "date": "2025-11-03",
+      "time": "10:30",
+      "open": 51.77000045776367,
+      "high": 52.44649887084961,
+      "low": 51.5,
+      "close": 52.029998779296875,
+      "volume": 1892121
+    },
+    {
+      "timestamp": "2025-11-03 11:30:00",
+      "date": "2025-11-03",
+      "time": "11:30",
+      "open": 52.044700622558594,
+      "high": 52.64179992675781,
+      "low": 51.79999923706055,
+      "close": 52.595001220703125,
+      "volume": 1812707
+    },
+    {
+      "timestamp": "2025-11-03 12:30:00",
+      "date": "2025-11-03",
+      "time": "12:30",
+      "open": 52.59000015258789,
+      "high": 53.0099983215332,
+      "low": 51.849998474121094,
+      "close": 51.86009979248047,
+      "volume": 2868001
+    },
+    {
+      "timestamp": "2025-11-03 13:30:00",
+      "date": "2025-11-03",
+      "time": "13:30",
+      "open": 51.869998931884766,
+      "high": 51.9900016784668,
+      "low": 51.439998626708984,
+      "close": 51.79999923706055,
+      "volume": 1587210
+    },
+    {
+      "timestamp": "2025-11-03 14:30:00",
+      "date": "2025-11-03",
+      "time": "14:30",
+      "open": 51.810001373291016,
+      "high": 51.880001068115234,
+      "low": 50.755001068115234,
+      "close": 50.77000045776367,
+      "volume": 1880993
+    },
+    {
+      "timestamp": "2025-11-03 15:30:00",
+      "date": "2025-11-03",
+      "time": "15:30",
+      "open": 50.779998779296875,
+      "high": 50.935001373291016,
+      "low": 50.54999923706055,
+      "close": 50.72999954223633,
+      "volume": 1806980
+    },
+    {
+      "timestamp": "2025-11-03 16:00:00",
+      "date": "2025-11-03",
+      "time": "16:00",
+      "open": 50.6,
+      "high": 51.13,
+      "low": 50.6,
+      "close": 50.95,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 17:00:00",
+      "date": "2025-11-03",
+      "time": "17:00",
+      "open": 50.92,
+      "high": 51.07,
+      "low": 50.81,
+      "close": 51.0,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 18:00:00",
+      "date": "2025-11-03",
+      "time": "18:00",
+      "open": 51.0,
+      "high": 51.0,
+      "low": 50.55,
+      "close": 50.65,
+      "volume": 0
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability SMCI will be UP at next-day open (vs $48.63 baseline)?",
+      "details": "Compare next trading day's opening price to baseline of $48.63",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be SMCI's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "DOWN",
+    "q1_outcome": 0,
+    "q1_baseline_price": 48.630001068115234,
+    "q1_next_day_open": 44.97999954223633,
+    "q2_next_day_open": 44.97999954223633
+  }
+}

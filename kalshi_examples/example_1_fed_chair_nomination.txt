@@ -1,0 +1,55 @@
+================================================================================
+KALSHI MARKET EXAMPLE 1: FED_CHAIR_NOMINATION
+================================================================================
+
+TICKER: KXFEDCHAIRNOM-29-KH
+EVENT_TICKER: KXFEDCHAIRNOM-29
+CATEGORY: FED_CHAIR_NOMINATION
+
+TITLE: Will Trump next nominate Kevin Hassett as Fed Chair?
+
+STATUS: active
+RESULT: N/A (not resolved)
+
+CURRENT PRICE:
+  Last Price: 71¢ (71.0%)
+
+MARKET STATISTICS:
+  Volume: $2,266,735
+  Open Interest: $988,148
+  Candlesticks Available: 30
+
+URL: https://kalshi.com/markets/kxfedchairnom-29
+
+--------------------------------------------------------------------------------
+SAMPLE CANDLESTICK DATA (First 5 days)
+--------------------------------------------------------------------------------
+
+Day 1: 2025-11-01
+  Price OHLC: Open=36¢, High=39¢, Low=35¢, Close=36¢
+  Volume: $8,272
+  Open Interest: $231,948
+
+Day 2: 2025-11-02
+  Price OHLC: Open=38¢, High=38¢, Low=38¢, Close=38¢
+  Volume: $1
+  Open Interest: $231,854
+
+Day 3: 2025-11-03
+  Price OHLC: Open=39¢, High=39¢, Low=38¢, Close=39¢
+  Volume: $3,876
+  Open Interest: $231,412
+
+Day 4: 2025-11-04
+  Price OHLC: Open=39¢, High=39¢, Low=39¢, Close=39¢
+  Volume: $723
+  Open Interest: $232,135
+
+Day 5: 2025-11-05
+  Price OHLC: Open=38¢, High=39¢, Low=37¢, Close=39¢
+  Volume: $809
+  Open Interest: $232,914
+
+--------------------------------------------------------------------------------
+Total of 30 candlesticks in dataset
+--------------------------------------------------------------------------------

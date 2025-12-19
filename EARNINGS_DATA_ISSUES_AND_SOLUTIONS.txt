@@ -1,0 +1,385 @@
+================================================================================
+EARNINGS BENCHMARK - DATA ISSUES AND SOLUTIONS
+================================================================================
+
+Date: 2025-12-12
+Analysis of data quality problems and proposed fixes
+
+================================================================================
+ISSUE #1: MISSING VOLUME DATA
+================================================================================
+
+PROBLEM:
+  ✗ After-hours/pre-market candles have volume = 0
+  ✗ Only regular market hours (9:30-16:00) have volume data
+  ✗ Post-earnings candles (16:00-19:00) ALL have volume = 0
+
+EVIDENCE:
+  NVDA Pre-earnings:  17 candles, only 7 with volume > 0 (41%)
+  NVDA Post-earnings: 4 candles, ALL have volume = 0 (0%)
+
+  Pattern: Only 9:30-15:30 candles have volume, rest show 0
+
+ROOT CAUSE:
+  Data Source: yfinance (Yahoo Finance API)
+  - Line 154-159 in collect_earnings_dataset.py:
+    df = ticker.history(interval='1h', prepost=True)
+  - yfinance does NOT provide reliable volume for after-hours trading
+  - This is a known limitation of the Yahoo Finance API
+
+IMPACT:
+  ⚠️ Forecasters cannot analyze after-hours trading volume
+  ⚠️ Missing critical signal for earnings reaction strength
+  ⚠️ Cannot gauge institutional vs retail participation
+
+SOLUTIONS:
+
+  Option A: Use Alpaca Markets API (RECOMMENDED)
+    ✓ Provides full after-hours volume data
+    ✓ You already have Alpaca credentials (ALPACA_API_KEY)
+    ✓ Higher quality institutional-grade data
+    ✓ Script location: See src/clients/ for Alpaca examples
+
+    Implementation:
+    - Modify scripts/collect_earnings_dataset.py
+    - Replace yfinance with Alpaca API calls
+    - Use alpaca-py library: pip install alpaca-py
+
+  Option B: Use Polygon.io API
+    ✓ Professional-grade market data
+    ✓ Comprehensive after-hours volume
+    ✗ Requires paid subscription
+
+  Option C: Keep yfinance but accept limitation
+    ⚠️ Document that after-hours volume is not available
+    ⚠️ Only use regular hours volume in questions
+    ⚠️ Less realistic for earnings trading
+
+RECOMMENDATION: Switch to Alpaca API (you have credentials)
+
+================================================================================
+ISSUE #2: ONLY 4 HOURS OF POST-EARNINGS DATA (NOT 12 OR 36)
+================================================================================
+
+PROBLEM:
+  ✗ Script requests 12 hours of post-earnings data
+  ✗ yfinance only returns ~4 hours (16:00-19:00)
+  ✗ Missing next trading day open and continuation
+
+EVIDENCE:
+  NVDA: Script requests 12h, got 4h (16:00 to 19:00)
+  AAPL: Script requests 12h, got 4h (16:00 to 19:00)
+  MSFT: Script requests 12h, got 4h (16:00 to 19:00)
+
+  Earnings at 16:00, last candle at 19:00 = only 3-4 hours!
+
+ROOT CAUSE:
+  - Lines 148-149: end_time = earnings_datetime + timedelta(hours=12)
+  - yfinance after-hours data ends around 20:00 (8 PM)
+  - yfinance does NOT continue into next trading day automatically
+  - 1-hour interval data has limited availability
+
+IMPACT:
+  ✗ Cannot ask "high/low within 36 hours" as proposed
+  ✗ Cannot measure next-day continuation or reversal
+  ✗ Only captures immediate after-hours reaction (incomplete)
+
+SOLUTIONS:
+
+  Option A: Fetch next trading day data separately (RECOMMENDED)
+    ✓ Fetch day+1 data using daily bars
+    ✓ Get next day: open, high, low, close
+    ✓ This gives us: immediate (1h) + short-term (4h) + medium-term (next day)
+
+    Implementation:
+    - Add fetch for next trading day in collect script
+    - Use daily bars: ticker.history(period='2d', interval='1d')
+    - Extract next day's OHLC
+
+  Option B: Switch to Alpaca and fetch full 36h window
+    ✓ Alpaca supports longer historical windows
+    ✓ Can get continuous 36h of hourly data
+    ✓ More robust solution
+
+  Option C: Adjust questions to match available data (4h)
+    ⚠️ Change "36 hours" to "4 hours"
+    ⚠️ Less realistic for trading (misses next-day action)
+    ⚠️ Reduces benchmark value
+
+RECOMMENDATION:
+  - Short-term: Fetch next trading day (Option A)
+  - Long-term: Switch to Alpaca (Option B)
+
+================================================================================
+ISSUE #3: QUESTION FORMAT DOESN'T MATCH METACULUS FRAMEWORK
+================================================================================
+
+PROBLEM:
+  Current format asks for POINT PREDICTIONS:
+    ✗ Q1: UP or DOWN (binary)
+    ✗ Q2: Predict high price: $_____ (single number)
+    ✗ Q3: Predict low price: $_____ (single number)
+
+  Metaculus format uses PROBABILITY DISTRIBUTIONS:
+    ✓ Binary: Single probability 0-100%
+    ✓ Numeric: 15 percentiles (1st, 5th, 10th, ..., 99th)
+
+EVIDENCE FROM METACULUS FRAMEWORK:
+
+  For Numeric Questions, forecasters submit DISTRIBUTIONS:
+  {
+    "1": <value>,   # 99% confident answer is ABOVE this
+    "5": <value>,
+    "10": <value>,
+    ...
+    "50": <value>,  # Median (central estimate)
+    ...
+    "99": <value>   # 99% confident answer is BELOW this
+  }
+
+  See: .claude/skills/numeric-forecast/SKILL.md
+
+  Scoring: LOG SCORE (heavily punishes overconfidence)
+  - If you say "99% sure price will be $140-142" and it's $150, you lose big
+  - Better to be uncertain than wrong and confident
+
+IMPACT:
+  ✗ Current format doesn't test uncertainty quantification
+  ✗ Can't use Metaculus scoring infrastructure
+  ✗ Not comparable to MiniBench results
+  ✗ Missing key forecasting skill (calibration)
+
+REVISED QUESTION FORMAT:
+
+For each earnings event, forecaster submits:
+
+Q1. BINARY (Price direction at T+1h):
+    "What is the probability that NVDA will be UP 1 hour after earnings?"
+
+    Answer format: Single probability 0-100%
+    Example: 65% (means 65% chance UP, 35% chance DOWN)
+
+    Scoring: Brier score
+    - (p - outcome)^2 where outcome is 1 (UP) or 0 (DOWN)
+    - Lower is better
+    - Baseline: 0.25 (random 50%)
+
+Q2. NUMERIC (High price within 4h):
+    "What will be the HIGHEST price in the 4 hours after earnings?"
+    Current price: $135.66
+
+    Answer format: 15 percentiles
+    Example:
+    {
+      "1": 130,   # 99% sure high will be above $130
+      "5": 132,
+      "10": 134,
+      "20": 136,
+      "25": 137,
+      "30": 138,
+      "40": 140,
+      "50": 142,  # Median: expect $142 high
+      "60": 145,
+      "70": 148,
+      "75": 150,
+      "80": 152,
+      "90": 156,
+      "95": 160,
+      "99": 170   # 99% sure high will be below $170
+    }
+
+    Scoring: Log score on distribution
+    - Penalizes overconfidence
+    - Rewards well-calibrated uncertainty
+
+Q3. NUMERIC (Price at next day open):
+    "What will NVDA's price be at market open the next trading day?"
+    Current price: $135.66
+
+    Answer format: 15 percentiles (same as Q2)
+
+    Scoring: Log score
+
+ADVANTAGES OF DISTRIBUTION FORMAT:
+  ✓ Tests uncertainty quantification (key forecasting skill)
+  ✓ Matches Metaculus framework exactly
+  ✓ Allows calibration analysis (are 80% intervals right 80% of time?)
+  ✓ Comparable to MiniBench results
+  ✓ Can use existing Metaculus scoring code
+  ✓ More informative than point predictions
+
+================================================================================
+ISSUE #4: DATA COLLECTION SCRIPT DESIGN
+================================================================================
+
+CURRENT SCRIPT (scripts/collect_earnings_dataset.py):
+  ✓ Uses yfinance (free but limited)
+  ✓ Requests 24h pre, 12h post
+  ✓ Gets ~17h pre, ~4h post (actual)
+  ⚠️ Volume = 0 for after-hours
+  ⚠️ Limited time window
+
+PROBLEMS:
+  1. yfinance has gaps in after-hours data
+  2. Volume not reported for after-hours
+  3. Cannot reliably get 12h+ post-earnings
+  4. May have data quality issues (see extreme highs/lows in NVDA)
+
+EXTREME VALUES DETECTED:
+  NVDA post-earnings:
+    High: $172.72 (+27% spike!)
+    Low: $93.46 (-31% crash!)
+
+  These are likely DATA ERRORS or flash quotes, not real prices.
+  Real after-hours trading rarely moves 30%+ in seconds.
+
+DATA QUALITY CONCERNS:
+  ⚠️ yfinance may include bad ticks or flash quotes
+  ⚠️ No data cleaning or outlier detection
+  ⚠️ Extreme high/low values may be erroneous
+
+================================================================================
+PROPOSED SOLUTION - COMPREHENSIVE FIX
+================================================================================
+
+PHASE 1: IMPROVE DATA COLLECTION
+
+  1.1. Switch to Alpaca Markets API
+       - You have credentials (ALPACA_API_KEY in .env)
+       - Use alpaca-py library
+       - Get high-quality institutional data
+       - Full after-hours volume included
+
+  1.2. Fetch extended time window
+       - Pre-earnings: 24 hours (keep current)
+       - Post-earnings: Next trading day close (not just 4h)
+       - Store separately: after_hours_4h, next_day_ohlc
+
+  1.3. Add data quality checks
+       - Flag suspicious price moves (>20% in 1 hour)
+       - Check for zero volume in regular hours
+       - Validate OHLC relationships (low <= close <= high)
+       - Remove or flag obvious errors
+
+  1.4. Enrich with additional context
+       - Implied volatility before earnings
+       - Options activity (if available)
+       - Analyst rating changes
+       - Guidance provided in earnings call
+
+PHASE 2: REDESIGN QUESTIONS TO MATCH METACULUS FORMAT
+
+  2.1. Binary Question (same scoring as Metaculus Binary)
+       Question: "What is the probability NVDA will be UP 1h after earnings?"
+       Answer: Probability 0-100%
+       Scoring: Brier score = (p - outcome)^2
+
+  2.2. Numeric Question 1 (4h high)
+       Question: "Distribution for HIGH price in 4 hours after earnings"
+       Answer: 15 percentiles (1, 5, 10, ..., 99)
+       Scoring: Log score (same as Metaculus)
+
+  2.3. Numeric Question 2 (next day open)
+       Question: "Distribution for price at next trading day open"
+       Answer: 15 percentiles
+       Scoring: Log score
+
+  2.4. Use existing Metaculus scoring infrastructure
+       - Import from src/backtesting/scorer.py
+       - Functions: compute_brier_score, compute_log_score
+       - Same code used for MiniBench evaluation
+
+PHASE 3: IMPLEMENT AND VALIDATE
+
+  3.1. Create new collection script
+       File: scripts/collect_earnings_dataset_v2.py
+       - Use Alpaca API
+       - Fetch extended windows
+       - Add quality checks
+
+  3.2. Regenerate dataset
+       - Run on all 20 tickers
+       - Validate data quality
+       - Export to earnings_dataset_v2.json
+
+  3.3. Create question generator
+       File: scripts/generate_earnings_questions.py
+       - Read earnings_dataset_v2.json
+       - Generate formatted questions (Metaculus style)
+       - Include ground truth in separate section
+
+  3.4. Test with forecaster
+       - Run on 3 sample questions
+       - Verify distribution submissions work
+       - Check scoring matches Metaculus
+
+================================================================================
+IMMEDIATE ACTION ITEMS
+================================================================================
+
+CRITICAL (must fix before benchmark is usable):
+  ☐ 1. Fix volume data (switch to Alpaca or accept limitation)
+  ☐ 2. Extend post-earnings window (add next-day data)
+  ☐ 3. Change questions to distribution format (match Metaculus)
+  ☐ 4. Implement data quality checks (remove bad ticks)
+
+IMPORTANT (improves benchmark quality):
+  ☐ 5. Add implied volatility and options data
+  ☐ 6. Include earnings guidance context
+  ☐ 7. Expand to more sectors (not just tech)
+  ☐ 8. Balance beat/miss distribution
+
+OPTIONAL (nice to have):
+  ☐ 9. Add earning call transcript sentiment
+  ☐ 10. Include analyst rating changes
+  ☐ 11. Pre-earnings options positioning
+
+================================================================================
+COMPARISON: EARNINGS VS METACULUS MINIBENCH (REVISED)
+================================================================================
+
+After fixing issues, the benchmarks will be directly comparable:
+
+| Feature | Earnings (Fixed) | Metaculus MiniBench |
+|---------|------------------|---------------------|
+| Question format | Distributions | Distributions ✓ |
+| Scoring | Brier + Log score | Brier + Log score ✓ |
+| Binary questions | Yes (direction) | Yes ✓ |
+| Numeric questions | Yes (high, open) | Yes ✓ |
+| Temporal control | 12h cutoff | Publish date ✓ |
+| Data quality | High (Alpaca) | High (community) ✓ |
+| Sample size | 60 predictions | ~300+ predictions |
+| Domain | Stock earnings | General |
+
+BOTH WILL USE SAME:
+  ✓ Distribution format (percentiles)
+  ✓ Scoring functions (Brier, log score)
+  ✓ Evaluation framework
+  ✓ Calibration analysis
+
+This makes them DIRECTLY COMPARABLE!
+
+================================================================================
+NEXT STEPS
+================================================================================
+
+1. DECISION NEEDED FROM YOU:
+   - Use Alpaca API for better data? (recommended)
+   - Or keep yfinance and accept limitations?
+
+2. IF ALPACA:
+   - Install: pip install alpaca-py
+   - Update collection script
+   - Regenerate dataset
+
+3. IF YFINANCE:
+   - Document volume limitation
+   - Fetch next-day data separately
+   - Add data quality checks
+
+4. ALWAYS:
+   - Redesign questions to use distributions
+   - Match Metaculus format exactly
+   - Use same scoring infrastructure
+
+Please confirm which path you want to take, and I'll implement it!

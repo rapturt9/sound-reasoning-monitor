@@ -21,7 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from src.clients.metaculus import MetaculusClient, BinaryQuestion
-from src.agents.forecaster import ForecasterAgent
+from src.agents.orchestrator import ForecasterAgent
 
 
 def check_metaculus_token():

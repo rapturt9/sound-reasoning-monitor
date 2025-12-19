@@ -1,0 +1,206 @@
+================================================================================
+DATABASE DOCUMENTATION INDEX
+================================================================================
+
+This project contains comprehensive documentation of the Sound Reasoning Monitor
+database. Use this index to find the right document for your needs.
+
+================================================================================
+DOCUMENTS AVAILABLE
+================================================================================
+
+1. DATABASE_EXECUTIVE_SUMMARY.txt (START HERE)
+   What: High-level overview of what's in the database
+   Length: ~2 pages
+   Best for: Understanding the big picture, making strategic decisions
+   Covers:
+   - What data is stored (11 runs, 30 questions, 3 forecasts, 435 monitor calls)
+   - Architecture overview
+   - Key design decisions
+   - Strengths and weaknesses
+   - Cost & performance analysis
+   - Recommendations by priority
+
+2. DATABASE_GROUND_TRUTH.md (DETAILED REFERENCE)
+   What: Complete schema documentation with examples
+   Length: ~10 pages
+   Best for: Understanding the exact structure, writing queries
+   Covers:
+   - Detailed table specifications
+   - All columns with types and constraints
+   - Indexes and unique constraints
+   - Sample data from each table
+   - Logical relationships
+   - Data patterns and statistics
+   - Common query patterns
+   - Design insights and recommendations
+
+3. DATABASE_QUICK_REFERENCE.txt (QUICK LOOKUP)
+   What: Cheat sheet for common operations
+   Length: ~3 pages
+   Best for: Quick lookups while coding
+   Covers:
+   - Table inventory with row counts
+   - Data overview statistics
+   - Key insights
+   - Common SQL queries
+   - Schema design patterns
+   - Improvement recommendations
+
+================================================================================
+HOW TO USE THESE DOCUMENTS
+================================================================================
+
+SCENARIO 1: "I need to understand what's in the database"
+  1. Read DATABASE_EXECUTIVE_SUMMARY.txt (5 min)
+  2. Look at the data architecture diagram
+  3. Review "What You Have in the Database" section
+
+SCENARIO 2: "I need to write a query"
+  1. Check DATABASE_QUICK_REFERENCE.txt for common queries
+  2. If you need more detail, go to DATABASE_GROUND_TRUTH.md
+  3. Look up your table in section 2
+
+SCENARIO 3: "I need to understand the schema"
+  1. Start with DATABASE_EXECUTIVE_SUMMARY.txt "Key Design Decisions"
+  2. Review DATABASE_GROUND_TRUTH.md section 2 for table specs
+  3. Check section 4 for design insights
+
+SCENARIO 4: "I need to understand data quality"
+  1. Check DATABASE_EXECUTIVE_SUMMARY.txt "Data Quality Snapshot"
+  2. Review DATABASE_GROUND_TRUTH.md section 3 for statistics
+
+SCENARIO 5: "I need to improve the database"
+  1. Read DATABASE_EXECUTIVE_SUMMARY.txt "What Needs Improvement"
+  2. Check recommendations in each document
+  3. Prioritize by timeline (Immediate, Short Term, Medium Term, Long Term)
+
+================================================================================
+KEY FACTS AT A GLANCE
+================================================================================
+
+DATABASE: neondb (Neon PostgreSQL)
+TABLES: 9 (6 dev, 3 prod)
+ROWS: ~550 active
+STORAGE: Minimal (very low data volume)
+
+MAIN TABLES:
+  - benchmark_runs_dev (11 rows)
+  - questions_dev (30 rows)
+  - forecasts_dev (3 rows)
+  - forecast_sessions_dev (1 row)
+  - monitor_critiques_dev (1 row)
+  - monitor_calls (435 rows - production)
+  - monitor_calls_dev (57 rows - development)
+  - session_checkpoints (0 rows)
+  - session_checkpoints_dev (0 rows)
+
+DATA FLOW:
+  Benchmark Run → Questions → Forecasts → Sessions → Critiques → Monitor Calls
+
+KEY STATS:
+  - Cost: $0.02 total
+  - Avg duration per run: 8 hours
+  - Model used: Haiku (100%)
+  - Questions resolved: 28/30 (93%)
+  - Data quality: High
+
+================================================================================
+IMPORTANT NOTES
+================================================================================
+
+1. NO FOREIGN KEY CONSTRAINTS
+   - Relationships are implicit
+   - Risk of orphaned data
+   - Flexibility for current scale
+   - Should be added for production
+
+2. DUAL ENVIRONMENT TABLES
+   - "_dev" suffix for development
+   - No suffix for production
+   - Could be consolidated into one schema
+
+3. JSONB STORAGE
+   - Flexible but harder to query
+   - Conversations stored as JSONL strings
+   - Metadata in JSONB fields
+
+4. COMPREHENSIVE LOGGING
+   - 435+ monitor calls logged
+   - Will need archival strategy
+   - Good for debugging
+
+5. EMPTY CHECKPOINT TABLES
+   - Infrastructure in place
+   - Never populated
+   - Unclear intent
+
+================================================================================
+WHAT TO DO NEXT
+================================================================================
+
+IMMEDIATE (This Week):
+  1. Read DATABASE_EXECUTIVE_SUMMARY.txt
+  2. Share with team for feedback
+  3. Plan next improvements
+
+SHORT TERM (This Month):
+  1. Add data integrity constraints
+  2. Document schema with comments
+  3. Create migration strategy
+
+MEDIUM TERM (This Quarter):
+  1. Plan archival strategy
+  2. Add materialized views
+  3. Consider partitioning
+
+LONG TERM (This Year):
+  1. Evaluate data warehouse
+  2. Set up automated backups
+  3. Plan for scaling to 100+ runs
+
+================================================================================
+DATABASE HEALTH CHECK
+================================================================================
+
+PERFORMANCE: Good
+  - All major columns indexed
+  - Fast queries expected
+  - No known bottlenecks
+
+RELIABILITY: Fair
+  - No FK constraints (risk)
+  - Good audit trail
+  - Checkpoints not used
+
+MAINTAINABILITY: Fair
+  - Duplicated tables (could consolidate)
+  - No schema comments
+  - No migration tracking
+
+SCALABILITY: Good
+  - Designed for growth
+  - MONITOR_CALLS may need partitioning at 10K+ rows
+  - No architectural limits for current use
+
+COST: Excellent
+  - $0.02 for 11 runs
+  - Very efficient Haiku model usage
+  - Scalable pricing
+
+OVERALL: Production-Ready with minor improvements needed
+
+================================================================================
+CONTACT & QUESTIONS
+================================================================================
+
+For questions about the database:
+1. Check these documents first
+2. Review the source code (src/db/*.py files)
+3. Check the migration scripts (scripts/*.py)
+
+Generated: 2025-12-16
+Last Updated: 2025-12-16
+Database Analysis Tool: Custom Python script with psycopg2
+
+================================================================================

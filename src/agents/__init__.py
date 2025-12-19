@@ -1,5 +1,5 @@
 """Claude Agent SDK integrations."""
 
-from .forecaster import ForecasterAgent
+from .orchestrator import ForecasterAgent
 
 __all__ = ["ForecasterAgent"]

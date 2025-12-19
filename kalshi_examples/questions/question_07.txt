@@ -1,0 +1,44 @@
+================================================================================
+KALSHI BENCHMARK QUESTION 7/20
+================================================================================
+
+Market Ticker: KXEARNINGSMENTIONCOST-26MAR31-REV
+Category: Corporate Earnings
+LLM Advantage Score: 10/10
+Volume: $105,077
+Resolved: 2025-12-12
+
+Market Title:
+What will Costco Wholesale Corporation say during their next earnings call?
+
+URL: https://kalshi.com/markets/kxearningsmentioncost-26mar31
+
+================================================================================
+QUESTION
+================================================================================
+
+What is the resolution of this market?
+
+================================================================================
+ANSWER
+================================================================================
+
+YES
+
+================================================================================
+WHY THIS SHOWCASES LLM ADVANTAGE
+================================================================================
+
+Category: Corporate Earnings
+LLM Score: 10/10
+
+This question showcases LLM forecasting advantages because it requires:
+- Qualitative reasoning and synthesis from multiple sources
+- Understanding of context, incentives, and strategic behavior
+- Integration of news, trends, and domain knowledge
+- NOT pure quantitative patterns that favor quant models
+
+LLMs outperform both human forecasters (via rapid multi-source synthesis) and
+quant traders (who lack qualitative reasoning capabilities) on these markets.
+
+================================================================================

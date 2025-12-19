@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "ticker": "DDOG",
+    "company_name": "Datadog, Inc.",
+    "earnings_date": "2025-11-06",
+    "earnings_time": "16:00",
+    "prediction_time": "T3",
+    "prediction_date": "2025-10-31",
+    "baseline_price": 162.80999755859375,
+    "analyst_consensus_eps": 2.3441,
+    "data_source": "yfinance"
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: DDOG (T3: 3 days before)\n================================================================================\n\nCompany: Datadog, Inc.\nTicker: DDOG\nEarnings release: 2025-11-06 16:00 ET\nPrediction date: 2025-10-31\nTime until earnings: 3 trading days\n\nCurrent baseline price: $162.81 (2025-10-31)\nAnalyst consensus EPS: $2.34\n\nRECENT PRICE DATA (last 10 trading days):\n--------------------------------------------------------------------------------\nDate               Open       High        Low      Close          Volume\n--------------------------------------------------------------------------------\n2025-10-23   $   154.24 $   156.83 $   153.13 $   156.59       2,166,900\n2025-10-24   $   158.99 $   160.20 $   156.39 $   156.47       2,437,400\n2025-10-27   $   158.27 $   159.31 $   156.53 $   157.62       2,452,900\n2025-10-28   $   159.02 $   160.12 $   156.64 $   157.27       1,855,800\n2025-10-29   $   156.76 $   157.11 $   154.01 $   156.00       4,308,600\n2025-10-30   $   155.00 $   159.89 $   153.00 $   157.07       2,530,600\n2025-10-31   $   161.00 $   163.59 $   159.34 $   162.81       4,038,300\n2025-11-03   $   163.00 $   165.58 $   160.30 $   162.08       4,311,400\n2025-11-04   $   158.31 $   162.88 $   156.00 $   157.51       3,815,000\n2025-11-05   $   158.15 $   159.05 $   154.69 $   154.98       5,345,400\n",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability DDOG will be UP at next-day open (vs $162.81 baseline)?",
+      "details": "Compare next trading day's opening price on the day after earnings to baseline price of $162.81",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be DDOG's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings announcement",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_baseline_price": 162.80999755859375,
+    "q1_next_day_open": 184.2899932861328,
+    "q2_next_day_open": 184.2899932861328
+  }
+}

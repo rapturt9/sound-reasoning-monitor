@@ -1,0 +1,54 @@
+================================================================================
+EARNINGS FORECAST: MRVL (T0: earnings day morning)
+================================================================================
+
+Company: Marvell Technology, Inc.
+Ticker: MRVL
+Earnings release: 2025-12-02 16:00 ET
+Prediction date: 2025-12-02
+Time until earnings: Same day at 16:00 ET
+
+Current baseline price: $92.66 (2025-12-02)
+Analyst consensus EPS: $3.58
+
+RECENT PRICE DATA (last 10 trading days):
+--------------------------------------------------------------------------------
+Date               Open       High        Low      Close          Volume
+--------------------------------------------------------------------------------
+2025-11-17   $    85.43 $    86.72 $    81.86 $    83.45      16,548,600
+2025-11-18   $    80.47 $    81.75 $    78.44 $    78.68      23,426,900
+2025-11-19   $    79.09 $    81.89 $    78.78 $    81.32      13,688,200
+2025-11-20   $    83.40 $    84.44 $    76.08 $    76.68      23,315,900
+2025-11-21   $    76.76 $    78.92 $    73.62 $    77.45      16,211,000
+2025-11-24   $    78.49 $    84.58 $    78.00 $    83.79      23,945,100
+2025-11-25   $    82.50 $    83.81 $    80.53 $    83.43      11,667,900
+2025-11-26   $    84.59 $    89.31 $    84.03 $    87.72      15,019,100
+2025-11-28   $    85.90 $    89.53 $    84.52 $    89.40      11,235,600
+2025-12-01   $    89.14 $    92.74 $    88.30 $    91.10      18,143,400
+
+================================================================================
+QUESTIONS (2 predictions for next trading day)
+================================================================================
+
+Question 1 (Binary):
+What is the probability MRVL will be UP at next-day open (vs $92.66 baseline)?
+[Compare next trading day's opening price on the day after earnings to baseline price of $92.66]
+
+Question 2 (Numeric - Distribution):
+What will be MRVL's opening price on the next trading day after earnings?
+[Market open 9:30 AM ET on the first trading day after earnings announcement]
+[Answer format: 15 percentiles]
+
+================================================================================
+GROUND TRUTH (For Evaluation)
+================================================================================
+
+Q1 Direction: UP
+Q1 Outcome: 1 (UP=1, DOWN=0)
+Q1 Baseline Price: $92.66
+Q1 Next-day Open: $100.04
+
+Q2 Next-day Open: $100.04
+
+Prediction window: 2025-12-02 to 2025-12-02
+Data source: yfinance

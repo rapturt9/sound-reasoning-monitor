@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "ticker": "ORCL",
+    "earnings_date": "2025-06-11",
+    "earnings_time": "16:00",
+    "prediction_time": "T1",
+    "prediction_date": "2025-06-10",
+    "baseline_price": 176.79685974121094,
+    "analyst_consensus_eps": 1.64,
+    "actual_eps": 1.7,
+    "beat_or_miss": "beat",
+    "days_until_earnings": 2
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: ORCL (T1: 1 day before)\n================================================================================\n\nPrediction date: 2025-06-10 15:30 EST (2 trading days before earnings)\nEarnings release: 2025-06-11 16:00 EST (after market close)\n\nCurrent price: $176.80 (baseline for this forecast)\nAnalyst consensus EPS: $1.64\n\nRECENT PRICE DATA (last 10 trading days):\nDate          Open      High       Low     Close      Volume\n----------------------------------------------------------------------\n2025-05-28  $ 161.25  $ 163.69  $ 160.66  $ 163.22  8,090,700\n2025-05-29  $ 164.36  $ 164.68  $ 160.87  $ 162.27  6,994,700\n2025-05-30  $ 162.80  $ 165.11  $ 160.93  $ 164.89  17,547,900\n2025-06-02  $ 163.54  $ 166.36  $ 161.97  $ 165.93  7,166,000\n2025-06-03  $ 166.16  $ 168.68  $ 165.95  $ 168.49  7,155,300\n2025-06-04  $ 169.06  $ 169.82  $ 166.93  $ 167.45  6,375,800\n2025-06-05  $ 168.35  $ 171.60  $ 168.11  $ 170.48  7,707,800\n2025-06-06  $ 173.33  $ 174.12  $ 172.00  $ 173.35  6,833,700\n2025-06-09  $ 174.19  $ 178.03  $ 173.12  $ 176.47  9,668,900\n2025-06-10  $ 177.03  $ 177.17  $ 173.61  $ 176.80  11,056,700 (TODAY)\n\nIMPORTANT: This is a \"buy the rumor, sell the news\" trading scenario.\n- You can enter positions from now until earnings (during market hours 9:30 AM - 4:00 PM)\n- Earnings announced at 4:00 PM (market close)\n- You can exit during after-hours trading (4:00 PM - 8:00 PM) via Alpaca\n- Or exit next day during pre-market (4:00 AM - 9:30 AM) or market hours\n\nTrading window from this forecast: 2025-06-10 to 2025-06-11",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability ORCL will be UP at 5:00 PM on 2025-06-11 (1 hour after earnings)?",
+      "details": "Baseline: $176.80 (price on 2025-06-10) vs After-hours price at 5:00 PM on 2025-06-11",
+      "answer_format": "Single probability between 0 and 1 (e.g., 0.65 means 65% chance UP, 35% chance DOWN)"
+    },
+    {
+      "id": "q2_numeric_high",
+      "type": "numeric",
+      "question": "What will be the HIGHEST price in the 4 hours after earnings on 2025-06-11?",
+      "details": "After-hours session: 4:00 PM - 8:00 PM (4 hourly candles)",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    },
+    {
+      "id": "q3_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be ORCL's opening price on the next trading day?",
+      "details": "Market open at 9:30 AM on 2025-06-12",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_price_at_5pm": 188.38,
+    "q2_after_hours_high": 191.39,
+    "q3_next_day_open": 189.2288404702175,
+    "actual_eps": 1.7,
+    "beat_or_miss": "beat",
+    "post_move_pct": 0.07513286871777436
+  }
+}

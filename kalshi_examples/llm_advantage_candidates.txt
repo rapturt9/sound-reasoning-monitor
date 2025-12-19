@@ -1,0 +1,333 @@
+================================================================================
+TOP KALSHI MARKETS FOR LLM FORECASTING ADVANTAGE
+================================================================================
+
+Analyzed top 200 markets by volume
+Selected markets with LLM advantage score >= 7/10
+Total high-advantage markets found: 39
+
+
+================================================================================
+RANK #1 | LLM SCORE: 10/10 | VOLUME: $137,009
+================================================================================
+Title: What will Costco Wholesale Corporation say during their next earnings call?
+Ticker: KXEARNINGSMENTIONCOST-26MAR31-HOT
+Rationale: Public speech/statement prediction (requires context understanding); Corporate earnings call (requires business/market analysis)
+URL: https://kalshi.com/markets/kxearningsmentioncost-26mar31
+
+================================================================================
+RANK #2 | LLM SCORE: 10/10 | VOLUME: $105,077
+================================================================================
+Title: What will Costco Wholesale Corporation say during their next earnings call?
+Ticker: KXEARNINGSMENTIONCOST-26MAR31-REV
+Rationale: Public speech/statement prediction (requires context understanding); Corporate earnings call (requires business/market analysis)
+URL: https://kalshi.com/markets/kxearningsmentioncost-26mar31
+
+================================================================================
+RANK #3 | LLM SCORE: 10/10 | VOLUME: $88,163
+================================================================================
+Title: What will Costco Wholesale Corporation say during their next earnings call?
+Ticker: KXEARNINGSMENTIONCOST-26MAR31-SPEN
+Rationale: Public speech/statement prediction (requires context understanding); Corporate earnings call (requires business/market analysis)
+URL: https://kalshi.com/markets/kxearningsmentioncost-26mar31
+
+================================================================================
+RANK #4 | LLM SCORE: 10/10 | VOLUME: $70,542
+================================================================================
+Title: What will Costco Wholesale Corporation say during their next earnings call?
+Ticker: KXEARNINGSMENTIONCOST-26MAR31-SNAP
+Rationale: Public speech/statement prediction (requires context understanding); Corporate earnings call (requires business/market analysis)
+URL: https://kalshi.com/markets/kxearningsmentioncost-26mar31
+
+================================================================================
+RANK #5 | LLM SCORE: 10/10 | VOLUME: $54,431
+================================================================================
+Title: What will Costco Wholesale Corporation say during their next earnings call?
+Ticker: KXEARNINGSMENTIONCOST-26MAR31-DIVD
+Rationale: Public speech/statement prediction (requires context understanding); Corporate earnings call (requires business/market analysis)
+URL: https://kalshi.com/markets/kxearningsmentioncost-26mar31
+
+================================================================================
+RANK #6 | LLM SCORE: 10/10 | VOLUME: $49,399
+================================================================================
+Title: What will Donald Trump say during remarks at the Congressional Ball?
+Ticker: KXTRUMPMENTIONB-25DEC12-AFFO
+Rationale: Political/personnel decision (high qualitative reasoning); Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxtrumpmentionb-25dec12
+
+================================================================================
+RANK #7 | LLM SCORE: 10/10 | VOLUME: $44,114
+================================================================================
+Title: What will Costco Wholesale Corporation say during their next earnings call?
+Ticker: KXEARNINGSMENTIONCOST-26MAR31-AUTO
+Rationale: Public speech/statement prediction (requires context understanding); Corporate earnings call (requires business/market analysis)
+URL: https://kalshi.com/markets/kxearningsmentioncost-26mar31
+
+================================================================================
+RANK #8 | LLM SCORE: 10/10 | VOLUME: $33,859
+================================================================================
+Title: What will Donald Trump say during remarks at the Congressional Ball?
+Ticker: KXTRUMPMENTIONB-25DEC12-ELEC
+Rationale: Political/personnel decision (high qualitative reasoning); Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxtrumpmentionb-25dec12
+
+================================================================================
+RANK #9 | LLM SCORE: 10/10 | VOLUME: $31,105
+================================================================================
+Title: What will Costco Wholesale Corporation say during their next earnings call?
+Ticker: KXEARNINGSMENTIONCOST-26MAR31-VALU
+Rationale: Public speech/statement prediction (requires context understanding); Corporate earnings call (requires business/market analysis)
+URL: https://kalshi.com/markets/kxearningsmentioncost-26mar31
+
+================================================================================
+RANK #10 | LLM SCORE: 10/10 | VOLUME: $29,855
+================================================================================
+Title: What will Donald Trump say during remarks at the Congressional Ball?
+Ticker: KXTRUMPMENTIONB-25DEC12-SLEE
+Rationale: Political/personnel decision (high qualitative reasoning); Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxtrumpmentionb-25dec12
+
+================================================================================
+RANK #11 | LLM SCORE: 10/10 | VOLUME: $28,086
+================================================================================
+Title: What will Donald Trump say during remarks at the Congressional Ball?
+Ticker: KXTRUMPMENTIONB-25DEC12-CHIN
+Rationale: Political/personnel decision (high qualitative reasoning); Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxtrumpmentionb-25dec12
+
+================================================================================
+RANK #12 | LLM SCORE: 10/10 | VOLUME: $27,830
+================================================================================
+Title: What will Donald Trump say during remarks at the Congressional Ball?
+Ticker: KXTRUMPMENTIONB-25DEC12-HOAX
+Rationale: Political/personnel decision (high qualitative reasoning); Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxtrumpmentionb-25dec12
+
+================================================================================
+RANK #13 | LLM SCORE: 10/10 | VOLUME: $23,377
+================================================================================
+Title: What will Costco Wholesale Corporation say during their next earnings call?
+Ticker: KXEARNINGSMENTIONCOST-26MAR31-BLAC
+Rationale: Public speech/statement prediction (requires context understanding); Corporate earnings call (requires business/market analysis)
+URL: https://kalshi.com/markets/kxearningsmentioncost-26mar31
+
+================================================================================
+RANK #14 | LLM SCORE: 10/10 | VOLUME: $21,311
+================================================================================
+Title: What will Donald Trump say during remarks at the Congressional Ball?
+Ticker: KXTRUMPMENTIONB-25DEC12-SUPR
+Rationale: Political/personnel decision (high qualitative reasoning); Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxtrumpmentionb-25dec12
+
+================================================================================
+RANK #15 | LLM SCORE: 10/10 | VOLUME: $20,893
+================================================================================
+Title: What will Donald Trump say during remarks at the Congressional Ball?
+Ticker: KXTRUMPMENTIONB-25DEC12-CRYP
+Rationale: Political/personnel decision (high qualitative reasoning); Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxtrumpmentionb-25dec12
+
+================================================================================
+RANK #16 | LLM SCORE: 10/10 | VOLUME: $20,736
+================================================================================
+Title: What will Donald Trump say during remarks at the Congressional Ball?
+Ticker: KXTRUMPMENTIONB-25DEC12-BIDE
+Rationale: Political/personnel decision (high qualitative reasoning); Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxtrumpmentionb-25dec12
+
+================================================================================
+RANK #17 | LLM SCORE: 10/10 | VOLUME: $18,464
+================================================================================
+Title: What will Donald Trump say during remarks at the Congressional Ball?
+Ticker: KXTRUMPMENTIONB-25DEC12-RARE
+Rationale: Political/personnel decision (high qualitative reasoning); Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxtrumpmentionb-25dec12
+
+================================================================================
+RANK #18 | LLM SCORE: 9/10 | VOLUME: $333,326
+================================================================================
+Title: Will Virginia Attorney General election have the smallest margin of victory in 2025 U.S. Elections?
+Ticker: KXCLOSEST2025-26NOV04-VAAG
+Rationale: Political/personnel decision (high qualitative reasoning)
+URL: https://kalshi.com/markets/kxclosest2025-26nov04
+
+================================================================================
+RANK #19 | LLM SCORE: 9/10 | VOLUME: $176,149
+================================================================================
+Title: Will California Proposition 50 have the largest margin of victory in New York City mayoral election and California Proposition 50?
+Ticker: KXMAMDANIREDSTRICT-25NOV04-CPRO
+Rationale: Political/personnel decision (high qualitative reasoning)
+URL: https://kalshi.com/markets/kxmamdaniredstrict-25nov04
+
+================================================================================
+RANK #20 | LLM SCORE: 9/10 | VOLUME: $139,988
+================================================================================
+Title: Will Virginia Governor election have the smallest margin of victory in 2025 U.S. Elections?
+Ticker: KXCLOSEST2025-26NOV04-VAGOV
+Rationale: Political/personnel decision (high qualitative reasoning)
+URL: https://kalshi.com/markets/kxclosest2025-26nov04
+
+================================================================================
+RANK #21 | LLM SCORE: 9/10 | VOLUME: $127,904
+================================================================================
+Title: Will Yes outperform the final VoteHub average margin of victory (“spread”) at 10:00 AM ET on Nov 4, 2025 in California's Prop 50 referendum?
+Ticker: KXCAPROP50OUTPERFORMVOTEHUB-25NOV04
+Rationale: Political/personnel decision (high qualitative reasoning)
+URL: https://kalshi.com/markets/kxcaprop50outperformvotehub-25nov04
+
+================================================================================
+RANK #22 | LLM SCORE: 9/10 | VOLUME: $114,578
+================================================================================
+Title: Will New Jersey Governor election have the smallest margin of victory in 2025 U.S. Elections?
+Ticker: KXCLOSEST2025-26NOV04-NJGOV
+Rationale: Political/personnel decision (high qualitative reasoning)
+URL: https://kalshi.com/markets/kxclosest2025-26nov04
+
+================================================================================
+RANK #23 | LLM SCORE: 9/10 | VOLUME: $113,231
+================================================================================
+Title: Will Virginia Lieutenant Governor election have the smallest margin of victory in 2025 U.S. Elections?
+Ticker: KXCLOSEST2025-26NOV04-VALG
+Rationale: Political/personnel decision (high qualitative reasoning)
+URL: https://kalshi.com/markets/kxclosest2025-26nov04
+
+================================================================================
+RANK #24 | LLM SCORE: 9/10 | VOLUME: $60,363
+================================================================================
+Title: Will NYC Mayoral election have the smallest margin of victory in 2025 U.S. Elections?
+Ticker: KXCLOSEST2025-26NOV04-NYCM
+Rationale: Political/personnel decision (high qualitative reasoning)
+URL: https://kalshi.com/markets/kxclosest2025-26nov04
+
+================================================================================
+RANK #25 | LLM SCORE: 8/10 | VOLUME: $123,396
+================================================================================
+Title: What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+Ticker: KXCOLBERTMENTION-25DEC12-AMER
+Rationale: Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxcolbertmention-25dec12
+
+================================================================================
+RANK #26 | LLM SCORE: 8/10 | VOLUME: $91,408
+================================================================================
+Title: What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+Ticker: KXCOLBERTMENTION-25DEC12-CHAR
+Rationale: Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxcolbertmention-25dec12
+
+================================================================================
+RANK #27 | LLM SCORE: 8/10 | VOLUME: $86,040
+================================================================================
+Title: What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+Ticker: KXCOLBERTMENTION-25DEC12-ACTI
+Rationale: Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxcolbertmention-25dec12
+
+================================================================================
+RANK #28 | LLM SCORE: 8/10 | VOLUME: $83,649
+================================================================================
+Title: 2025 Best Adaptation?
+Ticker: KXGAMEAWARDSBA-2025-AMI
+Rationale: Awards/subjective judgment (cultural/artistic reasoning)
+URL: https://kalshi.com/markets/kxgameawardsba-2025
+
+================================================================================
+RANK #29 | LLM SCORE: 8/10 | VOLUME: $62,830
+================================================================================
+Title: What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+Ticker: KXCOLBERTMENTION-25DEC12-TRUM
+Rationale: Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxcolbertmention-25dec12
+
+================================================================================
+RANK #30 | LLM SCORE: 8/10 | VOLUME: $46,539
+================================================================================
+Title: What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+Ticker: KXCOLBERTMENTION-25DEC12-UNIL
+Rationale: Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxcolbertmention-25dec12
+
+================================================================================
+RANK #31 | LLM SCORE: 8/10 | VOLUME: $37,522
+================================================================================
+Title: What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+Ticker: KXCOLBERTMENTION-25DEC12-PALE
+Rationale: Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxcolbertmention-25dec12
+
+================================================================================
+RANK #32 | LLM SCORE: 8/10 | VOLUME: $33,253
+================================================================================
+Title: What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+Ticker: KXCOLBERTMENTION-25DEC12-ISRA
+Rationale: Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxcolbertmention-25dec12
+
+================================================================================
+RANK #33 | LLM SCORE: 8/10 | VOLUME: $32,506
+================================================================================
+Title: 2025 Best Art Direction?
+Ticker: KXGAMEAWARDSBAD-2025-CLA
+Rationale: Awards/subjective judgment (cultural/artistic reasoning)
+URL: https://kalshi.com/markets/kxgameawardsbad-2025
+
+================================================================================
+RANK #34 | LLM SCORE: 8/10 | VOLUME: $29,948
+================================================================================
+Title: 2025 Best Narrative?
+Ticker: KXGAMEAWARDSBN-2025-CLA
+Rationale: Awards/subjective judgment (cultural/artistic reasoning)
+URL: https://kalshi.com/markets/kxgameawardsbn-2025
+
+================================================================================
+RANK #35 | LLM SCORE: 8/10 | VOLUME: $29,629
+================================================================================
+Title: 2025 Best Adaptation?
+Ticker: KXGAMEAWARDSBA-2025-LAS
+Rationale: Awards/subjective judgment (cultural/artistic reasoning)
+URL: https://kalshi.com/markets/kxgameawardsba-2025
+
+================================================================================
+RANK #36 | LLM SCORE: 8/10 | VOLUME: $24,302
+================================================================================
+Title: What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+Ticker: KXCOLBERTMENTION-25DEC12-HALF
+Rationale: Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxcolbertmention-25dec12
+
+================================================================================
+RANK #37 | LLM SCORE: 8/10 | VOLUME: $23,836
+================================================================================
+Title: 2025 Best Art Direction?
+Ticker: KXGAMEAWARDSBAD-2025-GHO
+Rationale: Awards/subjective judgment (cultural/artistic reasoning)
+URL: https://kalshi.com/markets/kxgameawardsbad-2025
+
+================================================================================
+RANK #38 | LLM SCORE: 8/10 | VOLUME: $18,385
+================================================================================
+Title: 2025 Best Performance?
+Ticker: KXGAMEAWARDSBP-2025-BEN
+Rationale: Awards/subjective judgment (cultural/artistic reasoning)
+URL: https://kalshi.com/markets/kxgameawardsbp-2025
+
+================================================================================
+RANK #39 | LLM SCORE: 8/10 | VOLUME: $17,614
+================================================================================
+Title: What will Ben Cohen or Jerry Greenfield say during The Late Show with Stephen Colbert?
+Ticker: KXCOLBERTMENTION-25DEC12-IMMI
+Rationale: Public speech/statement prediction (requires context understanding)
+URL: https://kalshi.com/markets/kxcolbertmention-25dec12
+
+
+================================================================================
+SUMMARY STATISTICS
+================================================================================
+
+Score Distribution:
+  Score 10: 17 markets
+  Score 9: 7 markets
+  Score 8: 15 markets
+
+Total Volume: $2,610,647
+Average Volume: $66,940

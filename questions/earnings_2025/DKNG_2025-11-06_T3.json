@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "ticker": "DKNG",
+    "company_name": "DraftKings Inc.",
+    "earnings_date": "2025-11-06",
+    "earnings_time": "16:00",
+    "prediction_time": "T3",
+    "prediction_date": "2025-10-31",
+    "baseline_price": 30.59000015258789,
+    "analyst_consensus_eps": 1.64245,
+    "data_source": "yfinance"
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: DKNG (T3: 3 days before)\n================================================================================\n\nCompany: DraftKings Inc.\nTicker: DKNG\nEarnings release: 2025-11-06 16:00 ET\nPrediction date: 2025-10-31\nTime until earnings: 3 trading days\n\nCurrent baseline price: $30.59 (2025-10-31)\nAnalyst consensus EPS: $1.64\n\nRECENT PRICE DATA (last 10 trading days):\n--------------------------------------------------------------------------------\nDate               Open       High        Low      Close          Volume\n--------------------------------------------------------------------------------\n2025-10-23   $    34.50 $    35.26 $    34.16 $    34.70      12,398,800\n2025-10-24   $    35.01 $    35.05 $    32.86 $    33.00      22,562,600\n2025-10-27   $    32.92 $    33.38 $    32.01 $    32.96      18,139,400\n2025-10-28   $    31.83 $    32.67 $    29.92 $    31.16      36,673,100\n2025-10-29   $    31.11 $    31.98 $    30.55 $    30.65      16,425,600\n2025-10-30   $    30.30 $    30.84 $    29.89 $    30.14      13,789,900\n2025-10-31   $    30.17 $    30.60 $    29.78 $    30.59      15,358,000\n2025-11-03   $    30.76 $    31.32 $    30.42 $    30.57      14,778,100\n2025-11-04   $    29.47 $    29.74 $    28.38 $    28.61      22,291,600\n2025-11-05   $    28.94 $    28.95 $    27.89 $    27.92      17,147,600\n",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability DKNG will be UP at next-day open (vs $30.59 baseline)?",
+      "details": "Compare next trading day's opening price on the day after earnings to baseline price of $30.59",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be DKNG's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings announcement",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "DOWN",
+    "q1_outcome": 0,
+    "q1_baseline_price": 30.59000015258789,
+    "q1_next_day_open": 26.790000915527344,
+    "q2_next_day_open": 26.790000915527344
+  }
+}

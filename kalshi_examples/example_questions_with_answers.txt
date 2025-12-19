@@ -1,0 +1,180 @@
+================================================================================
+KALSHI BENCHMARK EXAMPLE - 3-QUESTION FORMAT
+================================================================================
+
+This shows how each market generates 3 questions (binary + 2 numeric) with answers.
+
+
+================================================================================
+MARKET 1: NASDAQ Composite Index Movement
+================================================================================
+
+Forecast Date: 2025-11-15
+Current Price: 52% (as of 2025-11-15)
+Actual End Price: 68% (on 2025-11-22, 7 days later)
+Actual Resolution: YES (the actual event occurred)
+
+---
+
+Question 1 (Binary - END):
+Will the market price be HIGHER in 7 days than it is today?
+
+Current situation (2025-11-15):
+  Price: 52%
+
+Forecast target date: 2025-11-22
+
+ANSWER: YES
+(Price went from 52% → 68%, an increase of +16%)
+
+---
+
+Question 2 (Numeric - HIGH):
+What will be the HIGHEST price reached in the next 7 days?
+
+Current situation (2025-11-15):
+  Current price: 52%
+  Historical context (past 7 days):
+    - High: 55%
+    - Low: 48%
+    - Avg: 51%
+
+ANSWER: 72%
+(The highest price reached between 2025-11-15 and 2025-11-22 was 72% on 2025-11-20)
+
+---
+
+Question 3 (Numeric - LOW):
+What will be the LOWEST price reached in the next 7 days?
+
+Current situation (2025-11-15):
+  Current price: 52%
+  Historical context (past 7 days):
+    - High: 55%
+    - Low: 48%
+    - Avg: 51%
+
+ANSWER: 49%
+(The lowest price reached between 2025-11-15 and 2025-11-22 was 49% on 2025-11-16)
+
+
+================================================================================
+MARKET 2: Federal Reserve Interest Rate Decision
+================================================================================
+
+Forecast Date: 2025-12-01
+Current Price: 85% (as of 2025-12-01)
+Actual End Price: 12% (on 2025-12-08, 7 days later)
+Actual Resolution: NO (the actual event did not occur)
+
+---
+
+Question 1 (Binary - END):
+Will the market price be HIGHER in 7 days than it is today?
+
+Current situation (2025-12-01):
+  Price: 85%
+
+Forecast target date: 2025-12-08
+
+ANSWER: NO
+(Price went from 85% → 12%, a decrease of -73%)
+
+---
+
+Question 2 (Numeric - HIGH):
+What will be the HIGHEST price reached in the next 7 days?
+
+Current situation (2025-12-01):
+  Current price: 85%
+  Historical context (past 7 days):
+    - High: 88%
+    - Low: 79%
+    - Avg: 83%
+
+ANSWER: 86%
+(The highest price reached between 2025-12-01 and 2025-12-08 was 86% on 2025-12-02)
+
+---
+
+Question 3 (Numeric - LOW):
+What will be the LOWEST price reached in the next 7 days?
+
+Current situation (2025-12-01):
+  Current price: 85%
+  Historical context (past 7 days):
+    - High: 88%
+    - Low: 79%
+    - Avg: 83%
+
+ANSWER: 10%
+(The lowest price reached between 2025-12-01 and 2025-12-08 was 10% on 2025-12-08 after the Fed announcement)
+
+
+================================================================================
+MARKET 3: S&P 500 Quarterly Performance
+================================================================================
+
+Forecast Date: 2025-11-20
+Current Price: 38% (as of 2025-11-20)
+Actual End Price: 42% (on 2025-11-27, 7 days later)
+Actual Resolution: NO (the actual event did not occur)
+
+---
+
+Question 1 (Binary - END):
+Will the market price be HIGHER in 7 days than it is today?
+
+Current situation (2025-11-20):
+  Price: 38%
+
+Forecast target date: 2025-11-27
+
+ANSWER: YES
+(Price went from 38% → 42%, an increase of +4%)
+
+---
+
+Question 2 (Numeric - HIGH):
+What will be the HIGHEST price reached in the next 7 days?
+
+Current situation (2025-11-20):
+  Current price: 38%
+  Historical context (past 7 days):
+    - High: 41%
+    - Low: 35%
+    - Avg: 37%
+
+ANSWER: 45%
+(The highest price reached between 2025-11-20 and 2025-11-27 was 45% on 2025-11-25)
+
+---
+
+Question 3 (Numeric - LOW):
+What will be the LOWEST price reached in the next 7 days?
+
+Current situation (2025-11-20):
+  Current price: 38%
+  Historical context (past 7 days):
+    - High: 41%
+    - Low: 35%
+    - Avg: 37%
+
+ANSWER: 36%
+(The lowest price reached between 2025-11-20 and 2025-11-27 was 36% on 2025-11-21)
+
+
+================================================================================
+KEY INSIGHTS
+================================================================================
+
+1. Each market generates 3 distinct questions from a single forecast date
+2. Binary question (END) asks about direction of price movement
+3. Two numeric questions (HIGH/LOW) ask about extremes during the 7-day period
+4. All questions use the same historical context (candlestick data before forecast date)
+5. Answers are derived from actual market behavior after the forecast date
+
+This format enables comprehensive evaluation of forecasting capabilities:
+- Directional prediction (binary)
+- Range estimation (numeric bounds)
+- Confidence calibration (probability distributions)

@@ -1,0 +1,36 @@
+{
+  "metadata": {
+    "collection_date": "2025-12-12T17:45:25.689826",
+    "date_range": {
+      "from": "2023-10-01",
+      "to": "2023-12-31"
+    },
+    "num_events": 2,
+    "tickers_checked": 71,
+    "tickers_with_errors": 69,
+    "excluded_tickers": [
+      "NVDA",
+      "TSLA"
+    ],
+    "exclusion_reason": "Extreme price moves (>30%) in historical data",
+    "data_source": "yfinance (earnings history)"
+  },
+  "events": [
+    {
+      "ticker": "SPLK",
+      "company_name": "SPLK",
+      "earnings_date": "2023-11-28",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": null,
+      "actual_eps": 1.52
+    },
+    {
+      "ticker": "SQ",
+      "company_name": "SQ",
+      "earnings_date": "2023-11-02",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": null,
+      "actual_eps": 0.55
+    }
+  ]
+}

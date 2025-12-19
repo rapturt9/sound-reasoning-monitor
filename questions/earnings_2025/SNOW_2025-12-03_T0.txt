@@ -1,0 +1,54 @@
+================================================================================
+EARNINGS FORECAST: SNOW (T0: earnings day morning)
+================================================================================
+
+Company: Snowflake Inc.
+Ticker: SNOW
+Earnings release: 2025-12-03 16:00 ET
+Prediction date: 2025-12-03
+Time until earnings: Same day at 16:00 ET
+
+Current baseline price: $262.58 (2025-12-03)
+Analyst consensus EPS: $1.64
+
+RECENT PRICE DATA (last 10 trading days):
+--------------------------------------------------------------------------------
+Date               Open       High        Low      Close          Volume
+--------------------------------------------------------------------------------
+2025-11-18   $   250.80 $   256.87 $   248.02 $   254.51       2,668,200
+2025-11-19   $   252.89 $   256.45 $   250.79 $   252.98       1,966,500
+2025-11-20   $   258.60 $   262.25 $   244.38 $   244.66       3,669,400
+2025-11-21   $   245.64 $   246.37 $   228.58 $   234.03       6,823,900
+2025-11-24   $   237.70 $   244.09 $   236.05 $   241.99       4,587,800
+2025-11-25   $   241.66 $   250.99 $   237.93 $   250.32       3,505,100
+2025-11-26   $   250.00 $   250.72 $   247.69 $   248.66       3,319,500
+2025-11-28   $   249.65 $   254.00 $   248.85 $   251.24       1,944,100
+2025-12-01   $   249.09 $   253.22 $   246.01 $   252.00       4,365,000
+2025-12-02   $   261.05 $   268.21 $   258.33 $   259.68       6,626,600
+
+================================================================================
+QUESTIONS (2 predictions for next trading day)
+================================================================================
+
+Question 1 (Binary):
+What is the probability SNOW will be UP at next-day open (vs $262.58 baseline)?
+[Compare next trading day's opening price on the day after earnings to baseline price of $262.58]
+
+Question 2 (Numeric - Distribution):
+What will be SNOW's opening price on the next trading day after earnings?
+[Market open 9:30 AM ET on the first trading day after earnings announcement]
+[Answer format: 15 percentiles]
+
+================================================================================
+GROUND TRUTH (For Evaluation)
+================================================================================
+
+Q1 Direction: DOWN
+Q1 Outcome: 0 (UP=1, DOWN=0)
+Q1 Baseline Price: $262.58
+Q1 Next-day Open: $244.00
+
+Q2 Next-day Open: $244.00
+
+Prediction window: 2025-12-03 to 2025-12-03
+Data source: yfinance

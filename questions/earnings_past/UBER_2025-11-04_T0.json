@@ -1,0 +1,190 @@
+{
+  "metadata": {
+    "ticker": "UBER",
+    "company_name": "Uber Technologies, Inc.",
+    "earnings_date": "2025-11-04",
+    "earnings_time": "16:00",
+    "prediction_time": "T0",
+    "prediction_date": "2025-11-04",
+    "baseline_price": 91.97000122070312,
+    "analyst_consensus_eps": 4.24781,
+    "data_source": "yfinance",
+    "hourly_candles_count": 15
+  },
+  "context": "==========================================================================================\nEARNINGS FORECAST: UBER (T-0: earnings day at market open)\n==========================================================================================\n\nCompany: Uber Technologies, Inc.\nTicker: UBER\nEarnings release: 2025-11-04 16:00 ET\nPrediction date: 2025-11-04\nTime until earnings: Same day at 16:00 ET (after market close)\n\nBaseline price: $91.97 (2025-11-04)\nAnalyst consensus EPS: $4.25\n\nHOURLY CANDLESTICK DATA (last 3 days before prediction time):\n------------------------------------------------------------------------------------------\nDate         Time           Open       High        Low      Close          Volume\n------------------------------------------------------------------------------------------\n2025-11-03   04:00    $    96.56 $    97.44 $    96.56 $    97.21               0\n2025-11-03   05:00    $    97.20 $    97.31 $    96.80 $    97.02               0\n2025-11-03   06:00    $    97.02 $    97.20 $    96.99 $    97.18               0\n2025-11-03   07:00    $    97.18 $    97.28 $    96.95 $    97.04               0\n2025-11-03   08:00    $    97.05 $    97.35 $    96.50 $    97.00               0\n2025-11-03   09:30    $    97.66 $    98.33 $    96.82 $    96.98       4,485,980\n2025-11-03   10:30    $    97.00 $    97.82 $    96.78 $    97.75       2,390,527\n2025-11-03   11:30    $    97.74 $    98.45 $    97.72 $    98.17       2,519,976\n2025-11-03   12:30    $    98.15 $    99.34 $    98.08 $    99.32       2,438,866\n2025-11-03   13:30    $    99.35 $    99.75 $    99.15 $    99.67       3,545,617\n2025-11-03   14:30    $    99.68 $    99.99 $    99.63 $    99.93       2,966,322\n2025-11-03   15:30    $    99.93 $   100.35 $    99.76 $    99.79       5,123,087\n2025-11-03   16:00    $    99.79 $   100.65 $    96.50 $   100.49               0\n2025-11-03   17:00    $   100.46 $   100.72 $    99.72 $   100.70               0\n2025-11-03   18:00    $   100.63 $   100.69 $    99.72 $   100.20               0\n",
+  "hourly_data": [
+    {
+      "timestamp": "2025-11-03 04:00:00",
+      "date": "2025-11-03",
+      "time": "04:00",
+      "open": 96.56,
+      "high": 97.44,
+      "low": 96.56,
+      "close": 97.21,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 05:00:00",
+      "date": "2025-11-03",
+      "time": "05:00",
+      "open": 97.2,
+      "high": 97.31,
+      "low": 96.8,
+      "close": 97.02,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 06:00:00",
+      "date": "2025-11-03",
+      "time": "06:00",
+      "open": 97.02,
+      "high": 97.2,
+      "low": 96.99,
+      "close": 97.18,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 07:00:00",
+      "date": "2025-11-03",
+      "time": "07:00",
+      "open": 97.18,
+      "high": 97.28,
+      "low": 96.95,
+      "close": 97.04,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 08:00:00",
+      "date": "2025-11-03",
+      "time": "08:00",
+      "open": 97.05,
+      "high": 97.35,
+      "low": 96.5,
+      "close": 97.0,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 09:30:00",
+      "date": "2025-11-03",
+      "time": "09:30",
+      "open": 97.66000366210938,
+      "high": 98.33000183105469,
+      "low": 96.81999969482422,
+      "close": 96.98049926757812,
+      "volume": 4485980
+    },
+    {
+      "timestamp": "2025-11-03 10:30:00",
+      "date": "2025-11-03",
+      "time": "10:30",
+      "open": 97.0,
+      "high": 97.82420349121094,
+      "low": 96.77999877929688,
+      "close": 97.75,
+      "volume": 2390527
+    },
+    {
+      "timestamp": "2025-11-03 11:30:00",
+      "date": "2025-11-03",
+      "time": "11:30",
+      "open": 97.73999786376953,
+      "high": 98.44999694824219,
+      "low": 97.72000122070312,
+      "close": 98.16999816894531,
+      "volume": 2519976
+    },
+    {
+      "timestamp": "2025-11-03 12:30:00",
+      "date": "2025-11-03",
+      "time": "12:30",
+      "open": 98.15499877929688,
+      "high": 99.33999633789062,
+      "low": 98.08000183105469,
+      "close": 99.32499694824219,
+      "volume": 2438866
+    },
+    {
+      "timestamp": "2025-11-03 13:30:00",
+      "date": "2025-11-03",
+      "time": "13:30",
+      "open": 99.34700012207031,
+      "high": 99.75,
+      "low": 99.1500015258789,
+      "close": 99.66999816894531,
+      "volume": 3545617
+    },
+    {
+      "timestamp": "2025-11-03 14:30:00",
+      "date": "2025-11-03",
+      "time": "14:30",
+      "open": 99.68000030517578,
+      "high": 99.98500061035156,
+      "low": 99.62999725341797,
+      "close": 99.93000030517578,
+      "volume": 2966322
+    },
+    {
+      "timestamp": "2025-11-03 15:30:00",
+      "date": "2025-11-03",
+      "time": "15:30",
+      "open": 99.93000030517578,
+      "high": 100.3499984741211,
+      "low": 99.76000213623047,
+      "close": 99.78500366210938,
+      "volume": 5123087
+    },
+    {
+      "timestamp": "2025-11-03 16:00:00",
+      "date": "2025-11-03",
+      "time": "16:00",
+      "open": 99.79,
+      "high": 100.65,
+      "low": 96.5,
+      "close": 100.49,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 17:00:00",
+      "date": "2025-11-03",
+      "time": "17:00",
+      "open": 100.46,
+      "high": 100.72,
+      "low": 99.72,
+      "close": 100.7,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-03 18:00:00",
+      "date": "2025-11-03",
+      "time": "18:00",
+      "open": 100.63,
+      "high": 100.6899,
+      "low": 99.72,
+      "close": 100.2,
+      "volume": 0
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability UBER will be UP at next-day open (vs $91.97 baseline)?",
+      "details": "Compare next trading day's opening price to baseline of $91.97",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be UBER's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_baseline_price": 91.97000122070312,
+    "q1_next_day_open": 95.01000213623047,
+    "q2_next_day_open": 95.01000213623047
+  }
+}

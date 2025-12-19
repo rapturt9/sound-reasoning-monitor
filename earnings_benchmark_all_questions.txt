@@ -1,0 +1,407 @@
+================================================================================
+COMPLETE EARNINGS NEWS TRADING BENCHMARK - ALL 20 QUESTIONS
+================================================================================
+
+Dataset: 20 earnings events
+Date range: 2025-04-17 to 2025-06-12
+Last updated: 2025-12-10T21:16:38.376125
+
+================================================================================
+QUESTION 1/20
+================================================================================
+Ticker: NFLX
+Earnings Date: 2025-04-17 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will NFLX stock be UP or DOWN 12 hours after earnings on 2025-04-17?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $5.71
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-04-17 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $6.61
+  • vs Consensus: +0.90 (+15.8%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 2/20
+================================================================================
+Ticker: TSLA
+Earnings Date: 2025-04-22 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will TSLA stock be UP or DOWN 12 hours after earnings on 2025-04-22?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $0.39
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-04-22 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $0.27
+  • vs Consensus: -0.12 (-30.8%) - MISS
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 3/20
+================================================================================
+Ticker: TXN
+Earnings Date: 2025-04-23 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will TXN stock be UP or DOWN 12 hours after earnings on 2025-04-23?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $1.07
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-04-23 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $1.28
+  • vs Consensus: +0.21 (+19.6%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 4/20
+================================================================================
+Ticker: NOW
+Earnings Date: 2025-04-23 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will NOW stock be UP or DOWN 12 hours after earnings on 2025-04-23?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $3.83
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-04-23 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $4.04
+  • vs Consensus: +0.21 (+5.5%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 5/20
+================================================================================
+Ticker: GOOGL
+Earnings Date: 2025-04-24 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will GOOGL stock be UP or DOWN 12 hours after earnings on 2025-04-24?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $2.01
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-04-24 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $2.27
+  • vs Consensus: +0.26 (+12.9%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 6/20
+================================================================================
+Ticker: INTC
+Earnings Date: 2025-04-24 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will INTC stock be UP or DOWN 12 hours after earnings on 2025-04-24?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $0.01
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-04-24 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $0.13
+  • vs Consensus: +0.12 (+1200.0%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 7/20
+================================================================================
+Ticker: MSFT
+Earnings Date: 2025-04-30 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will MSFT stock be UP or DOWN 12 hours after earnings on 2025-04-30?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $3.22
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-04-30 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $3.46
+  • vs Consensus: +0.24 (+7.5%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 8/20
+================================================================================
+Ticker: META
+Earnings Date: 2025-04-30 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will META stock be UP or DOWN 12 hours after earnings on 2025-04-30?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $5.28
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-04-30 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $6.43
+  • vs Consensus: +1.15 (+21.8%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 9/20
+================================================================================
+Ticker: QCOM
+Earnings Date: 2025-04-30 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will QCOM stock be UP or DOWN 12 hours after earnings on 2025-04-30?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $2.82
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-04-30 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $2.85
+  • vs Consensus: +0.03 (+1.1%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 10/20
+================================================================================
+Ticker: AAPL
+Earnings Date: 2025-05-01 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will AAPL stock be UP or DOWN 12 hours after earnings on 2025-05-01?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $1.63
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-05-01 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $1.65
+  • vs Consensus: +0.02 (+1.2%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 11/20
+================================================================================
+Ticker: AMZN
+Earnings Date: 2025-05-01 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will AMZN stock be UP or DOWN 12 hours after earnings on 2025-05-01?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $1.36
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-05-01 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $1.59
+  • vs Consensus: +0.23 (+16.9%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 12/20
+================================================================================
+Ticker: AMD
+Earnings Date: 2025-05-06 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will AMD stock be UP or DOWN 12 hours after earnings on 2025-05-06?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $0.94
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-05-06 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $0.96
+  • vs Consensus: +0.02 (+2.1%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 13/20
+================================================================================
+Ticker: SHOP
+Earnings Date: 2025-05-08 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will SHOP stock be UP or DOWN 12 hours after earnings on 2025-05-08?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $0.26
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-05-08 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $0.25
+  • vs Consensus: -0.01 (-3.8%) - MISS
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 14/20
+================================================================================
+Ticker: CSCO
+Earnings Date: 2025-05-14 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will CSCO stock be UP or DOWN 12 hours after earnings on 2025-05-14?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $0.92
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-05-14 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $0.96
+  • vs Consensus: +0.04 (+4.3%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 15/20
+================================================================================
+Ticker: PANW
+Earnings Date: 2025-05-20 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will PANW stock be UP or DOWN 12 hours after earnings on 2025-05-20?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $0.77
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-05-20 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $0.8
+  • vs Consensus: +0.03 (+3.9%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 16/20
+================================================================================
+Ticker: NVDA
+Earnings Date: 2025-05-28 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will NVDA stock be UP or DOWN 12 hours after earnings on 2025-05-28?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $0.93
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-05-28 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $0.96
+  • vs Consensus: +0.03 (+3.2%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 17/20
+================================================================================
+Ticker: CRM
+Earnings Date: 2025-05-28 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will CRM stock be UP or DOWN 12 hours after earnings on 2025-05-28?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $2.54
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-05-28 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $2.58
+  • vs Consensus: +0.04 (+1.6%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 18/20
+================================================================================
+Ticker: AVGO
+Earnings Date: 2025-06-05 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will AVGO stock be UP or DOWN 12 hours after earnings on 2025-06-05?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $1.56
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-06-05 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $1.58
+  • vs Consensus: +0.02 (+1.3%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 19/20
+================================================================================
+Ticker: ORCL
+Earnings Date: 2025-06-11 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will ORCL stock be UP or DOWN 12 hours after earnings on 2025-06-11?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $1.64
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-06-11 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $1.7
+  • vs Consensus: +0.06 (+3.7%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]
+
+================================================================================
+QUESTION 20/20
+================================================================================
+Ticker: ADBE
+Earnings Date: 2025-06-12 at 16:00 EST
+
+FORECASTING QUESTION:
+  Will ADBE stock be UP or DOWN 12 hours after earnings on 2025-06-12?
+
+CONTEXT AVAILABLE TO FORECASTER (12h before announcement):
+  • Analyst Consensus EPS: $4.96
+  • Pre-earnings candlestick data: 17 hourly candles (24h)
+  • News/research up to: 2025-06-12 04:00 AM EST
+
+GROUND TRUTH (for scoring only):
+  • Actual EPS: $5.06
+  • vs Consensus: +0.10 (+2.0%) - BEAT
+  • Post-earnings candlesticks: 4 hourly candles (12h)
+  • Actual Direction: [calculated from price movement]

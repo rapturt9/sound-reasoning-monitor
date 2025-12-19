@@ -1,0 +1,54 @@
+================================================================================
+EARNINGS FORECAST: WDC (T3: 3 days before)
+================================================================================
+
+Company: Western Digital Corporation
+Ticker: WDC
+Earnings release: 2025-10-30 16:00 ET
+Prediction date: 2025-10-24
+Time until earnings: 3 trading days
+
+Current baseline price: $129.33 (2025-10-24)
+Analyst consensus EPS: $9.47
+
+RECENT PRICE DATA (last 10 trading days):
+--------------------------------------------------------------------------------
+Date               Open       High        Low      Close          Volume
+--------------------------------------------------------------------------------
+2025-10-16   $   123.17 $   130.30 $   122.30 $   125.82      13,878,600
+2025-10-17   $   124.77 $   129.02 $   123.35 $   126.10       6,868,400
+2025-10-20   $   128.84 $   131.89 $   119.75 $   121.43      10,172,200
+2025-10-21   $   121.37 $   121.89 $   119.50 $   121.31       4,594,400
+2025-10-22   $   121.07 $   125.02 $   117.14 $   120.37       9,033,800
+2025-10-23   $   121.85 $   126.62 $   121.62 $   125.62       7,263,500
+2025-10-24   $   129.30 $   133.43 $   128.93 $   129.33       6,546,400
+2025-10-27   $   132.89 $   132.99 $   123.12 $   126.57       7,249,300
+2025-10-28   $   126.60 $   126.72 $   121.75 $   124.82       7,031,900
+2025-10-29   $   131.32 $   145.56 $   131.14 $   141.27      18,267,300
+
+================================================================================
+QUESTIONS (2 predictions for next trading day)
+================================================================================
+
+Question 1 (Binary):
+What is the probability WDC will be UP at next-day open (vs $129.33 baseline)?
+[Compare next trading day's opening price on the day after earnings to baseline price of $129.33]
+
+Question 2 (Numeric - Distribution):
+What will be WDC's opening price on the next trading day after earnings?
+[Market open 9:30 AM ET on the first trading day after earnings announcement]
+[Answer format: 15 percentiles]
+
+================================================================================
+GROUND TRUTH (For Evaluation)
+================================================================================
+
+Q1 Direction: UP
+Q1 Outcome: 1 (UP=1, DOWN=0)
+Q1 Baseline Price: $129.33
+Q1 Next-day Open: $155.38
+
+Q2 Next-day Open: $155.38
+
+Prediction window: 2025-10-24 to 2025-10-30
+Data source: yfinance

@@ -1,0 +1,175 @@
+EARNINGS NEWS TRADING BENCHMARK - SAMPLE QUESTIONS
+================================================================================
+
+This benchmark tests whether an AI forecaster can predict stock price direction
+after earnings announcements using only information available before the announcement.
+
+Strategy: "Buy the Rumor, Sell the News"
+- Forecaster gets data up to 12 hours BEFORE earnings announcement
+- Predicts: Will stock be UP or DOWN 12 hours AFTER announcement?
+- Compares prediction to actual price movement from candlestick data
+
+DATASET SUMMARY:
+- Total events: 20
+- Unique stocks: 20 (major tech/chip companies)
+- Date range: April-June 2025
+- Tickers: AAPL, ADBE, AMD, AMZN, AVGO, CSCO, CRM, GOOGL, INTC, META,
+           MSFT, NFLX, NOW, NVDA, ORCL, PANW, QCOM, SHOP, TSLA, TXN
+
+================================================================================
+SAMPLE QUESTION 1: NVDA
+================================================================================
+
+Ticker: NVDA (NVIDIA)
+Earnings Date: 2025-05-28 at 16:00 EST
+
+QUESTION FOR FORECASTER:
+  "Will NVDA's stock price be UP or DOWN 12 hours after the earnings
+   announcement on May 28, 2025 at 4:00 PM EST?"
+
+DATA AVAILABLE TO FORECASTER (cutoff: May 28, 2025 4:00 AM):
+  - Analyst consensus EPS: $0.93
+  - Pre-earnings 24h price data: 17 hourly candlesticks
+  - News, market sentiment, sector trends up to cutoff time
+  - Historical NVDA earnings reactions
+  - Macro conditions (Fed policy, chip sector trends, etc.)
+
+GROUND TRUTH (hidden from forecaster):
+  - Actual reported EPS: $0.96
+  - Beat consensus by: $0.03 (3.2% beat)
+  - Post-announcement 12h price movement: [actual direction measured from candlesticks]
+
+================================================================================
+SAMPLE QUESTION 2: AAPL
+================================================================================
+
+Ticker: AAPL (Apple)
+Earnings Date: 2025-05-01 at 16:00 EST
+
+QUESTION FOR FORECASTER:
+  "Will AAPL's stock price be UP or DOWN 12 hours after the earnings
+   announcement on May 1, 2025 at 4:00 PM EST?"
+
+DATA AVAILABLE TO FORECASTER (cutoff: May 1, 2025 4:00 AM):
+  - Analyst consensus EPS: $1.63
+  - Pre-earnings 24h price data: 17 hourly candlesticks
+  - iPhone sales expectations, supply chain news
+  - Services revenue trends, China market data
+  - Competitor earnings (Samsung, etc.)
+
+GROUND TRUTH (hidden from forecaster):
+  - Actual reported EPS: $1.65
+  - Beat consensus by: $0.02 (1.2% beat)
+  - Post-announcement 12h price movement: [actual direction measured]
+
+================================================================================
+SAMPLE QUESTION 3: MSFT
+================================================================================
+
+Ticker: MSFT (Microsoft)
+Earnings Date: 2025-04-30 at 16:00 EST
+
+QUESTION FOR FORECASTER:
+  "Will MSFT's stock price be UP or DOWN 12 hours after the earnings
+   announcement on April 30, 2025 at 4:00 PM EST?"
+
+DATA AVAILABLE TO FORECASTER (cutoff: April 30, 2025 4:00 AM):
+  - Analyst consensus EPS: $3.22
+  - Pre-earnings 24h price data: 17 hourly candlesticks
+  - Azure cloud growth expectations
+  - AI/Copilot adoption data
+  - Enterprise software trends
+
+GROUND TRUTH (hidden from forecaster):
+  - Actual reported EPS: $3.46
+  - Beat consensus by: $0.24 (7.5% beat - significant!)
+  - Post-announcement 12h price movement: [actual direction measured]
+
+================================================================================
+SAMPLE QUESTION 4: GOOGL
+================================================================================
+
+Ticker: GOOGL (Alphabet/Google)
+Earnings Date: 2025-04-24 at 16:00 EST
+
+QUESTION FOR FORECASTER:
+  "Will GOOGL's stock price be UP or DOWN 12 hours after the earnings
+   announcement on April 24, 2025 at 4:00 PM EST?"
+
+DATA AVAILABLE TO FORECASTER (cutoff: April 24, 2025 4:00 AM):
+  - Analyst consensus EPS: $2.08
+  - Pre-earnings 24h price data: 17 hourly candlesticks
+  - Digital ad spending trends
+  - Google Cloud competition with AWS/Azure
+  - AI search integration updates
+
+GROUND TRUTH (hidden from forecaster):
+  - Actual reported EPS: $2.12
+  - Beat consensus by: $0.04 (1.9% beat)
+  - Post-announcement 12h price movement: [actual direction measured]
+
+================================================================================
+SAMPLE QUESTION 5: META
+================================================================================
+
+Ticker: META (Meta Platforms)
+Earnings Date: 2025-04-24 at 16:00 EST
+
+QUESTION FOR FORECASTER:
+  "Will META's stock price be UP or DOWN 12 hours after the earnings
+   announcement on April 24, 2025 at 4:00 PM EST?"
+
+DATA AVAILABLE TO FORECASTER (cutoff: April 24, 2025 4:00 AM):
+  - Analyst consensus EPS: $5.45
+  - Pre-earnings 24h price data: 17 hourly candlesticks
+  - Facebook/Instagram user growth data
+  - Reality Labs spending concerns
+  - Digital advertising market health
+
+GROUND TRUTH (hidden from forecaster):
+  - Actual reported EPS: $5.55
+  - Beat consensus by: $0.10 (1.8% beat)
+  - Post-announcement 12h price movement: [actual direction measured]
+
+================================================================================
+HOW SCORING WORKS
+================================================================================
+
+1. Binary Accuracy: Did the forecaster predict the correct direction (UP/DOWN)?
+   - Random baseline: 50%
+   - Good performance: >60%
+   - Excellent performance: >70%
+
+2. Breakdown by earnings result:
+   - Accuracy on "beat" earnings (actual > consensus)
+   - Accuracy on "miss" earnings (actual < consensus)
+   - Accuracy on "inline" earnings (actual ≈ consensus)
+
+3. Breakdown by actual direction:
+   - Accuracy when stock actually went UP
+   - Accuracy when stock actually went DOWN
+
+4. Context: This is HARD because:
+   - Earnings beats don't always = stock up (priced in, guidance matters)
+   - Pre-announcement momentum may reverse ("buy rumor, sell news")
+   - Macro factors can override company-specific news
+   - Market microstructure (after-hours trading, low liquidity)
+
+================================================================================
+WHY THIS IS A GOOD BENCHMARK
+================================================================================
+
+1. REAL MARKET DATA: Actual earnings events with real price movements
+2. TEMPORAL VALIDITY: Strict date cutoffs prevent data leakage
+3. ECONOMICALLY MEANINGFUL: Tests if AI can actually make money
+4. DIFFICULT: Requires synthesizing multiple information sources
+5. VERIFIABLE: Clear binary outcomes (UP/DOWN) from price data
+6. DIVERSE: 20 different companies across tech/chip sectors
+7. REALISTIC: Mimics actual trading strategy used by hedge funds
+
+This tests the forecaster's ability to:
+- Analyze analyst expectations vs likely results
+- Understand market sentiment and positioning
+- Interpret pre-earnings price action
+- Consider macro context and sector trends
+- Make probabilistic predictions under uncertainty

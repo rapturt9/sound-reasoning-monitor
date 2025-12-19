@@ -1,0 +1,101 @@
+
+====================================================================================================
+COMPREHENSIVE DATASET ANALYSIS
+====================================================================================================
+Total markets: 15,000
+Date range: 2025-08-01 to 2025-12-31
+Created: 2025-12-13T02:16:09.637026+00:00
+
+====================================================================================================
+CATEGORY ANALYSIS
+====================================================================================================
+Category                          Markets    Total Volume   Avg Volume   Max Volume
+----------------------------------------------------------------------------------------------------
+uncategorized                      15,000      25,927,592        1,729    1,517,886
+
+====================================================================================================
+TOP SERIES PER CATEGORY (showing top 5 per category)
+====================================================================================================
+
+UNCATEGORIZED (top 5 series):
+                       15000 markets,   25,927,592 vol, avg      1,729  |  BTC price up in next 15 mins?...
+
+====================================================================================================
+HIGH-VOLUME MARKETS (volume >= 50,000)
+====================================================================================================
+Found 90 markets with volume >= 50,000
+
+Rank   Category                   Volume Title                                                       
+----------------------------------------------------------------------------------------------------
+1      uncategorized           1,517,886 Army at UMBC Winner?
+2      uncategorized           1,375,931 Army at UMBC Winner?
+3      uncategorized           1,202,600 Will FURIA win the Natus Vincere vs. FURIA match?
+4      uncategorized             977,064 Union Berlin vs Leipzig Winner?
+5      uncategorized             792,202 Will Natus Vincere win the Natus Vincere vs. FURIA match?
+6      uncategorized             661,226 AS Monaco vs Fenerbahce Istanbul Winner?
+7      uncategorized             608,489 Will FaZe win the FaZe vs. MOUZ match?
+8      uncategorized             578,331 AS Monaco vs Fenerbahce Istanbul Winner?
+9      uncategorized             517,316 Will the Democratic party win the mayorship in Miami?
+10     uncategorized             498,843 Florida Gulf Coast at Florida Atlantic Winner?
+11     uncategorized             483,732 Will MOUZ win the FaZe vs. MOUZ match?
+12     uncategorized             468,634 Will the Republican party win the mayorship in Miami?
+13     uncategorized             451,175 Real Sociedad vs Girona Winner?
+14     uncategorized             411,661 Florida Gulf Coast at Florida Atlantic Winner?
+15     uncategorized             345,427 Real Sociedad vs Girona Winner?
+16     uncategorized             338,397 What will  say during Atlanta at Tampa Bay professional foot
+17     uncategorized             338,326 Lecce vs Pisa Winner?
+18     uncategorized             333,326 Will Virginia Attorney General election have the smallest ma
+19     uncategorized             312,768 Virtus Bologna vs Hapoel Tel-Aviv Winner?
+20     uncategorized             286,983 St. Bonaventure at Mercyhurst Winner?
+21     uncategorized             286,212 St. Bonaventure at Mercyhurst Winner?
+22     uncategorized             283,861 Union Berlin vs Leipzig Winner?
+23     uncategorized             267,268 Real Sociedad vs Girona Winner?
+24     uncategorized             265,788 KK Partizan Belgrade vs KK Crvena zvezda Belgrade Winner?
+25     uncategorized             256,192 Virtus Bologna vs Hapoel Tel-Aviv Winner?
+26     uncategorized             241,149 Angers vs Nantes Winner?
+27     uncategorized             233,527 UT Arlington at Rice Winner?
+28     uncategorized             222,141 KK Partizan Belgrade vs KK Crvena zvezda Belgrade Winner?
+29     uncategorized             217,832 Will FURIA win the StarLadder Budapest Major 2025?
+30     uncategorized             199,816 FC Barcelona vs BC Olympiakos Piraeus Winner?
+31     uncategorized             179,984 Will the winner of the New York City mayoral election have t
+32     uncategorized             176,149 Will California Proposition 50 have the largest margin of vi
+33     uncategorized             171,057 UT Arlington at Rice Winner?
+34     uncategorized             154,015 FC Barcelona vs BC Olympiakos Piraeus Winner?
+35     uncategorized             146,630 Bitcoin price  on Dec 12, 2025?
+36     uncategorized             139,988 Will Virginia Governor election have the smallest margin of 
+37     uncategorized             138,861 Bitcoin price  on Dec 12, 2025?
+38     uncategorized             137,738 Union Berlin vs Leipzig Winner?
+39     uncategorized             137,009 What will Costco Wholesale Corporation say during their next
+40     uncategorized             132,578 Lecce vs Pisa Winner?
+41     uncategorized             127,904 Will Yes outperform the final VoteHub average margin of vict
+42     uncategorized             123,984 Bitcoin price  on Dec 12, 2025?
+43     uncategorized             123,396 What will Ben Cohen or Jerry Greenfield say during The Late 
+44     uncategorized             115,952 Kasimpasa vs Genclerbirligi Winner?
+45     uncategorized             114,578 Will New Jersey Governor election have the smallest margin o
+46     uncategorized             113,231 Will Virginia Lieutenant Governor election have the smallest
+47     uncategorized             111,464 Lecce vs Pisa Winner?
+48     uncategorized             105,077 What will Costco Wholesale Corporation say during their next
+49     uncategorized             101,962 Kasimpasa vs Genclerbirligi Winner?
+50     uncategorized             101,026 Bitcoin price  on Dec 12, 2025?
+
+====================================================================================================
+BENCHMARK DIVERSITY RECOMMENDATIONS
+====================================================================================================
+For a representative 20-question benchmark, suggested distribution:
+
+
+UNCATEGORIZED:
+  Markets: 15,000 (100.0% of total)
+  Suggested benchmark questions: 20
+  Best candidate: Army at UMBC Winner?
+                  Volume: 1,517,886, Ticker: KXNCAAMBGAME-25DEC12ARMYUMBC-ARMY
+
+====================================================================================================
+NEXT STEPS:
+====================================================================================================
+1. Use subagents to review high-volume candidates across categories
+2. Select ~20 diverse questions showcasing LLM advantages
+3. Ensure representation from multiple categories
+4. Prioritize questions requiring qualitative reasoning over pure quantitative patterns
+====================================================================================================
+

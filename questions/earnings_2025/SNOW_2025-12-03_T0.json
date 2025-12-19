@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "ticker": "SNOW",
+    "company_name": "Snowflake Inc.",
+    "earnings_date": "2025-12-03",
+    "earnings_time": "16:00",
+    "prediction_time": "T0",
+    "prediction_date": "2025-12-03",
+    "baseline_price": 262.5799865722656,
+    "analyst_consensus_eps": 1.63632,
+    "data_source": "yfinance"
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: SNOW (T0: earnings day morning)\n================================================================================\n\nCompany: Snowflake Inc.\nTicker: SNOW\nEarnings release: 2025-12-03 16:00 ET\nPrediction date: 2025-12-03\nTime until earnings: Same day at 16:00 ET\n\nCurrent baseline price: $262.58 (2025-12-03)\nAnalyst consensus EPS: $1.64\n\nRECENT PRICE DATA (last 10 trading days):\n--------------------------------------------------------------------------------\nDate               Open       High        Low      Close          Volume\n--------------------------------------------------------------------------------\n2025-11-18   $   250.80 $   256.87 $   248.02 $   254.51       2,668,200\n2025-11-19   $   252.89 $   256.45 $   250.79 $   252.98       1,966,500\n2025-11-20   $   258.60 $   262.25 $   244.38 $   244.66       3,669,400\n2025-11-21   $   245.64 $   246.37 $   228.58 $   234.03       6,823,900\n2025-11-24   $   237.70 $   244.09 $   236.05 $   241.99       4,587,800\n2025-11-25   $   241.66 $   250.99 $   237.93 $   250.32       3,505,100\n2025-11-26   $   250.00 $   250.72 $   247.69 $   248.66       3,319,500\n2025-11-28   $   249.65 $   254.00 $   248.85 $   251.24       1,944,100\n2025-12-01   $   249.09 $   253.22 $   246.01 $   252.00       4,365,000\n2025-12-02   $   261.05 $   268.21 $   258.33 $   259.68       6,626,600\n",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability SNOW will be UP at next-day open (vs $262.58 baseline)?",
+      "details": "Compare next trading day's opening price on the day after earnings to baseline price of $262.58",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be SNOW's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings announcement",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "DOWN",
+    "q1_outcome": 0,
+    "q1_baseline_price": 262.5799865722656,
+    "q1_next_day_open": 244.0,
+    "q2_next_day_open": 244.0
+  }
+}

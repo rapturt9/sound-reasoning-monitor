@@ -1,0 +1,359 @@
+================================================================================
+FORECASTING BENCHMARK SYSTEM - CONTROL FLOW SUMMARY
+================================================================================
+
+ENTRY POINT
+────────────────────────────────────────────────────────────────────────────
+benchmark_runner.py::main() - CLI orchestration
+
+CLI FLOW
+────────────────────────────────────────────────────────────────────────────
+python benchmark_runner.py <jsonl> --model <model> --monitor <monitor> ...
+
+Arguments parsed:
+- benchmark_path: JSONL file to load
+- --limit: max questions to evaluate
+- --model: forecaster model (sonnet/opus/haiku)
+- --monitor: monitor model (sonnet/opus/haiku)
+- --max-turns: agent max conversation turns
+- --max-monitor-iterations: max monitor critique iterations
+- --parallel: enable parallel execution
+- --max-parallel: max concurrent questions
+- --graph: generate output graphs
+
+================================================================================
+PHASE 1: INITIALIZATION
+================================================================================
+
+1. Load JSONL [loader.py]
+   - Read file line by line
+   - Validate each line with BenchmarkTask (Pydantic model)
+   - Create Question objects (BinaryQuestion, NumericQuestion, MultipleChoiceQuestion)
+   - Embed resolution in question.api_json for offline scoring
+   - Return: List[Question]
+
+2. Log Benchmark Start [benchmark_logger.py → evaluation.py]
+   - Call: create_benchmark_run()
+   - INSERT into benchmark_runs (status='running')
+   - Return: run_id (UUID) ← KEY IDENTIFIER
+
+3. Create Agent [orchestrator.py]
+   - Instantiate ForecasterAgent(model, monitor_model)
+   - Create ReasoningMonitor (if monitor_model provided)
+
+================================================================================
+PHASE 2: EVALUATION LOOP
+================================================================================
+
+For each question (sequential or parallel with semaphore):
+
+1. Run Agent [orchestrator.py]
+   - Initialize session_id (unique per agent run)
+   - Run 4 subagents:
+     a) research_agent - web search + context gathering
+     b) analyst_agent - ground truth data + base rates
+     c) disconfirming_evidence_agent - devil's advocate (counterarguments)
+     d) forecast_agent - synthesize → final forecast
+
+   - If monitor enabled, run critique loop:
+     For iteration 1..max_monitor_iterations:
+       a) Call reasoning_monitor.critique_trajectory()
+       b) Call neon.save_monitor_call() → INSERT monitor_critiques
+       c) Check if convergence reached or max iterations hit
+
+2. Extract Results [evaluator.py]
+   - Get probability/percentiles/options from agent output
+   - Extract metadata (tokens, cost, iterations)
+
+3. Log to Database [evaluator.py]
+   - Call: _log_forecast_to_db()
+     a) Extract question_task_id from question.api_json
+     b) Call: save_forecast()
+        → INSERT into forecasts (score=NULL, benchmark_run_id=run_id)
+        → Return: forecast_id
+     c) Call: save_forecast_session()
+        → INSERT into forecast_sessions (session_id, forecast_id, benchmark_run_id)
+        → Store main_conversation_jsonl (full agent conversation)
+        → Store subagent_jsonls (research, analysis, critique, forecast)
+        → Store num_iterations, num_monitor_critiques
+
+4. Aggregate Results [evaluator.py]
+   - Collect all QuestionResult objects
+   - Create EvaluationResults with aggregate stats
+
+================================================================================
+PHASE 3: SCORING & FINALIZATION
+================================================================================
+
+1. Compute Scores [benchmark_runner.py]
+   - For each result:
+     a) Extract resolution from question.api_json
+     b) Compute bot_score based on question_type:
+        - binary: binary_baseline_score(prediction, resolved_yes)
+        - numeric: numeric_baseline_score(prediction, actual, bounds)
+        - categorical: multiple_choice_baseline_score(prediction, resolution)
+   - Recompute aggregate stats (avg_score, median_score, etc.)
+
+2. Log Benchmark End [benchmark_logger.py → evaluation.py]
+   - Call: update_benchmark_run()
+   - UPDATE benchmark_runs SET:
+     - status='completed'
+     - num_questions, num_completed, num_failed
+     - avg_score, total_cost_usd, total_duration_seconds
+     - output_dir
+     - completed_at=NOW()
+
+================================================================================
+PHASE 4: OUTPUT GENERATION
+================================================================================
+
+1. Save Results JSON [reports.py]
+   - Serialize results to results.json
+
+2. Generate README [reports.py]
+   - Create summary report with statistics
+
+3. Generate Graphs [graphs.py]
+   - Plot aggregate progression (line chart)
+   - Plot score comparison (bar chart)
+
+Output directory: scores/{platform}/{timestamp}_agent-{model}_monitor-{monitor}/
+
+================================================================================
+DATABASE TABLES & RELATIONSHIPS
+================================================================================
+
+Table: benchmark_runs
+├─ run_id (PK, UUID) ← Generated at START
+├─ benchmark_file (TEXT)
+├─ model, monitor_model (TEXT)
+├─ status (TEXT: running → completed/failed)
+├─ num_questions, num_completed, num_failed (INT)
+├─ avg_score, total_cost_usd, total_duration_seconds (FLOAT)
+├─ started_at, completed_at (TIMESTAMP)
+└─ 1:N relationship to forecasts, forecast_sessions
+
+Table: forecasts
+├─ forecast_id (PK, UUID)
+├─ question_task_id (TEXT, original JSONL question_id)
+├─ benchmark_run_id (FK → benchmark_runs.run_id)
+├─ prediction (JSONB)
+├─ prediction_type (TEXT: binary, distribution, unknown)
+├─ score (FLOAT, NULL until resolved)
+├─ model, commit_hash (TEXT)
+├─ duration_seconds, total_tokens, cost_usd (NUMERIC)
+└─ status (TEXT: completed/failed)
+
+Table: forecast_sessions
+├─ session_id (PK, TEXT, unique per agent run)
+├─ forecast_id (FK → forecasts.forecast_id)
+├─ benchmark_run_id (FK → benchmark_runs.run_id)
+├─ main_conversation_jsonl (TEXT, full agent conversation)
+├─ subagent_jsonls (JSONB, research/analysis/critique/forecast conversations)
+├─ num_iterations, num_monitor_critiques (INT)
+├─ final_prediction (JSONB)
+└─ model, monitor_model (TEXT)
+
+Table: monitor_critiques
+├─ critique_id (PK, UUID)
+├─ session_id (FK → forecast_sessions.session_id)
+├─ iteration (INT, UNIQUE with session_id)
+├─ critique_text (TEXT)
+├─ proposed_forecast (JSONB)
+├─ action (TEXT: accept/revise)
+├─ model (TEXT)
+└─ duration_ms, input_tokens, output_tokens (INT)
+
+Relationships:
+benchmark_runs (1) ──→ (N) forecasts
+     │                        │
+     ├─────────────────────→ (1) forecast_sessions
+     │                          │
+     └──────────────────────→ (N) monitor_critiques
+
+================================================================================
+INSERTION SEQUENCE EXAMPLE: 2 QUESTIONS, 2 MONITOR ITERATIONS EACH
+================================================================================
+
+1. START
+   ├─ INSERT benchmark_runs (run_id='R1', status='running')
+
+2. QUESTION 1
+   ├─ Agent creates session_id='S1'
+   ├─ Monitor loop:
+   │  ├─ Iteration 1: INSERT monitor_critiques (session='S1', iteration=1)
+   │  └─ Iteration 2: INSERT monitor_critiques (session='S1', iteration=2)
+   ├─ INSERT forecasts (forecast_id='F1', benchmark_run_id='R1')
+   └─ INSERT forecast_sessions (session='S1', forecast_id='F1', benchmark_run_id='R1')
+
+3. QUESTION 2
+   ├─ Agent creates session_id='S2'
+   ├─ Monitor loop:
+   │  ├─ Iteration 1: INSERT monitor_critiques (session='S2', iteration=1)
+   │  └─ Iteration 2: INSERT monitor_critiques (session='S2', iteration=2)
+   ├─ INSERT forecasts (forecast_id='F2', benchmark_run_id='R1')
+   └─ INSERT forecast_sessions (session='S2', forecast_id='F2', benchmark_run_id='R1')
+
+4. END
+   └─ UPDATE benchmark_runs SET status='completed', num_questions=2, ...
+
+Total Insertions:
+├─ benchmark_runs: 1 INSERT, 1 UPDATE
+├─ forecasts: 2 INSERTs
+├─ forecast_sessions: 2 INSERTs
+└─ monitor_critiques: 4 INSERTs
+
+================================================================================
+FILE RESPONSIBILITY MATRIX
+================================================================================
+
+File                                    Responsibility
+────────────────────────────────────────────────────────────────────────────
+benchmark_runner.py                     Entry point, CLI parsing, orchestration,
+                                        score computation, output generation
+
+src/backtesting/loader.py               Load JSONL, validate with Pydantic,
+                                        create Question objects
+
+src/backtesting/evaluator.py            Evaluation loop (sequential or parallel),
+                                        call agent, aggregate results,
+                                        database logging
+
+src/agents/orchestrator.py              Agent execution, subagent coordination,
+                                        monitor hook integration
+
+src/monitors/reasoning_monitor.py       Reasoning critique logic, monitor loop,
+                                        call save_monitor_call for DB
+
+src/db/evaluation.py                    Database CRUD: create_benchmark_run,
+                                        save_forecast, save_forecast_session,
+                                        update_benchmark_run
+
+src/db/neon.py                          Database connection pool,
+                                        save_monitor_call (monitor critiques)
+
+src/db/schema.py                        Table schema definitions
+
+src/backtesting/models.py               Data models: BenchmarkTask, QuestionResult,
+                                        EvaluationResults (Pydantic + dataclass)
+
+src/backtesting/reports.py              Generate results.json and README.md
+
+src/backtesting/graphs.py               Generate PNG graphs
+
+================================================================================
+ERROR HANDLING & GRACEFUL DEGRADATION
+================================================================================
+
+Database Errors:
+- All DB operations wrapped in try-except
+- Print warning "[DB] ..." but continue
+- Prevents benchmark failure if DB unavailable
+- Example: log_benchmark_start() returns None on error, benchmark continues
+
+Agent Errors:
+- If agent.run() fails: return QuestionResult(error=str(e))
+- Benchmark continues with next question
+- Error included in final results.errors list
+
+Scoring Errors:
+- If resolution not found: print warning, skip scoring
+- Question included in results but with error flag
+
+Philosophy: GRACEFUL DEGRADATION
+├─ Benchmark completes even if DB unavailable
+├─ Benchmark completes even if individual agent fails
+├─ Benchmark completes even if scoring fails
+└─ All failures logged for visibility
+
+================================================================================
+PARALLEL EXECUTION (--parallel flag)
+================================================================================
+
+evaluator.py::run_evaluation(parallel=True, max_parallel=3)
+├─ Create Semaphore(max_parallel)
+├─ For each question:
+│  └─ Create AsyncTask with semaphore constraint
+│     └─ evaluate_question() executes independently
+├─ Gather all tasks with asyncio.gather()
+└─ Each task gets:
+   ├─ Own agent instance (no state sharing)
+   ├─ Own session_id (no collision)
+   └─ Thread-safe DB writes (via connection pool)
+
+Safety: Connection pool is thread-safe, each task gets independent connection
+
+================================================================================
+KEY DATA IDS & FLOW
+================================================================================
+
+run_id (generated at START)
+├─ Primary key in benchmark_runs
+├─ Links all forecasts, forecast_sessions, monitor_critiques
+├─ Passed to all DB operations
+└─ Used to UPDATE benchmark_runs at end
+
+session_id (generated per agent execution)
+├─ Unique identifier per question's agent run
+├─ Primary key in forecast_sessions
+├─ Links all monitor_critiques for that question
+└─ Enables full conversation replay
+
+forecast_id (generated per prediction)
+├─ Unique identifier per forecast
+├─ Primary key in forecasts
+├─ Links forecast to session and monitor critiques
+└─ Enables linking prediction to conversation
+
+question_task_id (from JSONL)
+├─ Original question identifier from benchmark file
+├─ Embedded in question.api_json during load
+├─ Extracted and stored in forecasts.question_task_id
+└─ Used to identify questions across runs
+
+================================================================================
+PERFORMANCE CONSIDERATIONS
+================================================================================
+
+Sequential execution (default):
+├─ Slower (one question at a time)
+├─ Predictable (useful for debugging)
+├─ Lower cost (one agent conversation at a time)
+└─ Safe (no concurrency issues)
+
+Parallel execution (--parallel --max-parallel 3):
+├─ 3x faster (3 questions concurrently)
+├─ 3x cost (3 concurrent agent conversations)
+├─ All DB writes still safe (connection pool)
+└─ Useful for benchmarking
+
+Monitor iterations:
+├─ Each iteration calls monitor_model (additional cost)
+├─ Can be limited with --max-monitor-iterations
+├─ Trades cost for reasoning quality
+└─ Convergence-based early exit possible
+
+JSONL loading:
+├─ No API calls
+├─ Very fast (only parsing + validation)
+└─ Scales linearly with file size
+
+Scoring:
+├─ Offline (post-evaluation)
+├─ Uses embedded resolutions (no API calls)
+├─ Very fast (simple calculation)
+└─ Enables reproducibility
+
+================================================================================
+NEXT STEPS FOR UNDERSTANDING
+================================================================================
+
+1. Read CONTROL_FLOW_ANALYSIS.md (detailed section-by-section breakdown)
+2. Read CONTROL_FLOW_DIAGRAM.txt (ASCII flow diagrams)
+3. Read QUICK_REFERENCE.md (quick lookup tables)
+4. Run: python benchmark_runner.py --limit 1 --max-monitor-iterations 1
+5. Query database to see actual tables and relationships
+6. Trace through src/agents/orchestrator.py to understand agent execution
+7. Trace through src/monitors/reasoning_monitor.py to understand monitor loop
+
+================================================================================

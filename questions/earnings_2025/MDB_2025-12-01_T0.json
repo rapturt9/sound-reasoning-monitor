@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "ticker": "MDB",
+    "company_name": "MongoDB, Inc.",
+    "earnings_date": "2025-12-01",
+    "earnings_time": "16:00",
+    "prediction_time": "T0",
+    "prediction_date": "2025-12-01",
+    "baseline_price": 326.42999267578125,
+    "analyst_consensus_eps": 5.54903,
+    "data_source": "yfinance"
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: MDB (T0: earnings day morning)\n================================================================================\n\nCompany: MongoDB, Inc.\nTicker: MDB\nEarnings release: 2025-12-01 16:00 ET\nPrediction date: 2025-12-01\nTime until earnings: Same day at 16:00 ET\n\nCurrent baseline price: $326.43 (2025-12-01)\nAnalyst consensus EPS: $5.55\n\nRECENT PRICE DATA (last 10 trading days):\n--------------------------------------------------------------------------------\nDate               Open       High        Low      Close          Volume\n--------------------------------------------------------------------------------\n2025-11-14   $   338.98 $   356.50 $   337.00 $   352.61       1,377,400\n2025-11-17   $   349.82 $   352.00 $   333.64 $   339.60       1,444,600\n2025-11-18   $   334.00 $   341.26 $   331.01 $   337.86         970,900\n2025-11-19   $   337.23 $   343.29 $   332.88 $   337.19         727,000\n2025-11-20   $   344.72 $   353.29 $   326.17 $   329.09       1,646,300\n2025-11-21   $   327.45 $   328.98 $   309.93 $   321.18       2,179,200\n2025-11-24   $   325.05 $   334.65 $   324.36 $   330.63       2,209,000\n2025-11-25   $   329.57 $   333.51 $   322.53 $   331.75       1,582,600\n2025-11-26   $   331.28 $   331.80 $   325.00 $   326.27       1,420,800\n2025-11-28   $   330.51 $   336.24 $   330.51 $   332.37       1,199,600\n",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability MDB will be UP at next-day open (vs $326.43 baseline)?",
+      "details": "Compare next trading day's opening price on the day after earnings to baseline price of $326.43",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be MDB's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings announcement",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_baseline_price": 326.42999267578125,
+    "q1_next_day_open": 406.82000732421875,
+    "q2_next_day_open": 406.82000732421875
+  }
+}

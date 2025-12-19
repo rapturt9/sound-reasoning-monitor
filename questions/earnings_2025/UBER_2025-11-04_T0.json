@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "ticker": "UBER",
+    "company_name": "Uber Technologies, Inc.",
+    "earnings_date": "2025-11-04",
+    "earnings_time": "16:00",
+    "prediction_time": "T0",
+    "prediction_date": "2025-11-04",
+    "baseline_price": 91.97000122070312,
+    "analyst_consensus_eps": 4.24781,
+    "data_source": "yfinance"
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: UBER (T0: earnings day morning)\n================================================================================\n\nCompany: Uber Technologies, Inc.\nTicker: UBER\nEarnings release: 2025-11-04 16:00 ET\nPrediction date: 2025-11-04\nTime until earnings: Same day at 16:00 ET\n\nCurrent baseline price: $91.97 (2025-11-04)\nAnalyst consensus EPS: $4.25\n\nRECENT PRICE DATA (last 10 trading days):\n--------------------------------------------------------------------------------\nDate               Open       High        Low      Close          Volume\n--------------------------------------------------------------------------------\n2025-10-21   $    93.59 $    94.55 $    92.97 $    93.03      10,503,300\n2025-10-22   $    92.77 $    93.42 $    91.42 $    92.21      11,351,400\n2025-10-23   $    92.50 $    95.70 $    92.40 $    94.61      17,121,600\n2025-10-24   $    95.15 $    95.26 $    93.90 $    94.07      12,014,600\n2025-10-27   $    94.91 $    96.66 $    94.53 $    96.42      11,748,300\n2025-10-28   $    96.77 $    97.73 $    95.41 $    95.43      17,138,300\n2025-10-29   $    96.24 $    96.89 $    94.53 $    95.76      14,532,900\n2025-10-30   $    95.41 $    97.62 $    94.56 $    96.49      13,556,600\n2025-10-31   $    97.46 $    98.45 $    96.15 $    96.50      15,333,400\n2025-11-03   $    97.66 $   100.35 $    96.78 $    99.72      28,836,500\n",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability UBER will be UP at next-day open (vs $91.97 baseline)?",
+      "details": "Compare next trading day's opening price on the day after earnings to baseline price of $91.97",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be UBER's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings announcement",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_baseline_price": 91.97000122070312,
+    "q1_next_day_open": 95.01000213623047,
+    "q2_next_day_open": 95.01000213623047
+  }
+}

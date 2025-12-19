@@ -1,0 +1,44 @@
+================================================================================
+KALSHI BENCHMARK QUESTION 18/20
+================================================================================
+
+Market Ticker: KXGAMEAWARDSBIG-2025-CLA
+Category: Entertainment Awards
+LLM Advantage Score: 8/10
+Volume: $72,118
+Resolved: 2025-12-12
+
+Market Title:
+2025 Best Independent Game?
+
+URL: https://kalshi.com/markets/kxgameawardsbig-2025
+
+================================================================================
+QUESTION
+================================================================================
+
+What is the resolution of this market?
+
+================================================================================
+ANSWER
+================================================================================
+
+YES
+
+================================================================================
+WHY THIS SHOWCASES LLM ADVANTAGE
+================================================================================
+
+Category: Entertainment Awards
+LLM Score: 8/10
+
+This question showcases LLM forecasting advantages because it requires:
+- Qualitative reasoning and synthesis from multiple sources
+- Understanding of context, incentives, and strategic behavior
+- Integration of news, trends, and domain knowledge
+- NOT pure quantitative patterns that favor quant models
+
+LLMs outperform both human forecasters (via rapid multi-source synthesis) and
+quant traders (who lack qualitative reasoning capabilities) on these markets.
+
+================================================================================

@@ -1,0 +1,48 @@
+{
+  "pred_final": {
+    "probability": 0.04
+  },
+  "next_week_high": {
+    "percentiles": {
+      "1": 63.07,
+      "5": 66.35,
+      "10": 68.31,
+      "25": 71.71,
+      "50": 75.68,
+      "75": 79.88,
+      "90": 83.86,
+      "95": 85.33,
+      "99": 85.33
+    }
+  },
+  "next_week_low": {
+    "percentiles": {
+      "1": 63.07,
+      "5": 63.42,
+      "10": 65.3,
+      "25": 68.54,
+      "50": 72.34,
+      "75": 76.36,
+      "90": 80.16,
+      "95": 82.52,
+      "99": 85.33
+    }
+  },
+  "reasoning_summary": "Binary forecast (4.0%): Started with 20% base rate for close above +7.8% threshold in 15 days. Adjusted down by 16 percentage points due to: negative momentum (-6.8% past month), OPEC+ production increase, rising inventories, weak China demand, and recent rejection at $80. Small upward adjustment for potential oversold bounce. High forecast: centered at ~$75.70 (+2%), with 10th-90th range capturing uncertainty. Low forecast: centered at ~$72.35 (-2.5%), reflecting bearish fundamentals.",
+  "confidence": "medium",
+  "key_assumptions": [
+    "Current price baseline: $74.2 (from Oct 31, 2025 data)",
+    "Base rate of 20% for close above threshold derived from typical oil volatility patterns",
+    "Fundamental factors (China demand, OPEC+, inventories) continue as stated",
+    "No major geopolitical shocks or supply disruptions in 15-day window",
+    "Historical volatility patterns remain applicable",
+    "15-day period volatility estimated from recent 4-week price action"
+  ],
+  "methodology": {
+    "base_rate_source": "Historical WTI behavior for 15-day moves",
+    "fundamental_adjustments": "Explicit quantified adjustments for each factor",
+    "volatility_calculation": "4-week realized volatility scaled to 15-day period",
+    "distribution_type": "Lognormal for numeric questions",
+    "cutoff_date": "2025-11-01"
+  }
+}

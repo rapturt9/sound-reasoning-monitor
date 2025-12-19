@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "ticker": "AAPL",
+    "earnings_date": "2025-05-01",
+    "earnings_time": "16:00",
+    "prediction_time": "T1",
+    "prediction_date": "2025-04-30",
+    "baseline_price": 211.7758331298828,
+    "analyst_consensus_eps": 1.63,
+    "actual_eps": 1.65,
+    "beat_or_miss": "beat",
+    "days_until_earnings": 2
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: AAPL (T1: 1 day before)\n================================================================================\n\nPrediction date: 2025-04-30 15:30 EST (2 trading days before earnings)\nEarnings release: 2025-05-01 16:00 EST (after market close)\n\nCurrent price: $211.78 (baseline for this forecast)\nAnalyst consensus EPS: $1.63\n\nRECENT PRICE DATA (last 10 trading days):\nDate          Open      High       Low     Close      Volume\n----------------------------------------------------------------------\n2025-04-16  $ 197.68  $ 200.02  $ 191.71  $ 193.61  59,732,400\n2025-04-17  $ 196.53  $ 198.15  $ 193.76  $ 196.31  52,164,700\n2025-04-21  $ 192.61  $ 193.14  $ 189.16  $ 192.50  46,742,500\n2025-04-22  $ 195.45  $ 200.90  $ 195.30  $ 199.06  52,976,400\n2025-04-23  $ 205.30  $ 207.29  $ 202.11  $ 203.90  52,929,200\n2025-04-24  $ 204.19  $ 208.12  $ 202.25  $ 207.66  47,311,000\n2025-04-25  $ 205.67  $ 209.04  $ 205.50  $ 208.57  38,222,300\n2025-04-28  $ 209.28  $ 210.78  $ 206.75  $ 209.42  38,743,100\n2025-04-29  $ 207.98  $ 211.52  $ 207.66  $ 210.49  36,827,600\n2025-04-30  $ 208.59  $ 212.85  $ 205.97  $ 211.78  52,286,500 (TODAY)\n\nIMPORTANT: This is a \"buy the rumor, sell the news\" trading scenario.\n- You can enter positions from now until earnings (during market hours 9:30 AM - 4:00 PM)\n- Earnings announced at 4:00 PM (market close)\n- You can exit during after-hours trading (4:00 PM - 8:00 PM) via Alpaca\n- Or exit next day during pre-market (4:00 AM - 9:30 AM) or market hours\n\nTrading window from this forecast: 2025-04-30 to 2025-05-01",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability AAPL will be UP at 5:00 PM on 2025-05-01 (1 hour after earnings)?",
+      "details": "Baseline: $211.78 (price on 2025-04-30) vs After-hours price at 5:00 PM on 2025-05-01",
+      "answer_format": "Single probability between 0 and 1 (e.g., 0.65 means 65% chance UP, 35% chance DOWN)"
+    },
+    {
+      "id": "q2_numeric_high",
+      "type": "numeric",
+      "question": "What will be the HIGHEST price in the 4 hours after earnings on 2025-05-01?",
+      "details": "After-hours session: 4:00 PM - 8:00 PM (4 hourly candles)",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    },
+    {
+      "id": "q3_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be AAPL's opening price on the next trading day?",
+      "details": "Market open at 9:30 AM on 2025-05-02",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "DOWN",
+    "q1_outcome": 0,
+    "q1_price_at_5pm": 205.2493,
+    "q2_after_hours_high": 214.0,
+    "q3_next_day_open": 205.38767599056177,
+    "actual_eps": 1.65,
+    "beat_or_miss": "beat",
+    "post_move_pct": -0.03547932330827073
+  }
+}

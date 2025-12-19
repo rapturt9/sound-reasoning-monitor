@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "ticker": "AMZN",
+    "earnings_date": "2025-05-01",
+    "earnings_time": "16:00",
+    "prediction_time": "T1",
+    "prediction_date": "2025-04-30",
+    "baseline_price": 184.4199981689453,
+    "analyst_consensus_eps": 1.36,
+    "actual_eps": 1.59,
+    "beat_or_miss": "beat",
+    "days_until_earnings": 2
+  },
+  "context": "================================================================================\nEARNINGS FORECAST: AMZN (T1: 1 day before)\n================================================================================\n\nPrediction date: 2025-04-30 15:30 EST (2 trading days before earnings)\nEarnings release: 2025-05-01 16:00 EST (after market close)\n\nCurrent price: $184.42 (baseline for this forecast)\nAnalyst consensus EPS: $1.36\n\nRECENT PRICE DATA (last 10 trading days):\nDate          Open      High       Low     Close      Volume\n----------------------------------------------------------------------\n2025-04-16  $ 176.29  $ 179.10  $ 171.41  $ 174.33  51,875,300\n2025-04-17  $ 176.00  $ 176.21  $ 172.00  $ 172.61  44,726,500\n2025-04-21  $ 169.60  $ 169.60  $ 165.29  $ 167.32  48,126,100\n2025-04-22  $ 169.85  $ 176.78  $ 169.35  $ 173.18  56,607,200\n2025-04-23  $ 183.45  $ 187.38  $ 180.19  $ 180.60  63,470,100\n2025-04-24  $ 180.92  $ 186.74  $ 180.18  $ 186.54  43,763,200\n2025-04-25  $ 187.62  $ 189.94  $ 185.49  $ 188.99  36,414,300\n2025-04-28  $ 190.11  $ 190.22  $ 184.89  $ 187.70  33,224,700\n2025-04-29  $ 183.99  $ 188.02  $ 183.68  $ 187.39  41,667,300\n2025-04-30  $ 182.17  $ 185.05  $ 178.85  $ 184.42  55,176,500 (TODAY)\n\nIMPORTANT: This is a \"buy the rumor, sell the news\" trading scenario.\n- You can enter positions from now until earnings (during market hours 9:30 AM - 4:00 PM)\n- Earnings announced at 4:00 PM (market close)\n- You can exit during after-hours trading (4:00 PM - 8:00 PM) via Alpaca\n- Or exit next day during pre-market (4:00 AM - 9:30 AM) or market hours\n\nTrading window from this forecast: 2025-04-30 to 2025-05-01",
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability AMZN will be UP at 5:00 PM on 2025-05-01 (1 hour after earnings)?",
+      "details": "Baseline: $184.42 (price on 2025-04-30) vs After-hours price at 5:00 PM on 2025-05-01",
+      "answer_format": "Single probability between 0 and 1 (e.g., 0.65 means 65% chance UP, 35% chance DOWN)"
+    },
+    {
+      "id": "q2_numeric_high",
+      "type": "numeric",
+      "question": "What will be the HIGHEST price in the 4 hours after earnings on 2025-05-01?",
+      "details": "After-hours session: 4:00 PM - 8:00 PM (4 hourly candles)",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    },
+    {
+      "id": "q3_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be AMZN's opening price on the next trading day?",
+      "details": "Market open at 9:30 AM on 2025-05-02",
+      "answer_format": "Distribution as 15 percentiles: {1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99}"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_price_at_5pm": 186.06,
+    "q2_after_hours_high": 192.88,
+    "q3_next_day_open": 191.44000244140625,
+    "actual_eps": 1.59,
+    "beat_or_miss": "beat",
+    "post_move_pct": -0.03021044591355658
+  }
+}

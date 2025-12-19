@@ -1,0 +1,55 @@
+================================================================================
+KALSHI MARKET EXAMPLE 3: CABINET_DEPARTURE
+================================================================================
+
+TICKER: KXCABOUT-29-PH
+EVENT_TICKER: KXCABOUT-29
+CATEGORY: CABINET_DEPARTURE
+
+TITLE: Will Pete Hegseth be the first person to leave the Trump Cabinet?
+
+STATUS: active
+RESULT: N/A (not resolved)
+
+CURRENT PRICE:
+  Last Price: 24¢ (24.0%)
+
+MARKET STATISTICS:
+  Volume: $940,145
+  Open Interest: $262,099
+  Candlesticks Available: 29
+
+URL: https://kalshi.com/markets/kxcabout-29
+
+--------------------------------------------------------------------------------
+SAMPLE CANDLESTICK DATA (First 5 days)
+--------------------------------------------------------------------------------
+
+Day 1: 2025-11-01
+  Price OHLC: Open=22¢, High=23¢, Low=22¢, Close=22¢
+  Volume: $43
+  Open Interest: $148,353
+
+Day 2: 2025-11-03
+  Price OHLC: Open=22¢, High=22¢, Low=22¢, Close=22¢
+  Volume: $431
+  Open Interest: $147,891
+
+Day 3: 2025-11-04
+  Price OHLC: Open=23¢, High=25¢, Low=22¢, Close=22¢
+  Volume: $4,455
+  Open Interest: $147,872
+
+Day 4: 2025-11-05
+  Price OHLC: Open=25¢, High=26¢, Low=25¢, Close=26¢
+  Volume: $4
+  Open Interest: $147,876
+
+Day 5: 2025-11-06
+  Price OHLC: Open=25¢, High=26¢, Low=23¢, Close=25¢
+  Volume: $111
+  Open Interest: $147,782
+
+--------------------------------------------------------------------------------
+Total of 29 candlesticks in dataset
+--------------------------------------------------------------------------------

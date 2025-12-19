@@ -1,0 +1,28 @@
+{
+  "metadata": {
+    "collection_date": "2025-12-12T17:44:18.510900",
+    "date_range": {
+      "from": "2024-09-01",
+      "to": "2024-12-31"
+    },
+    "num_events": 1,
+    "tickers_checked": 71,
+    "tickers_with_errors": 70,
+    "excluded_tickers": [
+      "NVDA",
+      "TSLA"
+    ],
+    "exclusion_reason": "Extreme price moves (>30%) in historical data",
+    "data_source": "yfinance (earnings history)"
+  },
+  "events": [
+    {
+      "ticker": "SQ",
+      "company_name": "SQ",
+      "earnings_date": "2024-11-07",
+      "earnings_time": "16:00",
+      "analyst_consensus_eps": null,
+      "actual_eps": 0.88
+    }
+  ]
+}

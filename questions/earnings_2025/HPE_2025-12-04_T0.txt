@@ -1,0 +1,54 @@
+================================================================================
+EARNINGS FORECAST: HPE (T0: earnings day morning)
+================================================================================
+
+Company: Hewlett Packard Enterprise Comp
+Ticker: HPE
+Earnings release: 2025-12-04 16:00 ET
+Prediction date: 2025-12-04
+Time until earnings: Same day at 16:00 ET
+
+Current baseline price: $22.31 (2025-12-04)
+Analyst consensus EPS: $2.74
+
+RECENT PRICE DATA (last 10 trading days):
+--------------------------------------------------------------------------------
+Date               Open       High        Low      Close          Volume
+--------------------------------------------------------------------------------
+2025-11-19   $    20.82 $    21.15 $    20.57 $    20.60      26,653,200
+2025-11-20   $    21.12 $    21.31 $    19.92 $    20.02      24,343,600
+2025-11-21   $    20.18 $    20.79 $    19.95 $    20.52      22,404,400
+2025-11-24   $    20.83 $    21.25 $    20.66 $    21.09      35,604,100
+2025-11-25   $    21.11 $    21.45 $    20.93 $    21.36      21,491,200
+2025-11-26   $    21.60 $    21.61 $    21.10 $    21.53      19,609,800
+2025-11-28   $    21.58 $    21.93 $    21.54 $    21.87       7,707,800
+2025-12-01   $    21.56 $    22.03 $    21.48 $    21.94      25,190,200
+2025-12-02   $    22.23 $    22.24 $    21.84 $    21.92      16,830,400
+2025-12-03   $    21.89 $    22.41 $    21.82 $    22.26      19,079,400
+
+================================================================================
+QUESTIONS (2 predictions for next trading day)
+================================================================================
+
+Question 1 (Binary):
+What is the probability HPE will be UP at next-day open (vs $22.31 baseline)?
+[Compare next trading day's opening price on the day after earnings to baseline price of $22.31]
+
+Question 2 (Numeric - Distribution):
+What will be HPE's opening price on the next trading day after earnings?
+[Market open 9:30 AM ET on the first trading day after earnings announcement]
+[Answer format: 15 percentiles]
+
+================================================================================
+GROUND TRUTH (For Evaluation)
+================================================================================
+
+Q1 Direction: DOWN
+Q1 Outcome: 0 (UP=1, DOWN=0)
+Q1 Baseline Price: $22.31
+Q1 Next-day Open: $20.90
+
+Q2 Next-day Open: $20.90
+
+Prediction window: 2025-12-04 to 2025-12-04
+Data source: yfinance

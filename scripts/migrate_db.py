@@ -1,9 +1,20 @@
 #!/usr/bin/env python3
 """
-Migrate the Neon database schema to add new columns.
+Initialize database schema for forecasting experiments.
 
-Run to update existing monitor_calls table:
+Creates tables:
+- questions: Benchmark questions from JSONL
+- benchmark_runs: Track each benchmark execution
+- forecasts: Central table linking questions → predictions → scores
+- forecast_sessions: Agent conversation trajectories
+- monitor_critiques: Monitor feedback iterations
+
+Usage:
     python scripts/migrate_db.py
+
+Environment:
+    DATABASE_URL: Postgres connection string
+    STAGE: 'dev' (default) or 'prod' (affects table naming)
 """
 
 import asyncio
@@ -21,66 +32,27 @@ except ImportError:
     pass
 
 
-MIGRATION_SQL = """
--- Add new columns if they don't exist
--- Note: This will fail silently if columns already exist
-
-DO $$
-BEGIN
-    -- Add system_message column
-    IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                   WHERE table_name='monitor_calls' AND column_name='system_message') THEN
-        ALTER TABLE monitor_calls ADD COLUMN system_message TEXT;
-    END IF;
-
-    -- Add user_message column
-    IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                   WHERE table_name='monitor_calls' AND column_name='user_message') THEN
-        ALTER TABLE monitor_calls ADD COLUMN user_message TEXT;
-    END IF;
-
-    -- Add forecaster_agent_tools column
-    IF NOT EXISTS (SELECT 1 FROM information_schema.columns
-                   WHERE table_name='monitor_calls' AND column_name='forecaster_agent_tools') THEN
-        ALTER TABLE monitor_calls ADD COLUMN forecaster_agent_tools JSONB;
-    END IF;
-END $$;
-
--- Drop old columns if they exist (optional - uncomment if you want to clean up)
--- ALTER TABLE monitor_calls DROP COLUMN IF EXISTS input_messages;
--- ALTER TABLE monitor_calls DROP COLUMN IF EXISTS available_tools;
-"""
-
-
 async def main():
-    """Run the migration."""
-    from src.db.neon import get_db_pool, close_db_pool
+    """Run database migration."""
+    from src.db.schema import init_all_tables
+    from src.db.neon import close_db_pool, get_stage
 
-    print("Running database migration...")
+    stage = get_stage()
+    print(f"=== Database Migration (stage={stage}) ===\n")
 
-    pool = await get_db_pool()
-    if not pool:
-        print("Failed to connect to database")
-        sys.exit(1)
+    success = await init_all_tables()
 
-    try:
-        async with pool.acquire() as conn:
-            await conn.execute(MIGRATION_SQL)
-            print("Migration completed successfully!")
-
-            # Show current columns
-            columns = await conn.fetch("""
-                SELECT column_name, data_type
-                FROM information_schema.columns
-                WHERE table_name = 'monitor_calls'
-                ORDER BY ordinal_position
-            """)
-            print("\nCurrent table columns:")
-            for col in columns:
-                print(f"  - {col['column_name']}: {col['data_type']}")
-
-    except Exception as e:
-        print(f"Migration failed: {e}")
+    if success:
+        print("\n✓ Migration completed successfully")
+        print("\nNext steps:")
+        print("  1. Import questions: python scripts/import_questions.py benchmarks/kalshi/resolved.jsonl")
+        print("  2. Run benchmark: python benchmark_runner.py benchmarks/kalshi/resolved.jsonl --model haiku")
+    else:
+        print("\n✗ Migration failed")
+        print("\nCheck:")
+        print("  - DATABASE_URL environment variable is set")
+        print("  - Database is accessible")
+        print("  - You have CREATE TABLE permissions")
         sys.exit(1)
 
     await close_db_pool()

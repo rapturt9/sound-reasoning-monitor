@@ -39,7 +39,7 @@ from src.clients.metaculus import (
     NumericQuestion,
     MultipleChoiceQuestion,
 )
-from src.agents.forecaster import ForecasterAgent
+from src.agents.orchestrator import ForecasterAgent
 from forecasting_tools.data_models.questions import DiscreteQuestion
 
 
@@ -148,7 +148,7 @@ async def process_single_question(
 
 
 async def run_minibench(
-    model: str = "sonnet",
+    model: str = "opus",
     dry_run: bool = False,
     max_questions: int = 10,
     test_only: bool = False,
@@ -246,7 +246,6 @@ async def run_minibench(
                 monitor_model=monitor_model,
                 monitor_max_iterations=monitor_max_iterations,
                 monitor_tolerance=monitor_tolerance,
-                serpapi_trends_enabled=True,
             )
             task = process_single_question(
                 question=question,
@@ -285,7 +284,6 @@ async def run_minibench(
             monitor_model=monitor_model,
             monitor_max_iterations=monitor_max_iterations,
             monitor_tolerance=monitor_tolerance,
-            serpapi_trends_enabled=True,
         )
         for i, question in enumerate(questions, 1):
             result = await process_single_question(
@@ -374,8 +372,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run MiniBench forecaster")
     parser.add_argument(
         "--model",
-        default="sonnet",
-        help="Agent model (sonnet, opus, haiku, or full model ID like claude-sonnet-4-5-20250929)"
+        default="opus",
+        help="Agent model (opus, sonnet, haiku, or full model ID like claude-sonnet-4-5-20250929)"
     )
     parser.add_argument(
         "--dry-run",
@@ -401,8 +399,8 @@ if __name__ == "__main__":
     # Monitor configuration
     parser.add_argument(
         "--monitor-model",
-        default="openrouter/anthropic/claude-opus-4.5",
-        help="Model for reasoning monitor (default: openrouter/anthropic/claude-opus-4.5)"
+        default="claude-opus-4-5",
+        help="Model for reasoning monitor (default: claude-opus-4-5)"
     )
     parser.add_argument(
         "--monitor-max-iterations",

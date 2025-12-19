@@ -262,7 +262,7 @@ async def run_benchmark(
         print(f"  [{i}] {m.ticker}: {m.title[:60]}... -> {result_str}")
 
     # Import forecaster
-    from src.agents.forecaster import ForecasterAgent
+    from src.agents.orchestrator import ForecasterAgent
     from forecasting_tools import MetaculusQuestion
 
     results = []

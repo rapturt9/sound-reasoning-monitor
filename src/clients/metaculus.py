@@ -5,7 +5,7 @@ Thin wrapper around forecasting-tools MetaculusApi that provides
 a clean interface for fetching questions and submitting forecasts.
 """
 
-from typing import List, Optional, Union
+from typing import Any, Dict, List, Optional, Union
 
 from forecasting_tools import (
     MetaculusApi,
@@ -15,9 +15,12 @@ from forecasting_tools import (
     NumericQuestion,
     MultipleChoiceQuestion,
 )
+from forecasting_tools.data_models.questions import DiscreteQuestion
+
+from .base import BaseClient
 
 
-class MetaculusClient:
+class MetaculusClient(BaseClient):
     """
     Wrapper around forecasting-tools MetaculusClient.
 
@@ -37,6 +40,34 @@ class MetaculusClient:
     def __init__(self):
         """Initialize the Metaculus client."""
         self._client = MetaculusApi
+
+    @property
+    def platform_name(self) -> str:
+        """Return platform identifier."""
+        return "metaculus"
+
+    def get_question(self, identifier: str) -> MetaculusQuestion:
+        """
+        Fetch a question by platform-specific identifier.
+
+        Args:
+            identifier: Metaculus URL or post ID (as string)
+
+        Returns:
+            MetaculusQuestion
+
+        Raises:
+            ValueError: If identifier format is invalid
+        """
+        # Try URL first, fall back to post ID
+        if identifier.startswith("http"):
+            return self.get_question_by_url(identifier)
+        else:
+            try:
+                post_id = int(identifier)
+                return self.get_question_by_id(post_id)
+            except ValueError:
+                raise ValueError(f"Invalid identifier: {identifier}. Must be URL or post ID")
 
     def get_question_by_url(self, url: str) -> MetaculusQuestion:
         """
@@ -112,6 +143,39 @@ class MetaculusClient:
             error_if_question_target_missed=False,
         )
 
+    def submit_prediction(
+        self,
+        question_id: Any,
+        prediction: Dict[str, Any],
+        dry_run: bool = False
+    ) -> None:
+        """
+        Submit a prediction to Metaculus.
+
+        Args:
+            question_id: The question ID (not post ID)
+            prediction: Dict with prediction data:
+                - For binary: {"probability": float}
+                - For numeric: {"cdf_values": List[float]}
+                - For multiple choice: {"options": Dict[str, float]}
+            dry_run: If True, skip actual submission
+
+        Raises:
+            ValueError: If prediction format is invalid
+        """
+        if dry_run:
+            return
+
+        # Detect prediction type and route to appropriate method
+        if "probability" in prediction:
+            self.submit_binary_prediction(question_id, prediction["probability"])
+        elif "cdf_values" in prediction:
+            self.submit_numeric_prediction(question_id, prediction["cdf_values"])
+        elif "options" in prediction:
+            self.submit_multiple_choice_prediction(question_id, prediction["options"])
+        else:
+            raise ValueError(f"Unknown prediction format: {prediction.keys()}")
+
     def submit_binary_prediction(
         self,
         question_id: int,
@@ -178,6 +242,72 @@ class MetaculusClient:
         self._client.post_question_comment(
             post_id, comment_text, is_private, included_forecast
         )
+
+    def format_question_prompt(self, question: MetaculusQuestion) -> str:
+        """
+        Format question details for the forecaster prompt.
+
+        Args:
+            question: The Metaculus question to format
+
+        Returns:
+            Formatted string with question details, background, resolution criteria
+        """
+        sections = []
+
+        # Basic info
+        sections.append(f"**Question**: {question.question_text}")
+        sections.append(f"**URL**: {question.page_url}")
+        sections.append(f"**Question ID**: {question.id_of_question}")
+
+        # Question type
+        if isinstance(question, BinaryQuestion):
+            sections.append("**Type**: Binary (Yes/No)")
+            if question.community_prediction_at_access_time:
+                sections.append(f"**Community Prediction**: {question.community_prediction_at_access_time:.1%}")
+        elif isinstance(question, DiscreteQuestion):
+            sections.append("**Type**: Discrete (integer values)")
+            lower = question.lower_bound
+            upper = question.upper_bound
+            range_size = upper - lower
+            sections.append(f"**Range**: [{lower}, {upper}] ({range_size} unit range)")
+            sections.append(f"**Lower Bound**: {lower} ({'open - can go below' if getattr(question, 'open_lower_bound', False) else 'closed'})")
+            sections.append(f"**Upper Bound**: {upper} ({'open - can exceed' if getattr(question, 'open_upper_bound', False) else 'closed'})")
+            if hasattr(question, 'unit_of_measure') and question.unit_of_measure:
+                sections.append(f"**Units**: {question.unit_of_measure}")
+            sections.append(f"\n**Distribution Guidance**: Create a smooth distribution. A reasonable 10th-90th spread might be ~{range_size*0.3:.0f}-{range_size*0.5:.0f} units depending on your uncertainty.")
+        elif isinstance(question, NumericQuestion):
+            sections.append("**Type**: Numeric")
+            lower = question.lower_bound
+            upper = question.upper_bound
+            range_size = upper - lower
+            sections.append(f"**Range**: [{lower}, {upper}] ({range_size} unit range)")
+            sections.append(f"**Lower Bound**: {lower} ({'OPEN - values can go below' if question.open_lower_bound else 'CLOSED - values must be ≥ this'})")
+            sections.append(f"**Upper Bound**: {upper} ({'OPEN - values can exceed' if question.open_upper_bound else 'CLOSED - values must be ≤ this'})")
+            if question.unit_of_measure:
+                sections.append(f"**Units**: {question.unit_of_measure}")
+            sections.append(f"\n**Distribution Guidance**: Create a smooth distribution across this range. Don't cluster all probability in a narrow band. A reasonable 10th-90th spread might be ~{range_size*0.3:.0f}-{range_size*0.5:.0f} units depending on your uncertainty.")
+        elif isinstance(question, MultipleChoiceQuestion):
+            sections.append("**Type**: Multiple Choice")
+            sections.append("**Options**:")
+            for opt in question.options:
+                sections.append(f"  - {opt}")
+        else:
+            sections.append(f"**Type**: {type(question).__name__}")
+
+        # Background
+        if question.background_info:
+            sections.append(f"\n**Background**:\n{question.background_info}")
+
+        # Resolution criteria
+        if question.resolution_criteria:
+            sections.append(f"\n**Resolution Criteria**:\n{question.resolution_criteria}")
+
+        # Fine print
+        if question.fine_print:
+            sections.append(f"\n**Fine Print**:\n{question.fine_print}")
+
+        return "\n".join(sections)
 
 
 # Re-export question types for convenience

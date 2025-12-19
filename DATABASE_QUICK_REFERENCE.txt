@@ -1,0 +1,198 @@
+================================================================================
+DATABASE QUICK REFERENCE - SOUND REASONING MONITOR
+================================================================================
+
+DATABASE CONNECTION
+-------------------
+URL: postgresql://neondb_owner:npg_eBo2I4RlstEc@ep-hidden-heart-adghzzh7-pooler.c-2.us-east-1.aws.neon.tech/neondb?sslmode=require
+Provider: Neon (Serverless PostgreSQL)
+Tables: 9 (6 dev, 3 prod)
+Active Rows: ~550
+
+================================================================================
+TABLE INVENTORY
+================================================================================
+
+1. BENCHMARK_RUNS_DEV (11 rows) - Orchestrator
+   Purpose: Track benchmark test execution
+   Key Fields: run_id (PK), model, monitor_model, status, score, cost
+   Indexes: file, commit, model, status, started_at
+
+2. QUESTIONS_DEV (30 rows) - Question Bank
+   Purpose: Store questions from Kalshi, Metaculus, News Casting
+   Key Fields: question_id (PK), task_id (UNIQUE), source_platform, resolution
+   Indexes: task_id, source_file, platform, type
+
+3. FORECASTS_DEV (3 rows) - Predictions
+   Purpose: Individual forecast predictions
+   Key Fields: forecast_id (PK), question_id, prediction (JSONB), score
+   Indexes: question, run, task_id, created, score
+
+4. FORECAST_SESSIONS_DEV (1 row) - Session Management
+   Purpose: Group session data (conversation + critiques)
+   Key Fields: session_id (PK), forecast_id, question_id, num_iterations
+   Indexes: forecast, question, run
+
+5. MONITOR_CRITIQUES_DEV (1 row) - Critique Records
+   Purpose: Formal critiques from monitor during sessions
+   Key Fields: critique_id (PK), session_id, iteration (UNIQUE together), action
+   Indexes: session, forecast, created
+
+6. MONITOR_CALLS_DEV (57 rows) - Monitoring Logs (Dev)
+   Purpose: Record all monitor/critique calls in development
+   Key Fields: id (PK), question_id, model, iteration_number
+   Indexes: question_id, created_at
+
+7. MONITOR_CALLS (435 rows) - Monitoring Logs (Prod)
+   Purpose: Record all monitor/critique calls in production
+   Key Fields: id (PK), question_id, model, iteration_number
+   Indexes: question_id, created_at
+
+8. SESSION_CHECKPOINTS_DEV (0 rows) - Checkpoints (Dev)
+   Purpose: Store iteration snapshots (currently unused)
+   Key Fields: id (PK), session_id, iteration (UNIQUE together)
+
+9. SESSION_CHECKPOINTS (0 rows) - Checkpoints (Prod)
+   Purpose: Store iteration snapshots (currently unused)
+   Key Fields: id (PK), session_id, iteration (UNIQUE together)
+
+================================================================================
+DATA OVERVIEW
+================================================================================
+
+BENCHMARK RUNS:
+  - Total: 11 runs
+  - Completed: 10 (avg 8 hours, $0.02 total)
+  - Running: 1
+  - Models: haiku (100%)
+  - Date Range: 2025-12-15 to 2025-12-16
+
+QUESTIONS:
+  - Total: 30
+  - Sources: Kalshi (10), Metaculus (10), News Casting (10)
+  - Types: Binary (21), Numeric (7), Categorical (2)
+  - Resolution: 28 resolved, 2 pending
+
+FORECASTS:
+  - Total: 3 completed
+  - Type: Binary (100%)
+  - Model: Haiku
+  - Avg Score: 72.5
+  - Cost: $0.02
+
+MONITOR CALLS:
+  - Production: 435 calls
+  - Development: 57 calls
+  - Top Models: claude-sonnet-4-5-20250929, claude-opus-4-5-20251101
+
+================================================================================
+KEY INSIGHTS
+================================================================================
+
+1. ARCHITECTURE:
+   - BENCHMARK_RUNS orchestrates the workflow
+   - Each run processes QUESTIONS from multiple sources
+   - FORECASTS are created per question
+   - FORECAST_SESSIONS group data with conversations
+   - MONITOR_CRITIQUES provide iterative feedback
+   - MONITOR_CALLS log all API invocations in parallel
+
+2. NO FOREIGN KEYS:
+   - Relationships are implicit through ID matching
+   - Allows flexibility but risks data inconsistency
+   - Recommendation: Add FK constraints in production
+
+3. CONVERSATION STORAGE:
+   - Full conversations stored as JSONL strings (text field)
+   - Not normalized (no separate message table)
+   - Includes full history, easier to replay
+
+4. QUESTION SOURCES:
+   - Kalshi: Prediction market ETF/stock forecasts
+   - Metaculus: Multi-type questions
+   - News Casting: Generic news-based questions
+
+5. MODEL DIVERSITY:
+   - Forecaster: Only Haiku used so far (cost optimization)
+   - Monitor: Mix of Claude, OpenRouter models
+   - Different models for critique vs. forecast
+
+================================================================================
+COMMON OPERATIONS
+================================================================================
+
+Get forecasts for a run:
+  SELECT * FROM forecasts_dev WHERE benchmark_run_id = '<run_id>';
+
+Get session with all data:
+  SELECT fs.*, f.prediction, f.score, q.question_text
+  FROM forecast_sessions_dev fs
+  LEFT JOIN forecasts_dev f ON fs.forecast_id = f.forecast_id
+  LEFT JOIN questions_dev q ON fs.question_id = q.question_id
+  WHERE fs.session_id = '<session_id>';
+
+Get all critiques for a session:
+  SELECT * FROM monitor_critiques_dev WHERE session_id = '<session_id>' ORDER BY iteration;
+
+Get monitor traces for a question:
+  SELECT * FROM monitor_calls_dev WHERE question_id = ? ORDER BY iteration_number;
+
+Get unresolved questions:
+  SELECT * FROM questions_dev WHERE resolution IS NULL;
+
+Get running benchmarks:
+  SELECT * FROM benchmark_runs_dev WHERE status = 'running';
+
+Get most recent forecast:
+  SELECT * FROM forecasts_dev ORDER BY created_at DESC LIMIT 1;
+
+================================================================================
+SCHEMA DESIGN PATTERNS
+================================================================================
+
+1. DUAL ENVIRONMENTS:
+   - "_dev" tables for development/testing
+   - Non-suffixed tables for production
+   - Not currently filtered by env field
+
+2. FLEXIBLE STORAGE:
+   - JSONB fields for config, predictions, metadata
+   - Allows schema-less flexibility
+   - Trades queryability for flexibility
+
+3. FULL HISTORY:
+   - All conversations stored as complete JSONL
+   - All monitor calls logged separately
+   - Session checkpoints prepared but unused
+
+4. UNIQUE CONSTRAINTS:
+   - task_id in questions (external identifier)
+   - session_id + iteration in critiques
+   - session_id + iteration in checkpoints
+
+5. INDEXING STRATEGY:
+   - All major query columns indexed
+   - Timestamps indexed for date filtering
+   - Foreign key columns indexed
+
+================================================================================
+RECOMMENDATIONS FOR IMPROVEMENTS
+================================================================================
+
+SHORT TERM (for consistency):
+  1. Add explicit FOREIGN KEY constraints
+  2. Add CHECK constraints for enum-like fields (status, action, type)
+  3. Add NOT NULL constraints where logically needed
+
+MEDIUM TERM (for scalability):
+  1. Partition MONITOR_CALLS by date (435+ rows)
+  2. Archive old benchmark runs
+  3. Consider normalizing conversation storage
+
+LONG TERM (for analytics):
+  1. Add materialized views for common queries
+  2. Add audit trail for forecast changes
+  3. Separate read replicas for analytics
+  4. Consider data warehouse for historical analysis
+
+================================================================================

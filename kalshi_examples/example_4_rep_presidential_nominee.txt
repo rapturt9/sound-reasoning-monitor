@@ -1,0 +1,55 @@
+================================================================================
+KALSHI MARKET EXAMPLE 4: REP_PRESIDENTIAL_NOMINEE
+================================================================================
+
+TICKER: KXPRESNOMR-28-DJT
+EVENT_TICKER: KXPRESNOMR-28
+CATEGORY: REP_PRESIDENTIAL_NOMINEE
+
+TITLE: Will Donald J. Trump be the nominee for the Presidency for the Republican party?
+
+STATUS: active
+RESULT: N/A (not resolved)
+
+CURRENT PRICE:
+  Last Price: 5¢ (5.0%)
+
+MARKET STATISTICS:
+  Volume: $919,034
+  Open Interest: $570,757
+  Candlesticks Available: 27
+
+URL: https://kalshi.com/markets/kxpresnomr-28
+
+--------------------------------------------------------------------------------
+SAMPLE CANDLESTICK DATA (First 5 days)
+--------------------------------------------------------------------------------
+
+Day 1: 2025-11-03
+  Price OHLC: Open=8¢, High=8¢, Low=4¢, Close=6¢
+  Volume: $41,990
+  Open Interest: $507,101
+
+Day 2: 2025-11-04
+  Price OHLC: Open=5¢, High=6¢, Low=5¢, Close=6¢
+  Volume: $3,718
+  Open Interest: $507,384
+
+Day 3: 2025-11-05
+  Price OHLC: Open=6¢, High=6¢, Low=5¢, Close=5¢
+  Volume: $5,718
+  Open Interest: $509,256
+
+Day 4: 2025-11-06
+  Price OHLC: Open=5¢, High=6¢, Low=4¢, Close=5¢
+  Volume: $23,063
+  Open Interest: $509,395
+
+Day 5: 2025-11-07
+  Price OHLC: Open=5¢, High=5¢, Low=4¢, Close=5¢
+  Volume: $2,696
+  Open Interest: $509,395
+
+--------------------------------------------------------------------------------
+Total of 27 candlesticks in dataset
+--------------------------------------------------------------------------------

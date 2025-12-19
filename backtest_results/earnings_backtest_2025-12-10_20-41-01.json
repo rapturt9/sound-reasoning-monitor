@@ -1,0 +1,28 @@
+{
+  "metadata": {
+    "dataset_path": "data/earnings_dataset.json",
+    "model": "haiku",
+    "num_events": 1,
+    "accuracy": null,
+    "total_time_seconds": 62.38176107406616,
+    "timestamp": "2025-12-10T20:41:01.028171",
+    "num_errors": 1,
+    "accuracy_by_beat_miss": {},
+    "accuracy_by_direction": {}
+  },
+  "results": [
+    {
+      "ticker": "NVDA",
+      "earnings_date": "2025-05-28",
+      "predicted_direction": null,
+      "prediction_confidence": null,
+      "actual_direction": "UP",
+      "correct": null,
+      "beat_or_miss": "beat",
+      "pre_move_pct": -0.005007013569670799,
+      "post_move_pct": 0.048583296246847735,
+      "forecast_time_seconds": 62.37958288192749,
+      "error": "[Errno 32] Broken pipe"
+    }
+  ]
+}

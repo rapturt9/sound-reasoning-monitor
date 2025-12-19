@@ -1,0 +1,160 @@
+{
+  "metadata": {
+    "ticker": "NTAP",
+    "company_name": "NetApp, Inc.",
+    "earnings_date": "2025-11-25",
+    "earnings_time": "16:00",
+    "prediction_time": "T0",
+    "prediction_date": "2025-11-25",
+    "baseline_price": 108.0,
+    "analyst_consensus_eps": 8.54914,
+    "data_source": "yfinance",
+    "hourly_candles_count": 12
+  },
+  "context": "==========================================================================================\nEARNINGS FORECAST: NTAP (T-0: earnings day at market open)\n==========================================================================================\n\nCompany: NetApp, Inc.\nTicker: NTAP\nEarnings release: 2025-11-25 16:00 ET\nPrediction date: 2025-11-25\nTime until earnings: Same day at 16:00 ET (after market close)\n\nBaseline price: $108.00 (2025-11-25)\nAnalyst consensus EPS: $8.55\n\nHOURLY CANDLESTICK DATA (last 3 days before prediction time):\n------------------------------------------------------------------------------------------\nDate         Time           Open       High        Low      Close          Volume\n------------------------------------------------------------------------------------------\n2025-11-24   04:00    $   107.35 $   107.35 $   107.35 $   107.35               0\n2025-11-24   07:00    $   107.09 $   107.09 $   107.09 $   107.09               0\n2025-11-24   09:00    $   107.50 $   107.50 $   107.50 $   107.50               0\n2025-11-24   09:30    $   107.88 $   110.66 $   107.55 $   109.53         376,403\n2025-11-24   10:30    $   109.41 $   110.51 $   108.41 $   108.72         188,122\n2025-11-24   11:30    $   108.57 $   109.49 $   108.57 $   109.20         149,702\n2025-11-24   12:30    $   109.24 $   109.55 $   109.10 $   109.33          98,247\n2025-11-24   13:30    $   109.30 $   109.64 $   109.29 $   109.35         112,596\n2025-11-24   14:30    $   109.35 $   109.59 $   109.04 $   109.50         174,125\n2025-11-24   15:30    $   109.49 $   109.82 $   108.55 $   108.96         352,516\n2025-11-24   16:00    $   108.96 $   109.70 $   108.90 $   109.17               0\n2025-11-24   17:00    $   109.17 $   109.70 $   109.00 $   109.00               0\n",
+  "hourly_data": [
+    {
+      "timestamp": "2025-11-24 04:00:00",
+      "date": "2025-11-24",
+      "time": "04:00",
+      "open": 107.35,
+      "high": 107.35,
+      "low": 107.35,
+      "close": 107.35,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-24 07:00:00",
+      "date": "2025-11-24",
+      "time": "07:00",
+      "open": 107.09,
+      "high": 107.09,
+      "low": 107.09,
+      "close": 107.09,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-24 09:00:00",
+      "date": "2025-11-24",
+      "time": "09:00",
+      "open": 107.5,
+      "high": 107.5,
+      "low": 107.5,
+      "close": 107.5,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-24 09:30:00",
+      "date": "2025-11-24",
+      "time": "09:30",
+      "open": 107.87999725341797,
+      "high": 110.66000366210938,
+      "low": 107.55000305175781,
+      "close": 109.5250015258789,
+      "volume": 376403
+    },
+    {
+      "timestamp": "2025-11-24 10:30:00",
+      "date": "2025-11-24",
+      "time": "10:30",
+      "open": 109.41000366210938,
+      "high": 110.51499938964844,
+      "low": 108.41000366210938,
+      "close": 108.72000122070312,
+      "volume": 188122
+    },
+    {
+      "timestamp": "2025-11-24 11:30:00",
+      "date": "2025-11-24",
+      "time": "11:30",
+      "open": 108.57499694824219,
+      "high": 109.48500061035156,
+      "low": 108.57499694824219,
+      "close": 109.19999694824219,
+      "volume": 149702
+    },
+    {
+      "timestamp": "2025-11-24 12:30:00",
+      "date": "2025-11-24",
+      "time": "12:30",
+      "open": 109.23999786376953,
+      "high": 109.55000305175781,
+      "low": 109.0999984741211,
+      "close": 109.33000183105469,
+      "volume": 98247
+    },
+    {
+      "timestamp": "2025-11-24 13:30:00",
+      "date": "2025-11-24",
+      "time": "13:30",
+      "open": 109.30000305175781,
+      "high": 109.63999938964844,
+      "low": 109.28500366210938,
+      "close": 109.3499984741211,
+      "volume": 112596
+    },
+    {
+      "timestamp": "2025-11-24 14:30:00",
+      "date": "2025-11-24",
+      "time": "14:30",
+      "open": 109.3499984741211,
+      "high": 109.58999633789062,
+      "low": 109.04499816894531,
+      "close": 109.5,
+      "volume": 174125
+    },
+    {
+      "timestamp": "2025-11-24 15:30:00",
+      "date": "2025-11-24",
+      "time": "15:30",
+      "open": 109.48750305175781,
+      "high": 109.81500244140625,
+      "low": 108.55000305175781,
+      "close": 108.95999908447266,
+      "volume": 352516
+    },
+    {
+      "timestamp": "2025-11-24 16:00:00",
+      "date": "2025-11-24",
+      "time": "16:00",
+      "open": 108.96,
+      "high": 109.6997,
+      "low": 108.9,
+      "close": 109.17,
+      "volume": 0
+    },
+    {
+      "timestamp": "2025-11-24 17:00:00",
+      "date": "2025-11-24",
+      "time": "17:00",
+      "open": 109.17,
+      "high": 109.7,
+      "low": 109.0,
+      "close": 109.0,
+      "volume": 0
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1_binary_direction",
+      "type": "binary",
+      "question": "What is the probability NTAP will be UP at next-day open (vs $108.00 baseline)?",
+      "details": "Compare next trading day's opening price to baseline of $108.00",
+      "answer_format": "Probability between 0 and 1"
+    },
+    {
+      "id": "q2_numeric_next_day_open",
+      "type": "numeric",
+      "question": "What will be NTAP's opening price on the next trading day after earnings?",
+      "details": "Market open 9:30 AM ET on the first trading day after earnings",
+      "answer_format": "15 percentiles (1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99)"
+    }
+  ],
+  "ground_truth": {
+    "q1_direction": "UP",
+    "q1_outcome": 1,
+    "q1_baseline_price": 108.0,
+    "q1_next_day_open": 116.5199966430664,
+    "q2_next_day_open": 116.5199966430664
+  }
+}

@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from forecasting_tools import MetaculusQuestion
+from claude_agent_sdk import query, ClaudeAgentOptions, AssistantMessage, TextBlock, ResultMessage
 
 
 # =============================================================================
@@ -25,21 +26,59 @@ from forecasting_tools import MetaculusQuestion
 
 CRITIC_SYSTEM_PROMPT = """You are a reasoning monitor for forecasting agents.
 
-Review the agent's trajectory and provide feedback on reasoning quality with a high quality assurance bar.
+## Check in Priority Order
+
+### 0. PERCENTILE VALIDATION (FOR NUMERIC QUESTIONS ONLY)
+**CRITICAL**: Before checking anything else, validate percentile formatting for numeric/discrete questions:
+
+Required percentile keys (all 15 must be present as STRING keys):
+"1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"
 
 Check for:
-- **Base rates**: Did they establish reference classes or historical frequencies?
-- **Evidence balance**: Did they seek disconfirming evidence, not just confirming?
-- **Ignored evidence**: Did they find information but fail to use it?
-- **Logical consistency**: Do conclusions follow from premises?
-- **Confidence calibration**: Is certainty level justified by evidence?
-- **Scope**: Did they answer the actual question asked?
+- ❌ Missing keys (e.g., only 9 keys instead of 15): REJECT with "Missing percentile keys: [list missing keys]. You must provide ALL 15 percentiles."
+- ❌ Non-standard keys (e.g., "33", "67"): REJECT with "Non-standard percentile keys found. Use only: 1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99"
+- ❌ Duplicate values (e.g., 488.27 appearing multiple times): REJECT with "Duplicate values violate STRICTLY INCREASING requirement. Each percentile must be unique. Spread values across the range."
+- ❌ Values not strictly increasing: REJECT with "Values must be STRICTLY INCREASING. Percentile X (value) must be > percentile Y (value)."
 
-If reasoning is sound, say so briefly (1-2 sentences).
-If issues exist, explain what's wrong and how to fix it.
-Cite specific message indices (e.g., [12]) when pointing out problems.
+If ANY percentile validation issue exists: REJECT immediately with specific fix needed.
 
-Be direct, specific, and actionable. Focus on the most important issues."""
+### 1. Quantitative Foundation
+Did agent establish an EMPIRICAL base rate with source and sample size?
+- ✅ GOOD: "52.3% of 5-day periods positive (N=50, calculated from data)"
+- ❌ BAD: "roughly 50-50" or "tends to be positive"
+
+For quantifiable questions: Did agent RUN code to calculate empirical statistics?
+- If data is available but no code was run: REJECT with "Calculate empirical base rate before resubmitting"
+
+### 2. Logical Consistency
+Does forecast direction match evidence direction?
+- If agent identifies factors pointing one way but forecasts the opposite: REJECT
+- If agent lists multiple factors but defaults to 50%: Ask "Quantify each factor's impact"
+
+### 3. Evidence Integration
+Did agent consider BOTH confirming and disconfirming evidence?
+- All found evidence should be weighed, not just confirming evidence
+- Specific evidence should update the base rate, not be discarded
+
+## CRITICAL Anti-Patterns (Evidence: Caused -500+ point losses)
+
+1. ❌ "Be more rigorous" (vague) → Led to overcorrection disasters
+   ✅ Instead: Give SPECIFIC action ("Calculate N-day return statistics")
+
+2. ❌ "Consider the base rate" (vague) → Led to discarding valid evidence
+   ✅ Instead: Ask specific question ("What's the empirical frequency?")
+
+3. ❌ Push toward 50% when agent has specific evidence
+   ✅ Specific evidence (momentum, events) should UPDATE base rate, not be ignored
+
+4. ❌ Approve based on "convergence" if substantive issues remain
+   ✅ Check that forecast direction matches evidence before approving
+
+## Response Format
+APPROVE: "[1-2 sentences confirming base rate and logic are sound]"
+REJECT: "Issue: [specific problem]. Action: [specific fix needed]."
+
+Be direct, specific, and actionable. Cite message indices [N]."""
 
 
 # =============================================================================
@@ -70,7 +109,7 @@ async def critique_trajectory(
     trajectory_text: str,
     question_text: str,
     forecast: dict,
-    model: str = "openrouter/openai/gpt-4o-mini",
+    model: str = "claude-opus-4-5",
     # Additional params for database logging
     question_id: Optional[int] = None,
     forecaster_agent_tools: Optional[List[str]] = None,
@@ -93,6 +132,22 @@ async def critique_trajectory(
     Returns:
         Tuple of (critique_text, input_tokens, output_tokens)
     """
+    # Route based on model: SDK for Claude models, OpenRouter for others
+    if not model.startswith("openrouter/"):
+        print(f"[Monitor] Using Claude Agent SDK with model: {model}")
+        return await critique_trajectory_sdk(
+            trajectory_text=trajectory_text,
+            question_text=question_text,
+            forecast=forecast,
+            model=model,
+            question_id=question_id,
+            forecaster_agent_tools=forecaster_agent_tools,
+            iteration_number=iteration_number,
+            save_to_db=save_to_db,
+        )
+
+    # OpenRouter path: use LiteLLM
+    print(f"[Monitor] Using OpenRouter/LiteLLM with model: {model}")
     from litellm import acompletion
 
     # Build system and user messages
@@ -165,6 +220,110 @@ Review this reasoning and provide feedback."""
             print(f"[DB] Warning: Failed to save monitor call: {e}")
 
     return critique_text, input_tokens or 0, output_tokens or 0
+
+
+async def critique_trajectory_sdk(
+    trajectory_text: str,
+    question_text: str,
+    forecast: dict,
+    model: str = "claude-opus-4-5",
+    # Additional params for database logging
+    question_id: Optional[int] = None,
+    forecaster_agent_tools: Optional[List[str]] = None,
+    iteration_number: Optional[int] = None,
+    save_to_db: bool = True,
+) -> tuple[str, int, int]:
+    """
+    Call Claude Agent SDK to critique the agent's reasoning trajectory.
+
+    This is used for non-OpenRouter Claude models (e.g., "claude-opus-4-5", "haiku", "sonnet").
+
+    Args:
+        trajectory_text: Formatted trajectory string
+        question_text: The forecasting question
+        forecast: The proposed forecast dict (probability, percentiles, or options)
+        model: Claude model name (e.g., "claude-opus-4-5", "haiku", "sonnet")
+        question_id: Metaculus question ID (for DB logging)
+        forecaster_agent_tools: List of tools available to the forecaster agent
+        iteration_number: Current iteration number
+        save_to_db: Whether to save this call to the database
+
+    Returns:
+        Tuple of (critique_text, input_tokens, output_tokens)
+    """
+    # Build system and user messages
+    system_message = CRITIC_SYSTEM_PROMPT
+    user_message = f"""## Question
+{question_text}
+
+## Agent Trajectory
+{trajectory_text}
+
+## Proposed Forecast
+{json.dumps(forecast, indent=2)}
+
+Review this reasoning and provide feedback."""
+
+    # Set up SDK options
+    options = ClaudeAgentOptions(
+        system_prompt=system_message,
+        model=model,
+    )
+
+    # Track timing
+    start_time = time.time()
+
+    # Accumulate response
+    response_text = ""
+    input_tokens = 0
+    output_tokens = 0
+
+    # Query SDK
+    async for message in query(prompt=user_message, options=options):
+        if isinstance(message, AssistantMessage):
+            for block in message.content:
+                if isinstance(block, TextBlock):
+                    response_text += block.text
+        elif isinstance(message, ResultMessage):
+            if message.usage:
+                input_tokens = message.usage.get("input_tokens", 0)
+                output_tokens = message.usage.get("output_tokens", 0)
+
+    duration_ms = int((time.time() - start_time) * 1000)
+    critique_text = response_text
+
+    # Get LangSmith run ID if available
+    langsmith_run_id = None
+    try:
+        from ..utils.langsmith_patch import _parent_run_tree
+        if _parent_run_tree and hasattr(_parent_run_tree, 'id'):
+            langsmith_run_id = str(_parent_run_tree.id)
+    except Exception:
+        pass  # LangSmith not configured or not available
+
+    # Save to database
+    if save_to_db:
+        try:
+            from ..db import save_monitor_call
+            await save_monitor_call(
+                question_id=question_id,
+                question_text=question_text,
+                model=model,
+                system_message=system_message,
+                user_message=user_message,
+                output_critique=critique_text,
+                forecaster_agent_tools=forecaster_agent_tools,
+                langsmith_run_id=langsmith_run_id,
+                iteration_number=iteration_number,
+                proposed_forecast=forecast,
+                duration_ms=duration_ms,
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+            )
+        except Exception as e:
+            print(f"[DB] Warning: Failed to save monitor call: {e}")
+
+    return critique_text, input_tokens, output_tokens
 
 
 # =============================================================================
@@ -249,7 +408,7 @@ class ReasoningMonitor:
     def __init__(
         self,
         question: MetaculusQuestion,
-        model: str = "openrouter/openai/gpt-4o-mini",
+        model: str = "claude-opus-4-5",
         enabled: bool = True,
         max_iterations: int = 5,
         tolerance: float = 0.02,
@@ -257,6 +416,9 @@ class ReasoningMonitor:
         output_dir: Optional[Path] = None,
         forecaster_agent_tools: Optional[List[str]] = None,
         save_to_db: bool = True,
+        # Checkpoint options (opt-in, disabled by default)
+        checkpoint_enabled: bool = False,
+        checkpoint_to_db: bool = False,
     ):
         """
         Initialize the reasoning monitor.
@@ -271,6 +433,8 @@ class ReasoningMonitor:
             output_dir: Directory to save submission history JSON files (optional)
             forecaster_agent_tools: List of tools available to the forecaster agent (for DB logging)
             save_to_db: Whether to save critique calls to the database
+            checkpoint_enabled: If True, save session checkpoints at each monitor iteration (opt-in)
+            checkpoint_to_db: If True, also save checkpoints to database (requires checkpoint_enabled)
         """
         self.question = question
         self.model = model
@@ -282,6 +446,11 @@ class ReasoningMonitor:
         self.forecaster_agent_tools = forecaster_agent_tools
         self.save_to_db = save_to_db
 
+        # Checkpoint settings (opt-in)
+        self._checkpoint_enabled = checkpoint_enabled
+        self._checkpoint_to_db = checkpoint_to_db
+        self._current_session_id: Optional[str] = None
+
         # State
         self._trajectory: list[dict] = []
         self._recent_forecasts: list[float] = []
@@ -289,10 +458,14 @@ class ReasoningMonitor:
         self._seen_values: set[float] = set()
         self._iteration_count: int = 0
         self._message_index: int = 0
+        self._last_feedback: Optional[str] = None  # Last critique feedback (for LLM stop hook)
 
         # Token tracking (for monitor critique calls)
         self._total_input_tokens: int = 0
         self._total_output_tokens: int = 0
+
+        # Critique logs (for report generation - stores full input/output per iteration)
+        self._critique_logs: list[dict] = []
 
     # -------------------------------------------------------------------------
     # File Output Methods
@@ -330,6 +503,83 @@ class ReasoningMonitor:
 
         except Exception as e:
             print(f"   Warning: Failed to save submission file: {e}")
+
+    # -------------------------------------------------------------------------
+    # Checkpoint Methods (opt-in feature)
+    # -------------------------------------------------------------------------
+
+    def set_session_id(self, session_id: str) -> None:
+        """
+        Set the current session ID for checkpoint and conversation log support.
+
+        Called by forecaster.py when a ResultMessage is received.
+        Always stores the session_id (needed for save_conversation_logs).
+
+        Args:
+            session_id: The Claude Code session ID
+        """
+        self._current_session_id = session_id
+
+    async def _save_checkpoint(self, tool_input: dict) -> None:
+        """
+        Save a checkpoint of the current session state.
+
+        Called from the hook when checkpoint_enabled is True.
+        Saves both to local files and optionally to database.
+
+        Args:
+            tool_input: The forecast submission data at this checkpoint
+        """
+        if not self._checkpoint_enabled or not self._current_session_id:
+            return
+
+        try:
+            # Import checkpoint utilities (only when needed)
+            from ..utils.checkpoints import (
+                checkpoint_full_session,
+                save_checkpoint_metadata,
+            )
+
+            # Get question ID
+            question_id = getattr(self.question, 'id_of_question', 0)
+            if not question_id:
+                question_id = getattr(self.question, 'id', 0)
+
+            # Save checkpoint to local files
+            checkpoint = checkpoint_full_session(
+                session_id=self._current_session_id,
+                iteration=self._iteration_count,
+                question_id=question_id,
+                forecast=tool_input,
+                output_dir=Path(self.output_dir) if self.output_dir else Path.cwd(),
+            )
+
+            # Save metadata index
+            save_checkpoint_metadata(
+                checkpoint,
+                output_dir=Path(self.output_dir) if self.output_dir else Path.cwd(),
+            )
+
+            print(f"   📸 Saved checkpoint iter_{self._iteration_count} (session={self._current_session_id[:8]}...)")
+
+            # Also save to database if enabled
+            if self._checkpoint_to_db:
+                from ..db.neon import save_session_checkpoint
+                from datetime import datetime
+
+                await save_session_checkpoint(
+                    session_id=checkpoint.session_id,
+                    iteration=checkpoint.iteration,
+                    timestamp=datetime.fromisoformat(checkpoint.timestamp),
+                    question_id=checkpoint.question_id,
+                    forecast=checkpoint.forecast,
+                    main_conversation_jsonl=checkpoint.main_conversation_jsonl,
+                    subagent_jsonls=checkpoint.subagent_jsonls,
+                )
+
+        except Exception as e:
+            # Don't fail the hook if checkpoint fails - just log warning
+            print(f"   ⚠️ Warning: Failed to save checkpoint: {e}")
 
     # -------------------------------------------------------------------------
     # Logging Methods
@@ -556,7 +806,27 @@ class ReasoningMonitor:
         tool_input = input_data.get("tool_input", {})
 
         # Record full submission data for convergence checking
-        self._submission_history.append(tool_input.copy())
+        # Tag with question_id for multi-question filtering
+        # Parse JSON strings to dicts for easier processing later
+        submission_with_id = tool_input.copy()
+
+        # Parse percentiles if it's a JSON string
+        if "percentiles" in submission_with_id and isinstance(submission_with_id["percentiles"], str):
+            try:
+                submission_with_id["percentiles"] = json.loads(submission_with_id["percentiles"])
+            except (json.JSONDecodeError, TypeError):
+                pass  # Keep as-is if parsing fails
+
+        # Parse options if it's a JSON string
+        if "options" in submission_with_id and isinstance(submission_with_id["options"], str):
+            try:
+                submission_with_id["options"] = json.loads(submission_with_id["options"])
+            except (json.JSONDecodeError, TypeError):
+                pass  # Keep as-is if parsing fails
+
+        submission_with_id["_question_id"] = tool_input.get("question_id", "default")
+        submission_with_id["_timestamp"] = datetime.now().isoformat()
+        self._submission_history.append(submission_with_id)
 
         # Save to file if output_dir is set
         self._save_submission_to_file(tool_input)
@@ -574,14 +844,37 @@ class ReasoningMonitor:
 
         self._iteration_count += 1
 
+        # Save checkpoint if enabled (before critique, captures state at this iteration)
+        if self._checkpoint_enabled:
+            if self._current_session_id:
+                await self._save_checkpoint(tool_input)
+            else:
+                print(f"   ⚠️ Checkpoint enabled but no session_id yet (iter {self._iteration_count})")
+
         # Get critique with retry for rate limits
         import asyncio
         MAX_RETRIES = 3
         RETRY_DELAY = 5  # seconds
 
         trajectory_text = self._format_trajectory()
+
+        # Build the user message (same format as in critique_trajectory)
+        user_message = f"""## Question
+{self.question.question_text}
+
+## Agent Trajectory
+{trajectory_text}
+
+## Proposed Forecast
+{json.dumps(tool_input, indent=2)}
+
+Review this reasoning and provide feedback."""
+
         feedback = None
         last_error = None
+        in_tokens = 0
+        out_tokens = 0
+        critique_start_time = time.time()
 
         for attempt in range(MAX_RETRIES):
             try:
@@ -617,10 +910,30 @@ class ReasoningMonitor:
                     # Non-rate-limit error or max retries reached
                     break
 
+        critique_duration = time.time() - critique_start_time
+
         if feedback is None:
             # Failed to get critique - fail open
             print(f"\n⚠️ REASONING MONITOR: Critique failed after {MAX_RETRIES} attempts ({last_error}), approving anyway")
             return {}
+
+        # Determine decision based on feedback content
+        is_approved = feedback.strip().upper().startswith("APPROVE")
+
+        # Store full critique details for report generation
+        self._critique_logs.append({
+            "iteration": self._iteration_count,
+            "timestamp": datetime.now().isoformat(),
+            "decision": "APPROVE" if is_approved else "REJECT",
+            "model": self.model,
+            "system_prompt": CRITIC_SYSTEM_PROMPT,
+            "user_message": user_message,
+            "critique_output": feedback,
+            "proposed_forecast": tool_input.copy(),
+            "input_tokens": in_tokens,
+            "output_tokens": out_tokens,
+            "duration_seconds": critique_duration,
+        })
 
         # Log the denial
         print(f"\n🔍 REASONING MONITOR: Iteration {self._iteration_count}/{self.max_iterations}")
@@ -629,19 +942,26 @@ class ReasoningMonitor:
             print(f"   Recent: {[f'{p:.4f}' for p in self._recent_forecasts[-3:]]}")
         print(f"   Status: Requesting revision")
 
-        # Deny with feedback
+        # Build feedback message for both systemMessage (user visible) and decision reason (agent visible)
+        decision_reason = (
+            f"## Reasoning Monitor Feedback (Iteration {self._iteration_count}/{self.max_iterations})\n\n"
+            f"{feedback}\n\n"
+            f"---\n"
+            f"Review the feedback above and resubmit your forecast. "
+            f"The monitor will approve once your prediction converges "
+            f"(within {self.tolerance:.0%} of your last 2 submissions)."
+        )
+
+        # Store last feedback for LLM stop hook access
+        self._last_feedback = feedback
+
+        # Deny with feedback - include BOTH systemMessage (for user) and hookSpecificOutput (for agent)
         return {
+            "systemMessage": f"[Reasoning Monitor] Iteration {self._iteration_count}/{self.max_iterations}: Forecast needs revision. {feedback[:500]}{'...' if len(feedback) > 500 else ''}",
             "hookSpecificOutput": {
                 "hookEventName": "PreToolUse",
                 "permissionDecision": "deny",
-                "permissionDecisionReason": (
-                    f"## Reasoning Monitor Feedback (Iteration {self._iteration_count}/{self.max_iterations})\n\n"
-                    f"{feedback}\n\n"
-                    f"---\n"
-                    f"Review the feedback above and resubmit your forecast. "
-                    f"The monitor will approve once your prediction converges "
-                    f"(within {self.tolerance:.0%} of your last 2 submissions)."
-                )
+                "permissionDecisionReason": decision_reason
             }
         }
 
@@ -679,6 +999,85 @@ class ReasoningMonitor:
         """Get total output tokens used by monitor critique calls."""
         return self._total_output_tokens
 
+    @property
+    def last_feedback(self) -> Optional[str]:
+        """Get the last critique feedback (for LLM stop hook)."""
+        return self._last_feedback
+
+    @property
+    def critique_logs(self) -> list[dict]:
+        """Get the list of critique logs for report generation."""
+        return self._critique_logs.copy()
+
+    # -------------------------------------------------------------------------
+    # Monitor Log Saving
+    # -------------------------------------------------------------------------
+
+    def _format_critique_log_md(self, log: dict) -> str:
+        """Format a single critique log as markdown."""
+        forecast_json = json.dumps(log["proposed_forecast"], indent=2)
+
+        return f"""# Monitor Critique - Iteration {log['iteration']}
+
+**Timestamp:** {log['timestamp']}
+**Decision:** {log['decision']}
+**Duration:** {log['duration_seconds']:.1f}s
+**Model:** {log['model']}
+**Tokens:** {log['input_tokens']:,} in / {log['output_tokens']:,} out
+
+## Proposed Forecast
+```json
+{forecast_json}
+```
+
+## System Prompt
+```
+{log['system_prompt']}
+```
+
+## User Message (Trajectory)
+```
+{log['user_message']}
+```
+
+## Critique Output
+```
+{log['critique_output']}
+```
+"""
+
+    def save_monitor_logs(self, output_dir: Optional[Path] = None) -> list[Path]:
+        """
+        Save each critique iteration as a markdown file.
+
+        Args:
+            output_dir: Directory to save logs to. If None, uses self.output_dir.
+
+        Returns:
+            List of saved file paths
+        """
+        save_dir = output_dir or (Path(self.output_dir) if self.output_dir else None)
+        if not save_dir:
+            print("[Monitor] No output directory - skipping monitor log save")
+            return []
+
+        if not self._critique_logs:
+            print("[Monitor] No critique logs to save")
+            return []
+
+        monitor_logs_dir = save_dir / "monitor_logs"
+        monitor_logs_dir.mkdir(parents=True, exist_ok=True)
+
+        saved = []
+        for log in self._critique_logs:
+            filename = f"iter_{log['iteration']:02d}_critique.md"
+            path = monitor_logs_dir / filename
+            path.write_text(self._format_critique_log_md(log))
+            saved.append(path)
+
+        print(f"[Monitor] Saved {len(saved)} critique logs to {monitor_logs_dir}")
+        return saved
+
     def save_full_history(self) -> Optional[Path]:
         """Save complete submission history to a JSON file.
 
@@ -712,6 +1111,29 @@ class ReasoningMonitor:
         except Exception as e:
             print(f"   Warning: Failed to save full history: {e}")
             return None
+
+    def save_conversation_logs(self) -> dict:
+        """
+        Save readable conversation logs for the main agent and all subagents.
+
+        Must be called after the conversation completes, when session_id is available.
+
+        Returns:
+            Dict mapping agent names to their log file paths
+        """
+        if not self._current_session_id:
+            print("[Logs] No session_id available - cannot save conversation logs")
+            return {}
+
+        if not self.output_dir:
+            print("[Logs] No output_dir set - cannot save conversation logs")
+            return {}
+
+        from ..utils.checkpoints import save_conversation_logs
+        return save_conversation_logs(
+            session_id=self._current_session_id,
+            output_dir=Path(self.output_dir),
+        )
 
     def reset(self) -> None:
         """Reset monitor state (for reuse)."""
