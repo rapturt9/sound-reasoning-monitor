@@ -88,16 +88,37 @@ jobs:
       - name: Clean stale research artifacts
         run: rm -rf research/
 
-      - name: Run MiniBench forecaster
+      - name: Fetch unforecasted questions
+        id: fetch
         run: |
-          python run_minibench.py \
+          python scripts/fetch_unforecasted_questions.py \
+            --output benchmarks/metaculus/unforecasted_minibench.jsonl \
+            ${{ inputs.max_questions && format('--max-questions {0}', inputs.max_questions) || '' }}
+
+          # Check if we have questions to process
+          if [ ! -f benchmarks/metaculus/unforecasted_minibench.jsonl ]; then
+            echo "has_questions=false" >> $GITHUB_OUTPUT
+            echo "No questions file created - nothing to forecast"
+          elif [ ! -s benchmarks/metaculus/unforecasted_minibench.jsonl ]; then
+            echo "has_questions=false" >> $GITHUB_OUTPUT
+            echo "Questions file is empty - nothing to forecast"
+          else
+            QUESTION_COUNT=$(wc -l < benchmarks/metaculus/unforecasted_minibench.jsonl)
+            echo "has_questions=true" >> $GITHUB_OUTPUT
+            echo "question_count=$QUESTION_COUNT" >> $GITHUB_OUTPUT
+            echo "Found $QUESTION_COUNT unforecasted questions"
+          fi
+
+      - name: Submit forecasts
+        if: steps.fetch.outputs.has_questions == 'true'
+        run: |
+          python scripts/submit_forecasts_from_jsonl.py \
+            benchmarks/metaculus/unforecasted_minibench.jsonl \
             --model ${{ inputs.model || 'claude-sonnet-4-5-20250929' }} \
-            --max-questions ${{ inputs.max_questions || 10 }} \
             --monitor-model ${{ inputs.monitor_model || 'claude-opus-4-5-20251101' }} \
             --monitor-max-iterations ${{ inputs.monitor_max_iterations || 3 }} \
             --monitor-tolerance ${{ inputs.monitor_tolerance || '0.02' }} \
-            ${{ inputs.dry_run && '--dry-run' || '' }} \
-            ${{ inputs.test_only && '--test-only' || '' }}
+            ${{ inputs.dry_run && '--dry-run' || '' }}
         env:
           # Authentication (uses Claude Code OAuth instead of API key)
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -139,9 +160,20 @@ jobs:
       - name: Commit forecast artifacts
         if: always()
         run: |
-          # Check if research directory has content
-          if [ ! -d "research/questions" ] || [ -z "$(ls -A research/questions 2>/dev/null)" ]; then
-            echo "No forecast artifacts to commit"
+          # Check if we have artifacts to commit
+          HAS_RESEARCH=false
+          HAS_JSONL=false
+
+          if [ -d "research/questions" ] && [ -n "$(ls -A research/questions 2>/dev/null)" ]; then
+            HAS_RESEARCH=true
+          fi
+
+          if [ -f "benchmarks/metaculus/unforecasted_minibench.jsonl" ]; then
+            HAS_JSONL=true
+          fi
+
+          if [ "$HAS_RESEARCH" = false ] && [ "$HAS_JSONL" = false ]; then
+            echo "No artifacts to commit"
             exit 0
           fi
 
@@ -149,16 +181,19 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          # Build branch name from timestamp + question slugs
+          # Build branch name from timestamp
           TIMESTAMP=$(date -u +%Y-%m-%d_%H-%M)
 
-          # Get question folder names (slugs), take first 20 chars of each
-          QUESTIONS=$(ls research/questions/ 2>/dev/null | head -10 | while read q; do
-            echo "$q" | cut -c1-20
-          done | tr '\n' '--' | sed 's/--$//')
+          # Get question folder names (slugs) if research exists
+          if [ "$HAS_RESEARCH" = true ]; then
+            QUESTIONS=$(ls research/questions/ 2>/dev/null | head -10 | while read q; do
+              echo "$q" | cut -c1-20
+            done | tr '\n' '--' | sed 's/--$//')
+            BRANCH_NAME="forecasts/${TIMESTAMP}--${QUESTIONS}"
+          else
+            BRANCH_NAME="forecasts/${TIMESTAMP}"
+          fi
 
-          # Combine and truncate to safe length
-          BRANCH_NAME="forecasts/${TIMESTAMP}--${QUESTIONS}"
           BRANCH_NAME=$(echo "$BRANCH_NAME" | cut -c1-100)
 
           echo "Creating branch: $BRANCH_NAME"
@@ -166,14 +201,32 @@ jobs:
           # Create and switch to new branch
           git checkout -b "$BRANCH_NAME"
 
-          git add research/
-          git commit -m "Forecast results: ${QUESTIONS}
+          # Add artifacts
+          if [ "$HAS_RESEARCH" = true ]; then
+            git add research/
+          fi
+          if [ "$HAS_JSONL" = true ]; then
+            git add benchmarks/metaculus/unforecasted_minibench.jsonl
+          fi
+
+          # Build commit message
+          MSG="Forecast artifacts from run ${{ github.run_id }}
 
           Agent: ${{ inputs.model || 'claude-sonnet-4-5-20250929' }}
           Monitor: ${{ inputs.monitor_model || 'claude-opus-4-5-20251101' }}
-          Run: ${{ github.run_id }}
+          "
+
+          if [ "$HAS_JSONL" = true ]; then
+            QUESTION_COUNT=$(wc -l < benchmarks/metaculus/unforecasted_minibench.jsonl)
+            MSG="${MSG}
+          Unforecasted questions: $QUESTION_COUNT"
+          fi
+
+          MSG="${MSG}
 
           🤖 Generated by MiniBench Forecaster"
+
+          git commit -m "$MSG"
 
           # Push new branch
           git push origin "$BRANCH_NAME"

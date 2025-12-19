@@ -95,6 +95,7 @@ from .hooks import (
 )
 from .tools import create_submit_forecast_tool, create_typed_submit_tool
 from .utils import percentiles_to_cdf, create_slug, create_output_dir, format_question_details
+from .usage_tracker import UsageTracker
 
 from forecasting_tools import (
     MetaculusQuestion,
@@ -471,21 +472,15 @@ If a tool call fails, try a different tool or fix the error (change the paramete
         if anthropic_base_url:
             print(f"[Router] Using proxy at: {anthropic_base_url}")
 
-        # Multi-question forecasting not yet supported with typed tools
-        if num_questions > 1:
-            raise NotImplementedError(
-                f"Multi-question forecasting with typed tools not yet supported ({num_questions} questions provided). "
-                "Please forecast questions one at a time."
-            )
-
         # Create MCP servers
         mcp_servers = {}
 
         # Create forecaster MCP server with type-specific tool
         # Always use typed tools (submit_forecast_binary, submit_forecast_numeric, submit_forecast_multiple_choice)
         # This matches the skill-based approach and has simpler validation
+        # Pass original question parameter (single or dict) - the tool handles both
         forecast_tools, submission_results, validation_state = create_typed_submit_tool(
-            question=primary_question,
+            question=question,
             output_dir=output_dir,
             metaculus_client=metaculus_client,
             dry_run=dry_run,
@@ -545,7 +540,7 @@ If a tool call fails, try a different tool or fix the error (change the paramete
             from ..monitors import SubagentStopMonitor
             subagent_monitor = SubagentStopMonitor(
                 date_cutoff=date_cutoff,
-                question_text=question.question_text,
+                question_text=primary_question.question_text,
                 model="haiku",
                 max_attempts=3,
                 enabled=True,
@@ -673,6 +668,21 @@ Using information you KNOW is from the future or REVEALS the answer = CHEATING.
         if monitor:
             monitor.set_session_id(session_id)
             print(f"[Session] Generated session_id={session_id[:8]}... for checkpointing")
+
+        # Initialize usage tracker for agent token/cost tracking
+        # Normalize model name for pricing (opus/sonnet/haiku)
+        model_for_pricing = self.model.lower()
+        if "opus" in model_for_pricing:
+            model_for_pricing = "opus"
+        elif "sonnet" in model_for_pricing:
+            model_for_pricing = "sonnet"
+        elif "haiku" in model_for_pricing:
+            model_for_pricing = "haiku"
+        else:
+            # Default to sonnet if unknown
+            model_for_pricing = "sonnet"
+
+        usage_tracker = UsageTracker(model=model_for_pricing)
 
         async with ClaudeSDKClient(options=options) as client:
             await client.query(kickoff_prompt, session_id=session_id)
@@ -821,6 +831,8 @@ Using information you KNOW is from the future or REVEALS the answer = CHEATING.
                 else:
                     print(f"\n❌ Failed to get forecast after {MAX_FORECAST_RETRIES} retries")
 
+            # Usage tracking moved to after async with block exits (session file written then)
+
         print()  # Newline after streaming
 
         # submission_results is populated by the submit_forecast MCP tool
@@ -916,6 +928,9 @@ Using information you KNOW is from the future or REVEALS the answer = CHEATING.
             # Use reasoning_summary for brief version
             reasoning = submission.get("reasoning_summary", detailed_reasoning[:2000])
 
+            # Get agent usage summary from tracker
+            agent_usage = usage_tracker.get_summary()
+
             results[qid] = ForecastResult(
                 question_text=q.question_text,
                 question_url=q.page_url,
@@ -933,9 +948,14 @@ Using information you KNOW is from the future or REVEALS the answer = CHEATING.
                     "iteration_count": monitor.iteration_count if monitor else 0,
                     "iteration_history": monitor.recent_forecasts if monitor else [],
                     "submission_history": monitor.submission_history if monitor else [],
+                    # Agent token usage and costs (orchestrator + subagents)
+                    "agent_input_tokens": agent_usage["total_input_tokens"],
+                    "agent_output_tokens": agent_usage["total_output_tokens"],
+                    "agent_cost_usd": agent_usage["total_cost_usd"],
                     # Monitor token usage (critique calls only)
                     "monitor_input_tokens": monitor.total_input_tokens if monitor else 0,
                     "monitor_output_tokens": monitor.total_output_tokens if monitor else 0,
+                    "monitor_cost_usd": monitor.total_cost_usd if monitor and hasattr(monitor, 'total_cost_usd') else 0.0,
                     # Full critique logs for report generation (per-iteration details)
                     "critique_logs": monitor.critique_logs if monitor else [],
                     # LangSmith trajectory link
@@ -956,6 +976,33 @@ Using information you KNOW is from the future or REVEALS the answer = CHEATING.
             saved_monitor_logs = monitor.save_monitor_logs()
             if saved_monitor_logs:
                 print(f"[Monitor Logs] Saved {len(saved_monitor_logs)} critique logs to {output_dir / 'monitor_logs'}")
+
+        # Process conversation history for agent token usage and cost tracking
+        # SDK stores conversation in ~/.claude/projects/<encoded-cwd>/<session_id>.jsonl
+        # Must run AFTER save_conversation_logs to ensure session file is written
+        from ..utils.checkpoints import find_session_directory
+
+        project_dir = find_session_directory(session_id)
+        if project_dir:
+            session_file = project_dir / f"{session_id}.jsonl"
+            if session_file.exists():
+                processed_count = 0
+                total_lines = 0
+                with open(session_file) as f:
+                    for line in f:
+                        total_lines += 1
+                        message = json.loads(line)
+                        step = usage_tracker.process_message(message)
+                        if step:
+                            processed_count += 1
+
+                summary = usage_tracker.get_summary()
+                print(f"[Usage Tracker] Processed {processed_count} unique assistant messages from {total_lines} total messages")
+                print(f"[Usage Tracker] Total tokens: {summary['total_tokens']}, Cost: ${summary['total_cost_usd']:.4f}")
+            else:
+                print(f"[Usage Tracker] Warning: Session file not found: {session_file}")
+        else:
+            print(f"[Usage Tracker] Warning: Could not find session directory for {session_id[:8]}...")
 
         # Save final results
         if self.save_artifacts:

@@ -37,6 +37,8 @@ async def log_benchmark_start(
     monitor_max_iterations: Optional[int] = None,
     question_limit: Optional[int] = None,
     cli_command: Optional[str] = None,
+    commit_hash: Optional[str] = None,
+    config_dict: Optional[dict] = None,
 ) -> Optional[str]:
     """
     Log benchmark run start to database.
@@ -49,6 +51,10 @@ async def log_benchmark_start(
     try:
         from .evaluation import create_benchmark_run
 
+        # Use provided commit_hash or fallback to get_git_commit()
+        if commit_hash is None:
+            commit_hash = get_git_commit()
+
         run_id = await create_benchmark_run(
             benchmark_file=benchmark_file,
             model=model,
@@ -57,7 +63,8 @@ async def log_benchmark_start(
             monitor_max_iterations=monitor_max_iterations,
             question_limit=question_limit,
             cli_command=cli_command,
-            commit_hash=get_git_commit(),
+            commit_hash=commit_hash,
+            config=config_dict,
         )
 
         _current_run_id = run_id
@@ -76,9 +83,15 @@ async def log_benchmark_end(
     total_cost_usd: float,
     total_duration_seconds: float,
     output_dir: Optional[Path] = None,
+    status: str = 'completed',
+    error_message: Optional[str] = None,
 ) -> bool:
     """
     Log benchmark run completion.
+
+    Args:
+        status: Run status ('completed', 'failed', 'cancelled')
+        error_message: Error message if status is 'failed'
 
     Gracefully continues if DB unavailable.
     """
@@ -90,7 +103,7 @@ async def log_benchmark_end(
 
         await update_benchmark_run(
             run_id=run_id,
-            status='completed',
+            status=status,
             num_questions=num_questions,
             num_completed=num_completed,
             num_failed=num_failed,
@@ -98,6 +111,7 @@ async def log_benchmark_end(
             total_cost_usd=total_cost_usd,
             total_duration_seconds=total_duration_seconds,
             output_dir=str(output_dir) if output_dir else None,
+            error_message=error_message,
         )
         return True
     except Exception as e:

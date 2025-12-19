@@ -79,6 +79,9 @@ CREATE TABLE IF NOT EXISTS {table} (
     -- Metadata (all additional JSONL fields)
     metadata JSONB NOT NULL DEFAULT '{{}}',
 
+    -- Connections (for multi-question forecasting)
+    connections JSONB DEFAULT NULL,
+
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -86,6 +89,7 @@ CREATE INDEX IF NOT EXISTS idx_{table}_task ON {table}(task);
 CREATE INDEX IF NOT EXISTS idx_{table}_type ON {table}(question_type);
 CREATE INDEX IF NOT EXISTS idx_{table}_resolution_time ON {table}(resolution_time);
 CREATE INDEX IF NOT EXISTS idx_{table}_start_time ON {table}(start_time);
+CREATE INDEX IF NOT EXISTS idx_{table}_connections ON {table} USING GIN (connections);
 """
 
 
@@ -158,8 +162,8 @@ CREATE TABLE IF NOT EXISTS {table} (
     forecast_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
     -- What question
-    question_id UUID NOT NULL,
-    question_task_id TEXT,
+    question_id UUID,  -- Optional: UUID reference to questions table
+    question_task_id TEXT,  -- Primary identifier: JSONL question_id
 
     -- Which benchmark run
     benchmark_run_id UUID,

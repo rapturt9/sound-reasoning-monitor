@@ -46,99 +46,75 @@ class BenchmarkTask(BaseModel):
     """
     Standardized benchmark task format (one JSONL line).
 
-    Examples:
-        Binary:   {"task_id": "metaculus_40825", "task_type": "metaculus",
-                   "question_type": "binary", "question_text": "Will D stock rise?",
-                   "resolution": "no", ...}
+    Matches simplified database schema with essential fields only.
 
-        Numeric:  {"task_id": "metaculus_40789", "task_type": "metaculus",
+    Examples:
+        Binary:   {"question_id": "metaculus_50001", "task": "minibench",
+                   "question_type": "binary", "question_text": "Will D stock rise?",
+                   "resolution": 1.0, ...}
+
+        Numeric:  {"question_id": "metaculus_50002", "task": "minibench",
                    "question_type": "numeric", "question_text": "What will DGS20 be?",
                    "lower_bound": 3.77, "upper_bound": 5.80, "resolution": 4.72, ...}
 
-        Multi:    {"task_id": "kalshi_SPY", "task_type": "kalshi",
-                   "question_type": "multi", "questions": {"end": {...}, "high": {...}}, ...}
+        Categorical: {"question_id": "metaculus_50003", "task": "minibench",
+                      "question_type": "categorical", "question_text": "Which option?",
+                      "options": ["A", "B", "C"], "resolution": 1.0, ...}
     """
 
     # ========================================================================
     # REQUIRED CORE FIELDS
     # ========================================================================
-    task_id: str = Field(description="Unique identifier (e.g., 'metaculus_40789')")
-    task_type: Literal["metaculus", "kalshi", "earnings", "news_casting"]
-    question_type: Literal["binary", "numeric", "multiple_choice", "multi"]
+    question_id: str = Field(description="Unique identifier (e.g., 'metaculus_50001')")
+    task: str = Field(description="Benchmark name (e.g., 'minibench', 'kalshi_spy')")
+    question_type: Literal["binary", "numeric", "categorical"]
 
     # ========================================================================
-    # SINGLE QUESTION FIELDS (required if question_type != "multi")
+    # QUESTION CONTENT (required)
     # ========================================================================
-    question_text: Optional[str] = Field(None, description="Question text for single questions")
-    resolution: Optional[Union[bool, float, str]] = Field(None, description="Resolution value")
+    question_text: str = Field(description="Full question text with context")
+    resolution: Optional[float] = Field(None, description="Resolution value (0.0/1.0 for binary, index for categorical, value for numeric)")
 
-    # Type-specific fields
+    # ========================================================================
+    # TYPE-SPECIFIC FIELDS (nullable)
+    # ========================================================================
+    # For numeric questions
     lower_bound: Optional[float] = None
     upper_bound: Optional[float] = None
     open_lower_bound: Optional[bool] = None
     open_upper_bound: Optional[bool] = None
-    options: Optional[List[str]] = None  # For multiple_choice
+    step_size: Optional[float] = None  # For discrete numeric questions
+
+    # For categorical questions
+    options: Optional[List[str]] = None
 
     # ========================================================================
-    # MULTI-QUESTION FIELDS (required if question_type == "multi")
+    # RESOLUTION FIELDS
     # ========================================================================
-    questions: Optional[Dict[str, SubQuestion]] = Field(
-        None,
-        description="Dict of sub-questions for multi-question tasks"
-    )
+    resolution_evidence: Optional[str] = None
+    resolution_time: Optional[str] = Field(None, description="ISO timestamp when question resolves")
 
     # ========================================================================
-    # OPTIONAL COMMON FIELDS
+    # TIMING
     # ========================================================================
-    published_time: Optional[str] = Field(None, description="ISO timestamp (for date cutoff)")
-    close_time: Optional[str] = None
-    url: Optional[str] = None
+    start_time: Optional[str] = Field(None, description="Backtesting cutoff - when agent should run")
+
+    # ========================================================================
+    # METADATA (flexible storage)
+    # ========================================================================
     metadata: Optional[Dict[str, Any]] = Field(default_factory=dict)
 
     # ========================================================================
-    # PLATFORM-SPECIFIC FIELDS (optional, platform-dependent)
+    # CONNECTIONS (for multi-question forecasting)
     # ========================================================================
-    # Kalshi
-    ticker: Optional[str] = None
-    volume: Optional[float] = None
-
-    # Earnings
-    earnings_date: Optional[str] = None
-    prediction_time: Optional[str] = None  # "T0", "T1", etc.
-    baseline_price: Optional[float] = None
-    analyst_consensus_eps: Optional[float] = None
-    actual_eps: Optional[float] = None
+    connections: Optional[Dict[str, str]] = Field(
+        None,
+        description="Links to connected questions (e.g., {'pred_final': 'q1_binary', 'next_week_high': 'q1_high', 'next_week_low': 'q1_low'})"
+    )
 
     # ========================================================================
     # VALIDATORS
     # ========================================================================
-    @field_validator('question_text')
-    @classmethod
-    def validate_single_question_text(cls, v: Optional[str], info) -> Optional[str]:
-        """Single questions must have question_text."""
-        values = info.data
-        if values.get('question_type') != 'multi' and v is None:
-            raise ValueError("question_text required for single questions (question_type != 'multi')")
-        return v
-
-    @field_validator('resolution')
-    @classmethod
-    def validate_single_resolution(cls, v: Optional[Union[bool, float, str]], info) -> Optional[Union[bool, float, str]]:
-        """Single questions must have resolution."""
-        values = info.data
-        if values.get('question_type') != 'multi' and v is None:
-            raise ValueError("resolution required for single questions")
-        return v
-
-    @field_validator('questions')
-    @classmethod
-    def validate_multi_questions(cls, v: Optional[Dict[str, SubQuestion]], info) -> Optional[Dict[str, SubQuestion]]:
-        """Multi-question tasks must have questions dict."""
-        values = info.data
-        if values.get('question_type') == 'multi' and (v is None or len(v) == 0):
-            raise ValueError("questions dict required for multi-question tasks (question_type == 'multi')")
-        return v
-
     @field_validator('lower_bound', 'upper_bound')
     @classmethod
     def validate_numeric_bounds(cls, v: Optional[float], info) -> Optional[float]:
@@ -150,15 +126,15 @@ class BenchmarkTask(BaseModel):
 
     @field_validator('options')
     @classmethod
-    def validate_mc_options(cls, v: Optional[List[str]], info) -> Optional[List[str]]:
-        """Multiple choice questions must have options."""
+    def validate_categorical_options(cls, v: Optional[List[str]], info) -> Optional[List[str]]:
+        """Categorical questions must have options."""
         values = info.data
-        if values.get('question_type') == 'multiple_choice' and (v is None or len(v) == 0):
-            raise ValueError("options list required for multiple_choice questions")
+        if values.get('question_type') == 'categorical' and (v is None or len(v) == 0):
+            raise ValueError("options list required for categorical questions")
         return v
 
     class Config:
-        extra = "allow"  # Allow additional platform-specific fields
+        extra = "allow"  # Allow additional fields in metadata
         str_strip_whitespace = True
 
 
@@ -215,6 +191,11 @@ class QuestionResult:
 
     # Error tracking
     error: Optional[str] = None
+
+    # Connection metadata for betting (Kalshi/News Casting)
+    connection_group: Optional[str] = None  # e.g., "kalshi_spy_june2025"
+    connection_type: Optional[str] = None   # e.g., "pred_final", "next_week_high"
+    close_time: Optional[str] = None        # ISO timestamp for betting
 
     @property
     def has_baseline(self) -> bool:

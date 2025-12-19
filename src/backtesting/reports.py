@@ -276,23 +276,30 @@ def save_results_json(
     # Convert to dict
     data = {
         "summary": results.summary_dict(),
+        "benchmark_name": results.platform,  # Add for betting compatibility
         "questions": [
             {
                 "question_id": r.question_id,
                 "platform": r.platform,
                 "question_type": r.question_type,
                 "question_text": r.question_text,
+                "question": r.question_text,  # Alias for betting compatibility
                 "bot_prediction": r.bot_prediction,
                 "bot_score": r.bot_score,
                 "baseline_prediction": r.community_prediction or r.market_price_at_prediction,
                 "baseline_score": r.baseline_score,
                 "resolution": r.resolution,
+                "close_time": r.close_time,  # For betting
                 "iteration_count": r.iteration_count,
                 "forecast_time_seconds": r.forecast_time_seconds,
                 "total_tokens": r.total_tokens,
                 "total_cost_usd": r.total_cost_usd,
                 "langsmith_url": r.langsmith_url,
                 "error": r.error,
+                "metadata": {  # Connection metadata for betting
+                    "connection_group": r.connection_group,
+                    "connection_type": r.connection_type,
+                } if r.connection_group else {},
             }
             for r in results.results
         ]
@@ -303,3 +310,72 @@ def save_results_json(
         json.dump(data, f, indent=2)
 
     print(f"✓ Saved results JSON: {output_path}")
+
+
+def save_results_csv(
+    results: EvaluationResults,
+    output_path: Path,
+):
+    """
+    Save evaluation results as CSV for easy inspection in spreadsheets.
+
+    Args:
+        results: EvaluationResults
+        output_path: Path to save CSV
+    """
+    import csv
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(output_path, 'w', newline='') as f:
+        writer = csv.writer(f)
+
+        # Header
+        writer.writerow([
+            'question_id',
+            'platform',
+            'question_type',
+            'question_text',
+            'bot_prediction',
+            'bot_score',
+            'baseline_score',
+            'resolution',
+            'connection_group',
+            'connection_type',
+            'iteration_count',
+            'forecast_time_seconds',
+            'total_tokens',
+            'total_cost_usd',
+            'error'
+        ])
+
+        # Data rows
+        for r in results.results:
+            # Format prediction based on type
+            if r.question_type == "binary":
+                pred_str = f"{r.bot_prediction:.4f}" if isinstance(r.bot_prediction, float) else str(r.bot_prediction)
+            elif isinstance(r.bot_prediction, dict):
+                # For numeric questions, show median (50th percentile)
+                pred_str = f"{r.bot_prediction.get('50', 'N/A')}"
+            else:
+                pred_str = str(r.bot_prediction)
+
+            writer.writerow([
+                r.question_id,
+                r.platform,
+                r.question_type,
+                r.question_text or '',
+                pred_str,
+                f"{r.bot_score:.4f}",
+                f"{r.baseline_score:.4f}" if r.baseline_score else '',
+                r.resolution if r.resolution is not None else '',
+                r.connection_group or '',
+                r.connection_type or '',
+                r.iteration_count,
+                f"{r.forecast_time_seconds:.2f}",
+                r.total_tokens,
+                f"{r.total_cost_usd:.4f}",
+                r.error or ''
+            ])
+
+    print(f"✓ Saved results CSV: {output_path}")

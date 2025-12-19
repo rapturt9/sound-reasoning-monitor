@@ -22,6 +22,7 @@ import asyncio
 import sys
 from pathlib import Path
 from datetime import datetime
+from typing import Optional
 
 # Backtesting framework
 from src.backtesting import (
@@ -36,6 +37,7 @@ from src.backtesting.graphs import (
 from src.backtesting.reports import (
     generate_evaluation_readme,
     save_results_json,
+    save_results_csv,
 )
 
 # Scoring
@@ -52,12 +54,26 @@ from src.db.benchmark_logger import (
     log_benchmark_end,
 )
 
+# Git utilities
+from src.utils.git import get_commit_hash
 
-def compute_scores(results: EvaluationResults, questions: list) -> EvaluationResults:
+# Betting integration
+from src.backtesting.betting_integration import (
+    run_betting_analysis,
+    append_betting_to_readme,
+)
+
+
+async def compute_scores(
+    results: EvaluationResults,
+    questions: list,
+    run_id: Optional[str] = None,
+) -> EvaluationResults:
     """
     Compute bot and baseline scores using embedded resolutions.
 
     Works for all platforms - resolutions embedded in Question.api_json.
+    Updates database if run_id provided.
     """
     # Map result indices to questions
     question_map = {}
@@ -86,8 +102,10 @@ def compute_scores(results: EvaluationResults, questions: list) -> EvaluationRes
 
         # Extract resolution from api_json (embedded during load)
         resolution = None
+        question_task_id = None
         if hasattr(question, 'api_json'):
             resolution = question.api_json.get('question', {}).get('resolution')
+            question_task_id = question.api_json.get('question', {}).get('question_id')
 
         if resolution is None:
             print(f"⚠️  No resolution for {result.question_id}")
@@ -96,12 +114,14 @@ def compute_scores(results: EvaluationResults, questions: list) -> EvaluationRes
         result.resolution = resolution
 
         # Compute score based on type
+        scoring_method = None
         if result.question_type == "binary":
             resolved_yes = str(resolution).lower() == "yes" or resolution is True
             result.bot_score = binary_baseline_score(
                 clamp_prediction(result.bot_prediction),
                 resolved_yes
             )
+            scoring_method = "brier"
 
         elif result.question_type in ["numeric", "discrete"]:
             if isinstance(result.bot_prediction, dict):
@@ -111,6 +131,7 @@ def compute_scores(results: EvaluationResults, questions: list) -> EvaluationRes
                     question.lower_bound,
                     question.upper_bound,
                 )
+                scoring_method = "continuous_log"
 
         elif result.question_type == "multiple_choice":
             if isinstance(result.bot_prediction, dict) and resolution:
@@ -118,6 +139,25 @@ def compute_scores(results: EvaluationResults, questions: list) -> EvaluationRes
                     result.bot_prediction,
                     str(resolution)
                 )
+                scoring_method = "categorical_log"
+
+        # Update database if run_id provided
+        if run_id and question_task_id and scoring_method:
+            try:
+                from src.db.evaluation import get_forecast_by_question_task_id, update_forecast_score
+
+                forecast = await get_forecast_by_question_task_id(
+                    question_task_id=question_task_id,
+                    benchmark_run_id=run_id,
+                )
+                if forecast:
+                    await update_forecast_score(
+                        forecast_id=forecast['forecast_id'],
+                        score=result.bot_score,
+                        scoring_method=scoring_method,
+                    )
+            except Exception as e:
+                print(f"[DB] Warning: Failed to update forecast score: {e}")
 
     # Recompute aggregate stats
     results.compute_stats()
@@ -170,7 +210,8 @@ Examples:
     parser.add_argument(
         "--graph",
         action="store_true",
-        help="Generate graphs (progression, score comparison)"
+        help="Generate graphs (progression, score comparison)",
+        default=True
     )
     parser.add_argument(
         "--parallel",
@@ -197,6 +238,26 @@ Examples:
         "--max-monitor-iterations",
         type=int,
         help="Maximum reasoning monitor critique iterations"
+    )
+
+    # Betting configuration
+    parser.add_argument(
+        "--betting-bankroll",
+        type=float,
+        default=10000.0,
+        help="Initial betting bankroll in USD (default: 10000)"
+    )
+    parser.add_argument(
+        "--betting-kelly-fraction",
+        type=float,
+        default=0.25,
+        help="Kelly criterion fraction, 0.25 = quarter Kelly (default: 0.25)"
+    )
+    parser.add_argument(
+        "--betting-min-edge",
+        type=float,
+        default=0.05,
+        help="Minimum edge required to place bet, 0.05 = 5%% (default: 0.05)"
     )
 
     args = parser.parse_args()
@@ -234,6 +295,8 @@ Examples:
     print(f"Loading benchmark from {args.benchmark_path}...")
     try:
         questions = load_benchmark(args.benchmark_path, limit=args.limit)
+
+        # Note: grouping happens in evaluator.run_evaluation()
     except Exception as e:
         print(f"❌ Failed to load benchmark: {e}")
         return 1
@@ -247,6 +310,20 @@ Examples:
     if args.max_monitor_iterations:
         agent_kwargs['monitor_max_iterations'] = args.max_monitor_iterations
 
+    # Get current git commit hash
+    commit_hash = get_commit_hash()
+    if commit_hash:
+        print(f"Git commit: {commit_hash}")
+
+    # Build config dict for database logging
+    config_dict = {
+        "platform": platform,
+        "parallel": args.parallel,
+        "max_parallel": args.max_parallel,
+        "use_date_cutoff": True,
+        "agent_kwargs": agent_kwargs,
+    }
+
     # Log benchmark start to database
     run_id = await log_benchmark_start(
         benchmark_file=str(args.benchmark_path),
@@ -256,6 +333,8 @@ Examples:
         monitor_max_iterations=args.max_monitor_iterations,
         question_limit=args.limit,
         cli_command=' '.join(sys.argv),
+        commit_hash=commit_hash,
+        config_dict=config_dict,
     )
 
     # Run evaluation
@@ -270,17 +349,36 @@ Examples:
             log_dir=output_dir,
             parallel=args.parallel,
             max_parallel=args.max_parallel,
+            commit_hash=commit_hash,
+            benchmark_run_id=run_id,
             **agent_kwargs,
         )
     except Exception as e:
-        print(f"❌ Evaluation failed: {e}")
+        error_msg = str(e)
+        print(f"❌ Evaluation failed: {error_msg}")
         import traceback
         traceback.print_exc()
+
+        # Log failure to database
+        if run_id:
+            await log_benchmark_end(
+                run_id=run_id,
+                num_questions=len(questions),
+                num_completed=0,
+                num_failed=len(questions),
+                avg_score=0.0,
+                total_cost_usd=0.0,
+                total_duration_seconds=0.0,
+                output_dir=output_dir,
+                status='failed',
+                error_message=error_msg,
+            )
+
         return 1
 
     # Compute scores using embedded resolutions
     print("\nComputing scores...")
-    results = compute_scores(results, questions)
+    results = await compute_scores(results, questions, run_id=run_id)
 
     # Log benchmark completion to database
     await log_benchmark_end(
@@ -299,8 +397,42 @@ Examples:
     save_results_json(results, output_dir / "results.json")
     print(f"  ✓ Saved results.json")
 
+    save_results_csv(results, output_dir / "results.csv")
+    print(f"  ✓ Saved results.csv")
+
+    # Run betting simulation (Kalshi/News Casting only)
+    betting_metrics = None
+    print(f"\nChecking if betting simulation should run for platform: {platform}")
+    try:
+        betting_metrics = run_betting_analysis(
+            results_json_path=output_dir / "results.json",
+            output_dir=output_dir,
+            platform=platform,
+            initial_bankroll=args.betting_bankroll,
+            kelly_fraction=args.betting_kelly_fraction,
+            min_edge=args.betting_min_edge,
+        )
+
+        if betting_metrics:
+            print(f"  ✓ Betting simulation completed")
+            print(f"     Total Bets: {betting_metrics['num_bets']}")
+            print(f"     Win Rate: {betting_metrics['win_rate']:.1f}%")
+            print(f"     P&L: ${betting_metrics['total_profit']:+,.2f}")
+        else:
+            print(f"  → Betting skipped (platform: {platform})")
+    except Exception as e:
+        print(f"  ⚠️  Betting error: {e}")
+        import traceback
+        traceback.print_exc()
+
+    # Generate README (after betting so it can be appended)
     generate_evaluation_readme(results, output_dir / "README.md")
     print(f"  ✓ Generated README.md")
+
+    # Append betting section to README if available
+    if betting_metrics:
+        append_betting_to_readme(output_dir, betting_metrics)
+        print(f"  ✓ Appended betting section to README.md")
 
     if args.graph:
         try:
@@ -317,12 +449,21 @@ Examples:
     print("\n" + "=" * 70)
     print("EVALUATION SUMMARY")
     print("=" * 70)
+    print(f"Platform: {results.platform}")
     print(f"Questions Evaluated: {results.num_questions}")
     print(f"Average Bot Score: {results.avg_bot_score:.4f}")
     print(f"Total Time: {results.total_time_seconds:.1f}s")
     print(f"Total Cost: ${results.total_cost_usd:.2f}")
+
+    if betting_metrics:
+        print("\nBETTING PERFORMANCE:")
+        print(f"  Total Bets: {betting_metrics['num_bets']}")
+        print(f"  Win Rate: {betting_metrics['win_rate']:.1f}%")
+        print(f"  Portfolio P&L: ${betting_metrics['total_profit']:+,.2f}")
+        print(f"  ROI: {betting_metrics['roi_pct']:+.1f}%")
+
     print()
-    print(f"✓ All artifacts saved to: {output_dir}")
+    print(f"✓ All results saved to: {output_dir}")
     print()
 
     return 0

@@ -53,7 +53,7 @@ def convert_string_params(args: Dict[str, Any]) -> Dict[str, Any]:
     converted_args = args.copy()
 
     # Parse JSON strings to dicts if needed
-    for param in ["percentiles", "options"]:
+    for param in ["percentiles", "options", "forecasts"]:
         value = args.get(param)
         if value is not None and isinstance(value, str):
             try:

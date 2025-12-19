@@ -1,0 +1,284 @@
+================================================================================
+DATABASE GROUND TRUTH - EXECUTIVE SUMMARY
+================================================================================
+
+PROJECT: Sound Reasoning Monitor
+DATABASE: neondb (Neon PostgreSQL - Serverless)
+ANALYSIS DATE: 2025-12-16
+TOTAL TABLES: 9
+TOTAL ACTIVE RECORDS: ~550 rows
+
+================================================================================
+WHAT YOU HAVE IN THE DATABASE
+================================================================================
+
+11 BENCHMARK RUNS
+  - Status: 10 completed, 1 running
+  - Model: Haiku (100% of forecasts)
+  - Cost: $0.02 total (very lean)
+  - Timeline: December 15-16, 2025
+  - Average Duration: 8 hours per run
+  - Average Score: 7.30 out of 100
+
+30 QUESTIONS FROM 3 SOURCES
+  - Kalshi: 10 questions (prediction market)
+  - Metaculus: 10 questions (multi-type forecasting)
+  - News Casting: 10 questions (news-based)
+
+  Types: 21 Binary, 7 Numeric, 2 Categorical
+  Resolution: 28 resolved, 2 pending
+
+3 COMPLETED FORECASTS
+  - All binary predictions
+  - Model: Haiku
+  - Score: 72.5 on evaluated forecast
+  - Cost: $0.02
+
+1 ACTIVE FORECASTING SESSION
+  - Model: Haiku
+  - Monitor: Sonnet
+  - Iterations: 3
+  - Critiques: 2
+  - Status: Completed
+
+1 MONITOR CRITIQUE
+  - Session-based feedback
+  - Proposed revision
+  - Action: revise
+  - Model: Sonnet
+
+435 PRODUCTION MONITOR CALLS
+  - Top Model: claude-sonnet-4-5-20250929 (165 calls)
+  - Average Duration: 17.5 seconds
+  - Multiple model versions tracked
+
+57 DEVELOPMENT MONITOR CALLS
+  - Lower volume for testing/development
+  - Claude Opus 4.5 primary model
+
+2 EMPTY CHECKPOINT TABLES
+  - Infrastructure in place
+  - Not currently used
+  - Ready for iteration snapshots if needed
+
+================================================================================
+DATA ARCHITECTURE AT A GLANCE
+================================================================================
+
+Flow: BENCHMARK_RUN → QUESTION → FORECAST → SESSION → CRITIQUE → MONITOR_CALL
+
+┌─────────────────────┐
+│ BENCHMARK_RUNS_DEV  │ (Master orchestrator, 11 rows)
+└──────────┬──────────┘
+           │
+           ├────────────────────┐
+           │                    │
+    ┌──────▼──────┐      ┌──────▼──────────────┐
+    │QUESTIONS_DEV│      │ FORECASTS_DEV      │ (3 rows)
+    │  (30 rows)  │      └──────┬─────────────┘
+    └─────────────┘             │
+                                │
+                        ┌───────▼─────────────────┐
+                        │FORECAST_SESSIONS_DEV   │ (1 row)
+                        └───────┬─────────────────┘
+                                │
+                    ┌───────────┴────────────┐
+                    │                        │
+            ┌───────▼──────────┐    ┌───────▼──────────┐
+            │MONITOR_CRITIQUES │    │SESSION_CHECKPOINT│
+            │      _DEV        │    │        _DEV      │
+            │   (1 row)        │    │    (0 rows)      │
+            └──────────────────┘    └──────────────────┘
+
+MONITOR_CALLS (435 rows) - Parallel logging of all model invocations
+MONITOR_CALLS_DEV (57 rows) - Development version
+
+================================================================================
+KEY DESIGN DECISIONS
+================================================================================
+
+1. NO FOREIGN KEY CONSTRAINTS
+   Pro: Flexible, can delete/modify independently
+   Con: Risk of orphaned data
+   Status: Working for current scale
+
+2. JSONB STORAGE FOR FLEXIBLE DATA
+   Pro: Schema can evolve without migrations
+   Con: Harder to query deeply nested data
+   Used for: predictions, configs, metadata
+
+3. DUAL TABLE STRATEGY (_dev suffix)
+   Pro: Complete separation of dev/prod
+   Con: Duplicated schemas, harder to maintain
+   Recommendation: Use environment column instead
+
+4. CONVERSATION AS JSONL STRINGS
+   Pro: Complete history, easy to replay
+   Con: Not normalized, hard to query individual messages
+   Status: Working well for current needs
+
+5. COMPREHENSIVE MONITORING
+   Pro: Complete audit trail of all operations
+   Con: Growing fast (435+ rows, will need archival)
+   Status: Good for debugging, needs partitioning plan
+
+================================================================================
+WHAT'S WORKING WELL
+================================================================================
+
+1. Performance
+   - All major queries have indexes
+   - Fast lookups by question, run, session
+   - Timestamps tracked for filtering
+
+2. Flexibility
+   - JSONB storage allows schema evolution
+   - No strict constraints blocking data entry
+   - Easy to add new question types/fields
+
+3. Completeness
+   - Full conversation history preserved
+   - All model calls logged
+   - Cost and performance tracked
+
+4. Traceability
+   - Langsmith IDs captured for external tracing
+   - Complete audit trail of operations
+   - Model versions recorded
+
+================================================================================
+WHAT NEEDS IMPROVEMENT
+================================================================================
+
+1. Data Integrity
+   - No FK constraints to prevent orphaned data
+   - Missing NOT NULL constraints where needed
+   - No checks on enum-like fields (status values)
+
+2. Environment Management
+   - Tables duplicated with _dev suffix
+   - Should use single environment column
+   - Harder to share code between environments
+
+3. Scalability
+   - MONITOR_CALLS growing (435 rows, will hit limits)
+   - No archival strategy
+   - Checkpoints unused (unclear intent)
+
+4. Queryability
+   - Conversations stored as strings (not normalized)
+   - JSONB data hard to query without casting
+   - Limited aggregation queries possible
+
+5. Documentation
+   - No schema comments in PostgreSQL
+   - Unclear relationships between tables
+   - No migration history
+
+================================================================================
+DATA QUALITY SNAPSHOT
+================================================================================
+
+QUESTIONS:
+  - Complete: 28/30 (93%)
+  - With resolutions: 28/30
+  - Pending: 2/30 (7%)
+  - Data quality: High
+  - Missing values: Rare (only where optional)
+
+FORECASTS:
+  - Valid predictions: 3/3 (100%)
+  - Scores available: 1/3 (33%) - only 1 has ground truth
+  - Status consistency: 100%
+  - Data quality: High
+
+BENCHMARK RUNS:
+  - Completed: 10/11 (91%)
+  - With scores: 10/11
+  - Cost tracked: 10/11
+  - Duration logged: 11/11
+  - Data quality: High
+
+MONITOR CALLS:
+  - Production: 435 rows (active)
+  - Development: 57 rows (testing)
+  - Models varied: 5+ distinct models
+  - Tracing enabled: Full langsmith IDs captured
+  - Data quality: High
+
+================================================================================
+COST & PERFORMANCE ANALYSIS
+================================================================================
+
+API COSTS:
+  Total: $0.02
+  Benchmark: $0.002 per run average
+  Status: Very low (haiku model is cheap)
+
+EXECUTION TIME:
+  Benchmark: ~8 hours average
+  Forecast: 12-68 seconds
+  Monitor calls: 10-26 seconds average
+
+EFFICIENCY:
+  Cost per forecast: $0.005
+  Time per forecast: ~30 seconds
+  Model: Haiku (cost-optimized)
+
+PROJECTIONS (if scaling to 100 runs):
+  Estimated cost: $0.20 per run x 100 = $20
+  Estimated time: 8 hours per run in parallel = 8 hours total
+  Status: Very feasible
+
+================================================================================
+RECOMMENDATIONS BY PRIORITY
+================================================================================
+
+IMMEDIATE (This Week):
+  1. Add NOT NULL constraints to required fields
+  2. Document the schema with comments
+  3. Create a data dictionary
+
+SHORT TERM (This Month):
+  1. Add explicit FOREIGN KEY constraints
+  2. Add CHECK constraints for enum fields
+  3. Consolidate _dev tables into single schema with env column
+
+MEDIUM TERM (This Quarter):
+  1. Plan archival strategy for MONITOR_CALLS
+  2. Add materialized views for common reports
+  3. Consider partitioning by date
+
+LONG TERM (This Year):
+  1. Evaluate data warehouse for analytics
+  2. Set up automated backups and DR
+  3. Add audit trail for sensitive changes
+
+================================================================================
+SUMMARY
+================================================================================
+
+Your database is WELL-STRUCTURED and WORKING WELL at the current scale:
+
+STRENGTHS:
+  - Clean schema design
+  - Good indexing
+  - Complete data capture
+  - Cost-effective operations
+  - Good audit trail
+
+GROWTH PLAN:
+  - Current: 550 rows, 9 tables, 11 runs
+  - Next: 5000+ rows, may need archival
+  - Scale: Plans in place for 100+ runs
+
+ACTION ITEMS:
+  1. Add integrity constraints (1-2 hours)
+  2. Document schema (2-3 hours)
+  3. Consolidate _dev tables (4-6 hours)
+  4. Plan archival strategy (workshop needed)
+
+The database is PRODUCTION-READY with minor improvements needed for long-term
+maintainability.
+
+================================================================================

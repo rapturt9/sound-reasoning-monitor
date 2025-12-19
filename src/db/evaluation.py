@@ -330,8 +330,8 @@ async def save_monitor_critique(
         return None
 
 
-async def get_question_by_task_id(task_id: str) -> Optional[Dict[str, Any]]:
-    """Get question from database by task_id."""
+async def get_question_by_id(question_id: str) -> Optional[Dict[str, Any]]:
+    """Get question from database by question_id."""
     pool = await get_db_pool()
     if not pool:
         return None
@@ -341,14 +341,71 @@ async def get_question_by_task_id(task_id: str) -> Optional[Dict[str, Any]]:
     try:
         async with pool.acquire() as conn:
             row = await conn.fetchrow(
-                f"SELECT * FROM {table} WHERE task_id = $1",
-                task_id,
+                f"SELECT * FROM {table} WHERE question_id = $1",
+                question_id,
             )
             if row:
                 return dict(row)
             return None
     except Exception as e:
         print(f"[DB] Failed to get question: {e}")
+        return None
+
+
+async def update_forecast_score(
+    forecast_id: str,
+    score: float,
+    scoring_method: str,
+) -> bool:
+    """
+    Update forecast with computed score.
+
+    Called after scoring is computed in benchmark_runner.py.
+    """
+    pool = await get_db_pool()
+    if not pool:
+        return False
+
+    table = get_table_name("forecasts")
+
+    try:
+        async with pool.acquire() as conn:
+            await conn.execute(
+                f"UPDATE {table} SET score = $1, scoring_method = $2 WHERE forecast_id = $3",
+                score,
+                scoring_method,
+                forecast_id,
+            )
+        return True
+    except Exception as e:
+        print(f"[DB] Failed to update forecast score: {e}")
+        return False
+
+
+async def get_forecast_by_question_task_id(
+    question_task_id: str,
+    benchmark_run_id: str,
+) -> Optional[Dict[str, Any]]:
+    """Get forecast by question_task_id and benchmark_run_id."""
+    pool = await get_db_pool()
+    if not pool:
+        return None
+
+    table = get_table_name("forecasts")
+
+    try:
+        async with pool.acquire() as conn:
+            row = await conn.fetchrow(
+                f"""SELECT * FROM {table}
+                    WHERE question_task_id = $1 AND benchmark_run_id = $2""",
+                question_task_id,
+                benchmark_run_id,
+            )
+            if row:
+                return dict(row)
+            return None
+    except Exception as e:
+        print(f"[DB] Failed to get forecast: {e}")
         return None
 
 
