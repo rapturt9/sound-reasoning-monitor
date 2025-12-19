@@ -31,6 +31,13 @@ FORECASTERS = {
     "metac-o4-mini+asknews": 269790,
 }
 
+# Display names for visualizations
+DISPLAY_NAMES = {
+    "delpy": "finetuned o4-mini",
+    "metac-o4-mini-high+asknews": "o4-mini-high",
+    "metac-o4-mini+asknews": "o4-mini",
+}
+
 BASE_URL = "https://www.metaculus.com"
 
 
@@ -194,10 +201,10 @@ def main():
             for name in FORECASTERS.keys()
         }
 
-        # Calculate disparities (delpy vs others)
-        delpy_score = scores["delpy"]
-        bot1_score = scores["metac-o4-mini-high+asknews"]
-        bot2_score = scores["metac-o4-mini+asknews"]
+        # Get scores with display names
+        finetuned_score = scores["delpy"]
+        high_score = scores["metac-o4-mini-high+asknews"]
+        mini_score = scores["metac-o4-mini+asknews"]
 
         row = {
             "tournament": tournament,
@@ -206,22 +213,22 @@ def main():
             "question_title": question_data.get("title", ""),
             "question_type": question_data.get("question", {}).get("type", ""),
             "resolution": question_data.get("question", {}).get("resolution", ""),
-            "delpy_score": delpy_score,
-            "bot1_score": bot1_score,
-            "bot2_score": bot2_score,
-            "delpy_vs_bot1": delpy_score - bot1_score,
-            "delpy_vs_bot2": delpy_score - bot2_score,
-            "delpy_vs_best_bot": delpy_score - max(bot1_score, bot2_score),
-            "delpy_vs_worst_bot": delpy_score - min(bot1_score, bot2_score),
+            "finetuned_o4_mini_score": finetuned_score,
+            "o4_mini_high_score": high_score,
+            "o4_mini_score": mini_score,
+            "finetuned_vs_high": finetuned_score - high_score,
+            "finetuned_vs_mini": finetuned_score - mini_score,
+            "finetuned_vs_best": finetuned_score - max(high_score, mini_score),
+            "finetuned_vs_worst": finetuned_score - min(high_score, mini_score),
         }
 
         # Determine winner
-        if delpy_score > bot1_score and delpy_score > bot2_score:
-            row["winner"] = "delpy"
-        elif bot1_score > delpy_score and bot1_score > bot2_score:
-            row["winner"] = "metac-o4-mini-high+asknews"
-        elif bot2_score > delpy_score and bot2_score > bot1_score:
-            row["winner"] = "metac-o4-mini+asknews"
+        if finetuned_score > high_score and finetuned_score > mini_score:
+            row["winner"] = "finetuned o4-mini"
+        elif high_score > finetuned_score and high_score > mini_score:
+            row["winner"] = "o4-mini-high"
+        elif mini_score > finetuned_score and mini_score > high_score:
+            row["winner"] = "o4-mini"
         else:
             row["winner"] = "tie"
 
@@ -229,7 +236,7 @@ def main():
 
     # Create DataFrame
     df = pd.DataFrame(comparison_data)
-    df = df.sort_values("delpy_vs_best_bot", ascending=False)
+    df = df.sort_values("finetuned_vs_best", ascending=False)
 
     # Save to CSV
     csv_path = f"{args.output}/comparison.csv"
@@ -239,23 +246,23 @@ def main():
     # Step 4: Analysis and visualization
     print("\n[4/4] Generating analysis...")
 
-    # Top wins for delpy
-    top_wins = df.nlargest(args.top_n, "delpy_vs_best_bot")
-    print(f"\n  Top {args.top_n} Questions Where Delpy Beat Others:")
+    # Top wins for finetuned
+    top_wins = df.nlargest(args.top_n, "finetuned_vs_best")
+    print(f"\n  Top {args.top_n} Questions Where Finetuned O4-Mini Beat Others:")
     for idx, row in top_wins.iterrows():
-        print(f"    {row['delpy_vs_best_bot']:+.1f} points - {row['question_url']}")
+        print(f"    {row['finetuned_vs_best']:+.1f} points - {row['question_url']}")
         print(f"      {row['question_title'][:80]}...")
 
-    # Top losses for delpy
-    top_losses = df.nsmallest(args.top_n, "delpy_vs_best_bot")
-    print(f"\n  Top {args.top_n} Questions Where Delpy Lost Badly:")
+    # Top losses for finetuned
+    top_losses = df.nsmallest(args.top_n, "finetuned_vs_best")
+    print(f"\n  Top {args.top_n} Questions Where Finetuned O4-Mini Lost Badly:")
     for idx, row in top_losses.iterrows():
-        print(f"    {row['delpy_vs_best_bot']:+.1f} points - {row['question_url']}")
+        print(f"    {row['finetuned_vs_best']:+.1f} points - {row['question_url']}")
         print(f"      {row['question_title'][:80]}...")
 
     # Save top wins/losses to separate files
-    wins_path = f"{args.output}/top_wins_delpy.csv"
-    losses_path = f"{args.output}/top_losses_delpy.csv"
+    wins_path = f"{args.output}/top_wins_finetuned.csv"
+    losses_path = f"{args.output}/top_losses_finetuned.csv"
     top_wins.to_csv(wins_path, index=False)
     top_losses.to_csv(losses_path, index=False)
     print(f"\n  Saved top wins: {wins_path}")
@@ -269,14 +276,14 @@ def main():
     # Plot 1: Average scores comparison (bar chart)
     ax = axes[0, 0]
     avg_scores = {
-        'delpy': df['delpy_score'].mean(),
-        'metac-o4-mini-high+asknews': df['bot1_score'].mean(),
-        'metac-o4-mini+asknews': df['bot2_score'].mean(),
+        'finetuned o4-mini': df['finetuned_o4_mini_score'].mean(),
+        'o4-mini-high': df['o4_mini_high_score'].mean(),
+        'o4-mini': df['o4_mini_score'].mean(),
     }
     colors = ['#1f77b4', '#ff7f0e', '#2ca02c']
     bars = ax.bar(avg_scores.keys(), avg_scores.values(), color=colors)
-    ax.set_title(f"Average Scores - {TOURNAMENTS[0]}", fontsize=14, fontweight='bold')
-    ax.set_ylabel("Average Score")
+    ax.set_title(f"Average Peer Scores - {TOURNAMENTS[0]}", fontsize=14, fontweight='bold')
+    ax.set_ylabel("Average Peer Score")
     ax.set_xlabel("Forecaster")
     ax.grid(True, alpha=0.3, axis='y')
     # Add value labels on bars
@@ -290,22 +297,22 @@ def main():
     # Plot 2: Score distribution comparison (box plot)
     ax = axes[0, 1]
     score_data = pd.DataFrame({
-        "delpy": df["delpy_score"],
-        "bot1 (high)": df["bot1_score"],
-        "bot2": df["bot2_score"],
+        "finetuned o4-mini": df["finetuned_o4_mini_score"],
+        "o4-mini-high": df["o4_mini_high_score"],
+        "o4-mini": df["o4_mini_score"],
     })
     bp = score_data.plot(kind="box", ax=ax, patch_artist=True)
     ax.set_title("Score Distribution by Forecaster")
-    ax.set_ylabel("Score")
+    ax.set_ylabel("Peer Score")
     ax.grid(True, alpha=0.3, axis='y')
 
     # Plot 3: Win count comparison
     ax = axes[1, 0]
     win_counts = df["winner"].value_counts()
     colors_map = {
-        'delpy': '#1f77b4',
-        'metac-o4-mini-high+asknews': '#ff7f0e',
-        'metac-o4-mini+asknews': '#2ca02c',
+        'finetuned o4-mini': '#1f77b4',
+        'o4-mini-high': '#ff7f0e',
+        'o4-mini': '#2ca02c',
         'tie': '#d62728'
     }
     bar_colors = [colors_map.get(w, '#gray') for w in win_counts.index]
@@ -324,10 +331,10 @@ def main():
 
     # Plot 4: Performance gap distribution
     ax = axes[1, 1]
-    df["delpy_vs_best_bot"].plot(kind="hist", bins=30, ax=ax, edgecolor="black", alpha=0.7)
+    df["finetuned_vs_best"].plot(kind="hist", bins=30, ax=ax, edgecolor="black", alpha=0.7)
     ax.axvline(0, color="red", linestyle="--", linewidth=2, label="Break-even")
-    ax.set_title("Distribution of Delpy's Performance Gap vs Best Bot")
-    ax.set_xlabel("Score Difference (Delpy - Best Bot)")
+    ax.set_title("Finetuned O4-Mini Performance Gap vs Best Competitor")
+    ax.set_xlabel("Score Difference (Finetuned - Best)")
     ax.set_ylabel("Frequency")
     ax.legend()
     ax.grid(True, alpha=0.3)
@@ -344,30 +351,30 @@ def main():
 
     print(f"\nTotal questions analyzed: {len(df)}")
 
-    print("\nAverage scores:")
-    for name in FORECASTERS.keys():
-        col = "delpy_score" if name == "delpy" else ("bot1_score" if "high" in name else "bot2_score")
-        print(f"  {name}: {df[col].mean():.2f}")
+    print("\nAverage peer scores:")
+    print(f"  finetuned o4-mini: {df['finetuned_o4_mini_score'].mean():.2f}")
+    print(f"  o4-mini-high: {df['o4_mini_high_score'].mean():.2f}")
+    print(f"  o4-mini: {df['o4_mini_score'].mean():.2f}")
 
     print("\nWin rates:")
-    win_rate = (df["winner"] == "delpy").sum() / len(df) * 100
-    print(f"  delpy: {win_rate:.1f}%")
-    for name in FORECASTERS.keys():
-        if name != "delpy":
-            win_rate = (df["winner"] == name).sum() / len(df) * 100
-            print(f"  {name}: {win_rate:.1f}%")
+    win_rate = (df["winner"] == "finetuned o4-mini").sum() / len(df) * 100
+    print(f"  finetuned o4-mini: {win_rate:.1f}%")
+    win_rate = (df["winner"] == "o4-mini-high").sum() / len(df) * 100
+    print(f"  o4-mini-high: {win_rate:.1f}%")
+    win_rate = (df["winner"] == "o4-mini").sum() / len(df) * 100
+    print(f"  o4-mini: {win_rate:.1f}%")
 
     print("\nPerformance gap:")
-    avg_gap = df["delpy_vs_best_bot"].mean()
-    print(f"  Delpy vs Best Bot: {avg_gap:+.2f} points average")
+    avg_gap = df["finetuned_vs_best"].mean()
+    print(f"  Finetuned vs Best Competitor: {avg_gap:+.2f} points average")
 
     print("\n" + "=" * 80)
     print("ANALYSIS COMPLETE")
     print("=" * 80)
     print(f"\nResults saved to: {args.output}/")
     print(f"  - comparison.csv: Full comparison data")
-    print(f"  - top_wins_delpy.csv: Top {args.top_n} questions where delpy excelled")
-    print(f"  - top_losses_delpy.csv: Top {args.top_n} questions where delpy struggled")
+    print(f"  - top_wins_finetuned.csv: Top {args.top_n} questions where finetuned o4-mini excelled")
+    print(f"  - top_losses_finetuned.csv: Top {args.top_n} questions where finetuned o4-mini struggled")
     print(f"  - comparison_analysis.png: Visualization of performance")
 
 

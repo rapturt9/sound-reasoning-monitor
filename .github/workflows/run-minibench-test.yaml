@@ -88,36 +88,15 @@ jobs:
       - name: Clean stale research artifacts
         run: rm -rf research/
 
-      - name: Fetch unforecasted questions
-        id: fetch
+      - name: Run forecaster
         run: |
-          python scripts/fetch_unforecasted_questions.py \
-            --output benchmarks/metaculus/unforecasted_minibench.jsonl \
-            ${{ inputs.max_questions && format('--max-questions {0}', inputs.max_questions) || '' }}
-
-          # Check if we have questions to process
-          if [ ! -f benchmarks/metaculus/unforecasted_minibench.jsonl ]; then
-            echo "has_questions=false" >> $GITHUB_OUTPUT
-            echo "No questions file created - nothing to forecast"
-          elif [ ! -s benchmarks/metaculus/unforecasted_minibench.jsonl ]; then
-            echo "has_questions=false" >> $GITHUB_OUTPUT
-            echo "Questions file is empty - nothing to forecast"
-          else
-            QUESTION_COUNT=$(wc -l < benchmarks/metaculus/unforecasted_minibench.jsonl)
-            echo "has_questions=true" >> $GITHUB_OUTPUT
-            echo "question_count=$QUESTION_COUNT" >> $GITHUB_OUTPUT
-            echo "Found $QUESTION_COUNT unforecasted questions"
-          fi
-
-      - name: Submit forecasts
-        if: steps.fetch.outputs.has_questions == 'true'
-        run: |
-          python scripts/submit_forecasts_from_jsonl.py \
-            benchmarks/metaculus/unforecasted_minibench.jsonl \
+          python run_minibench.py \
             --model ${{ inputs.model || 'claude-sonnet-4-5-20250929' }} \
             --monitor-model ${{ inputs.monitor_model || 'claude-opus-4-5-20251101' }} \
             --monitor-max-iterations ${{ inputs.monitor_max_iterations || 3 }} \
             --monitor-tolerance ${{ inputs.monitor_tolerance || '0.02' }} \
+            --max-questions ${{ inputs.max_questions || 10 }} \
+            ${{ inputs.test_only && '--test-only' || '' }} \
             ${{ inputs.dry_run && '--dry-run' || '' }}
         env:
           # Authentication (uses Claude Code OAuth instead of API key)

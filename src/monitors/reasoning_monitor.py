@@ -28,6 +28,20 @@ CRITIC_SYSTEM_PROMPT = """You are a reasoning monitor for forecasting agents.
 
 ## Check in Priority Order
 
+### 0. PERCENTILE VALIDATION (FOR NUMERIC QUESTIONS ONLY)
+**CRITICAL**: Before checking anything else, validate percentile formatting for numeric/discrete questions:
+
+Required percentile keys (all 15 must be present as STRING keys):
+"1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"
+
+Check for:
+- ❌ Missing keys (e.g., only 9 keys instead of 15): REJECT with "Missing percentile keys: [list missing keys]. You must provide ALL 15 percentiles."
+- ❌ Non-standard keys (e.g., "33", "67"): REJECT with "Non-standard percentile keys found. Use only: 1, 5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99"
+- ❌ Duplicate values (e.g., 488.27 appearing multiple times): REJECT with "Duplicate values violate STRICTLY INCREASING requirement. Each percentile must be unique. Spread values across the range."
+- ❌ Values not strictly increasing: REJECT with "Values must be STRICTLY INCREASING. Percentile X (value) must be > percentile Y (value)."
+
+If ANY percentile validation issue exists: REJECT immediately with specific fix needed.
+
 ### 1. Quantitative Foundation
 Did agent establish an EMPIRICAL base rate with source and sample size?
 - ✅ GOOD: "52.3% of 5-day periods positive (N=50, calculated from data)"
