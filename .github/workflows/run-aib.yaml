@@ -1,4 +1,4 @@
-name: Run MiniBench Forecaster
+name: Run AIB Forecaster
 
 on:
   workflow_dispatch: # Manual trigger
@@ -48,7 +48,7 @@ on:
 
 # Prevent parallel runs - skip if already running
 concurrency:
-  group: minibench-forecaster
+  group: aib-forecaster
   cancel-in-progress: false
 
 jobs:
