@@ -34,7 +34,7 @@ asyncpg>=0.29.0
 alpaca-py>=0.15.0
 
 # Yahoo Finance earnings calendar
-yahoo-earnings-calendar>=0.7.0
+yahoo-earnings-calendar>=0.6.0
 
 # Web scraping for Yahoo Finance calendar
 beautifulsoup4>=4.12.0
