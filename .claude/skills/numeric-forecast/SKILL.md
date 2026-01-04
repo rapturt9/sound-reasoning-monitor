@@ -32,6 +32,25 @@ Before submitting, ask yourself:
 `percentiles`: Dict with STRING keys (all 15 required, STRICTLY INCREASING):
 "1", "5", "10", "20", "25", "30", "40", "50", "60", "70", "75", "80", "90", "95", "99"
 
+**CRITICAL VALIDATION RULES** (Common errors that will cause REJECTION):
+1. ❌ **NO DUPLICATE VALUES**: Each percentile must have a DIFFERENT value
+   - Bad: `{"1": 100, "5": 100, "10": 100}` ← VALUES MUST DIFFER!
+   - Good: `{"1": 100, "5": 102, "10": 105}` ← Each strictly greater
+2. ❌ **STRICTLY INCREASING**: Each value must be > previous value (not >=)
+   - Bad: `{"40": 50, "50": 50, "60": 55}` ← 50 = 50 is NOT > !
+   - Good: `{"40": 48, "50": 50, "60": 52}` ← Each value increases
+3. ✓ **ALL 15 KEYS REQUIRED**: Must include every single percentile
+   - Don't use "p1", "p5" - use "1", "5" as STRING keys
+   - Can't skip keys like 20, 30, 40
+4. ✓ **USE NUMERIC VALUES**: Values should be numbers (floats/ints), not strings
+   - Bad: `{"1": "100", "5": "105"}` ← Don't quote values
+   - Good: `{"1": 100, "5": 105}` ← Plain numbers
+
+**Before submitting, verify**:
+- Count: Do you have exactly 15 percentile keys?
+- Unique: Are all 15 values DIFFERENT from each other?
+- Increasing: Is each value strictly GREATER than the one before it?
+
 ## Example
 
 ```python

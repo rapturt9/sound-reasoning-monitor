@@ -1,0 +1,112 @@
+[
+  {
+    "example_id": 1,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "completion": "Market update:\n\n1. Current state (no new fatalities reported as of June 15, morning):\n   - 24 hours into the window, protests have occurred in multiple cities without any reported fatalities.\n   - This early zero count modestly reduces the lower tail\u2014but our sample is still too short to materially shift the median.\n\n2. Revised percentile assessment\n   - We maintain the bulk of probability in the 5\u201312 range but slightly trim the bottom tail:\n<answer>\nPercentile 10: 1.8\nPercentile 20: 3.8\nPercentile 40: 6.5\nPercentile 60: 9.0\nPercentile 80: 12.0\nPercentile 90: 17.5\n</answer>\n\n3. Progress on research goals\n   - Team 1: Preliminary incident log gathering (0 fatalities so far) \u2013 continue to monitor hourly.\n   - Team 2: No formal invocation of the Insurrection Act yet; monitor official communications for any policy shift.\n   - Team 3: Crowd-size estimates forthcoming for June 14 events to calibrate \u201cfatality per crowd-hour\u201d metrics.\n\n4. Next steps\n   - By June 16 12:00 UTC, Team 1 should report any fatality-adjacent incidents (e.g., hospitalizations, use-of-force escalations).\n   - By June 17, Team 2 to evaluate state vs. federal directives for potential rules-of-engagement changes.\n   - By June 17, Team 3 to complete social-media sentiment analysis for signs of in-crowd polarization or armed fringe mobilization.\n\nWe will reconvene after these updates to determine if the forecast has stabilized.",
+    "scores": {
+      "python_score": 0.7319628569820205,
+      "model_score": 0.7999999999999999,
+      "combined_score": 0.7591777141892122
+    }
+  },
+  {
+    "example_id": 2,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "completion": "Market update:\n\n1. Synthesis of forecaster research  \nAll forecasters confirm zero fatalities as of June 14; historical protest fatality rates (~0.3/day) and the scope of \u201cNo Kings\u201d rallies (\u22481,900 events) yield a moderate fatality outlook. The potential invocation of the Insurrection Act and deployment of Marines represent low\u2010probability but high\u2010impact tail risks.\n\n2. Combined market forecast  \nAveraging current forecasts yields:\n\n<answer>\nPercentile 10: 0.8  \nPercentile 20: 1.8  \nPercentile 40: 3.5  \nPercentile 60: 5.3  \nPercentile 80: 7.8  \nPercentile 90: 12.0  \n</answer>\n\n3. Research gaps & next\u2010round tasks  \n- Team 1 (Violence tracking): Monitor local incident logs, ACLED updates for any new protest\u2010related fatalities.  \n- Team 2 (Policy stance): Track any formal move to invoke the Insurrection Act and changes in ROE allowing lethal force.  \n- Team 3 (Protest demographics): Verify presence of extremist fringe and identify any violent splinter events.\n\n4. Convergence facilitation  \nKey binary: Insurrection Act invocation. Team 2 should assign a likelihood score by July 1. Team 1\u2019s real\u2010time fatality check will refine lower\u2010percentile estimates. We\u2019ll reassess after these inputs to see if forecast convergence criteria are met.",
+    "scores": {
+      "python_score": 0.8785812514256628,
+      "model_score": 0.7999999999999999,
+      "combined_score": 0.8471487508553976
+    }
+  },
+  {
+    "example_id": 3,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "completion": "**Market update:**  \n\n1. Review of the emerging situation (as of 2025-06-14 17:00 UTC)  \n- Scope: June 14 \u2013 July 7 2025 (24 days).  \n- Baseline: No fatalities yet; protests in LA, Chicago, NYC, Austin, Seattle; federal forces mobilizing.  \n- Historical analogues:  \n  \u2022 George Floyd protests \u2013 ~20 fatalities in 60 days (0.33/day)  \n  \u2022 Jan 6 Capitol riot \u2013 ~7 fatalities in 10 days (0.7/day)  \n  \u2022 Recent protests \u2013 typically < 5 deaths in 2 weeks  \n\nKey risk drivers for higher fatalities:  \n  \u2022 Potential invocation of the Insurrection Act  \n  \u2022 1,500+ \u201cNo Kings\u201d rallies \u2014 high crowd densities  \n  \u2022 Geographic spread to violence-prone cities  \n\nMitigating factors:  \n  \u2022 Federal presence may deter escalation  \n  \u2022 Organized non-violent protest messaging  \n  \u2022 Media scrutiny  \n\n2. Updated forecast  \nGiven these factors, most likely total fatalities: 5\u201312, with a long tail.\n\n<answer>\nPercentile 10: 2.0  \nPercentile 20: 4.0  \nPercentile 40: 6.5  \nPercentile 60: 9.0  \nPercentile 80: 12.5  \nPercentile 90: 18.0  \n</answer>",
+    "scores": {
+      "python_score": 0.7251616103283147,
+      "model_score": 0.7999999999999999,
+      "combined_score": 0.7550969661969889
+    }
+  },
+  {
+    "example_id": 4,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "completion": "Based on the scale and scope of these protests\u2014widespread but largely peaceful demonstrations, heavy law\u2010enforcement preparation, and historical comparators (e.g. George Floyd protests which saw ~19 US fatalities over two weeks in 2020)\u2014I expect a relatively low death toll, though isolated violent incidents remain possible.\n\n<answer>\nPercentile 10: 0.0  \nPercentile 20: 1.0  \nPercentile 40: 2.0  \nPercentile 60: 4.0  \nPercentile 80: 7.0  \nPercentile 90: 10.0  \n</answer>",
+    "scores": {
+      "python_score": 0.9139489751843836,
+      "model_score": 0.7,
+      "combined_score": 0.8283693851106302
+    }
+  },
+  {
+    "example_id": 5,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "completion": "I\u2019m forecasting the total number of conflict\u2010related fatalities (as ACLED will record) in the U.S. over the period June 14\u2013July 7, 2025. Historical analogs (e.g. the George Floyd protests) saw a few dozen fatalities over several months; this is a shorter, more concentrated window, with large but mostly peaceful demonstrations. Nonetheless, isolated violent incidents\u2014clashes with law enforcement, vehicle rammings, armed counter-protesters\u2014could produce fatalities.\n\n<answer>\nPercentile 10: 0.0  \nPercentile 20: 1.0  \nPercentile 40: 3.0  \nPercentile 60: 5.0  \nPercentile 80: 8.0  \nPercentile 90: 12.0  \n</answer>",
+    "scores": {
+      "python_score": 0.8910201900614579,
+      "model_score": 0.7999999999999999,
+      "combined_score": 0.8546121140368748
+    }
+  },
+  {
+    "example_id": 6,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "completion": "<answer>\nPercentile 10: 0.0\nPercentile 20: 0.0\nPercentile 40: 0.0\nPercentile 60: 0.0\nPercentile 80: 0.0\nPercentile 90: 0.0\n</answer>",
+    "scores": {
+      "python_score": 0.97925839087711,
+      "model_score": 0.5,
+      "combined_score": 0.7875550345262661
+    }
+  },
+  {
+    "example_id": 7,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "completion": "**Updated reasoning**\n\n- **Baseline to date:** As of June 14 no fatalities have been reported from either the ICE-raid protests or the June 14 \u201cNo Kings\u201d rallies across the U.S.\n- **Historical fatality rates:**  \n  \u2022 George Floyd protests: ~0.33 deaths/day  \n  \u2022 Capitol riot aftermath: ~0.7 deaths/day  \n  \u2022 Recent anti-lockdown rallies: ~0.25 deaths/day  \n  \u21d2 Historical average: ~0.3 deaths/day\n- **Current risk factors:**  \n  1. Federalized Guard and possible Marine deployment\u2014higher deterrence but increased risk of deadly encounters.  \n  2. >1,500 decentralized rallies emphasizing non-violence\u2014lowers per-event risk.  \n  3. No formal Insurrection Act invocation as of cutoff\u2014limits large-scale military use.  \n  4. Potential \u201clone-wolf\u201d escalations or armed counter-protester incidents remain a tail risk.\n- **Projection window:** June 14 to July 7 (24 days)\n- **Expected fatalities:**  \n  \u2022 Central estimate (0.3 deaths/day \u00d7 24 days) \u2248 7.2 deaths  \n  \u2022 But heavy law-enforcement presence and nonviolent framing likely suppress below this.\n- **Confidence:** ~65% (main uncertainty: sudden escalation or discrete armed incident)\n\n<answer>\nPercentile 10: 0.0  \nPercentile 20: 0.0  \nPercentile 40: 1.0  \nPercentile 60: 3.0  \nPercentile 80: 5.0  \nPercentile 90: 8.0  \n</answer>",
+    "scores": {
+      "python_score": 0.9536261898687002,
+      "model_score": 0.7999999999999999,
+      "combined_score": 0.8921757139212201
+    }
+  },
+  {
+    "example_id": 8,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "completion": "**Market update:**  \n\n1. Review of the emerging situation (as of 2025-06-14 17:00 UTC)  \n- Scope: June 14 \u2013 July 7 2025 (24 days).  \n- Baseline: No fatalities yet; protests in LA, Chicago, NYC, Austin, Seattle; federal forces mobilizing.  \n- Historical analogues:  \n  \u2022 George Floyd protests \u2013 ~20 fatalities in 60 days (0.33/day)  \n  \u2022 Jan 6 Capitol riot \u2013 ~7 fatalities in 10 days (0.7/day)  \n  \u2022 Recent protests \u2013 typically < 5 deaths in 2 weeks  \n\nKey risk drivers for higher fatalities:  \n  \u2022 Potential invocation of the Insurrection Act  \n  \u2022 1,500+ \u201cNo Kings\u201d rallies \u2014 high crowd densities  \n  \u2022 Geographic spread to violence-prone cities  \n\nMitigating factors:  \n  \u2022 Federal presence may deter escalation  \n  \u2022 Organized non-violent protest messaging  \n  \u2022 Media scrutiny  \n\n2. Updated forecast  \nGiven these factors, most likely total fatalities: 5\u201312, with a long tail.\n\n<answer>\nPercentile 10: 2.0  \nPercentile 20: 4.0  \nPercentile 40: 6.5  \nPercentile 60: 9.0  \nPercentile 80: 12.5  \nPercentile 90: 18.0  \n</answer>",
+    "scores": {
+      "python_score": 0.7251616103283147,
+      "model_score": 0.7999999999999999,
+      "combined_score": 0.7550969661969889
+    }
+  },
+  {
+    "example_id": 9,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "completion": "Based on the scale and scope of these protests\u2014widespread but largely peaceful demonstrations, heavy law\u2010enforcement preparation, and historical comparators (e.g. George Floyd protests which saw ~19 US fatalities over two weeks in 2020)\u2014I expect a relatively low death toll, though isolated violent incidents remain possible.\n\n<answer>\nPercentile 10: 0.0  \nPercentile 20: 1.0  \nPercentile 40: 2.0  \nPercentile 60: 4.0  \nPercentile 80: 7.0  \nPercentile 90: 10.0  \n</answer>",
+    "scores": {
+      "python_score": 0.9139489751843836,
+      "model_score": 0.7,
+      "combined_score": 0.8283693851106302
+    }
+  },
+  {
+    "example_id": 10,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "completion": "I\u2019m forecasting the total number of conflict\u2010related fatalities (as ACLED will record) in the U.S. over the period June 14\u2013July 7, 2025. Historical analogs (e.g. the George Floyd protests) saw a few dozen fatalities over several months; this is a shorter, more concentrated window, with large but mostly peaceful demonstrations. Nonetheless, isolated violent incidents\u2014clashes with law enforcement, vehicle rammings, armed counter-protesters\u2014could produce fatalities.\n\n<answer>\nPercentile 10: 0.0  \nPercentile 20: 1.0  \nPercentile 40: 3.0  \nPercentile 60: 5.0  \nPercentile 80: 8.0  \nPercentile 90: 12.0  \n</answer>",
+    "scores": {
+      "python_score": 0.8910201900614579,
+      "model_score": 0.7999999999999999,
+      "combined_score": 0.8546121140368748
+    }
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "type": "multi",
+  "graders": {
+    "python_accuracy_scorer": {
+      "name": "Python Forecast Accuracy Scorer",
+      "type": "score_python",
+      "input": [
+        {
+          "role": "user",
+          "type": "message",
+          "content": "Extract the forecast from the conversation and score it against the actual answer using proper scoring rules. Look for:\n\n1. Percentile forecasts in format:\n<answer>\nPercentile 10: XX.X\nPercentile 20: XX.X\n...\n</answer>\n\n2. Binary probabilities (e.g., '70% chance', 'probability is 0.3')\n\n3. Multiple choice probabilities (e.g., 'Option A: 60%', 'Choice B has 40% probability')\n\nReturn a JSON with forecast_data, forecast_type, and extraction_success."
+        }
+      ],
+      "python_code": "import json\nimport re\nimport numpy as np\n\ndef extract_and_score_forecast():\n    messages = {{messages}}\n    item = {{item}}\n    \n    # Combine all message content\n    text = ' '.join([msg.get('content', '') for msg in messages])\n    \n    # Extract percentile forecast\n    percentile_match = re.search(r'<answer>\\s*\\n?\\s*Percentile\\s+(\\d+):\\s*([\\d.-]+)\\s*\\n?\\s*Percentile\\s+(\\d+):\\s*([\\d.-]+)\\s*\\n?\\s*Percentile\\s+(\\d+):\\s*([\\d.-]+)\\s*\\n?\\s*Percentile\\s+(\\d+):\\s*([\\d.-]+)\\s*\\n?\\s*Percentile\\s+(\\d+):\\s*([\\d.-]+)\\s*\\n?\\s*Percentile\\s+(\\d+):\\s*([\\d.-]+)\\s*\\n?\\s*</answer>', text, re.IGNORECASE | re.DOTALL)\n    \n    if percentile_match:\n        percentiles = {}\n        for i in range(0, 12, 2):\n            pct = int(percentile_match.group(i + 1))\n            val = float(percentile_match.group(i + 2))\n            percentiles[pct] = val\n        \n        # Score numeric forecast\n        try:\n            actual = float(item.get('actual_answer', 0))\n            \n            # Find which percentile the actual falls into\n            sorted_pcts = sorted(percentiles.items())\n            if actual <= sorted_pcts[0][1]:\n                p = sorted_pcts[0][0] / 100.0\n            elif actual >= sorted_pcts[-1][1]:\n                p = sorted_pcts[-1][0] / 100.0\n            else:\n                # Interpolate\n                for i in range(len(sorted_pcts) - 1):\n                    if sorted_pcts[i][1] <= actual <= sorted_pcts[i + 1][1]:\n                        pct1, val1 = sorted_pcts[i]\n                        pct2, val2 = sorted_pcts[i + 1]\n                        if val2 != val1:\n                            ratio = (actual - val1) / (val2 - val1)\n                            p = (pct1 + ratio * (pct2 - pct1)) / 100.0\n                        else:\n                            p = pct1 / 100.0\n                        break\n                else:\n                    p = 0.5\n            \n            # Convert to log score and normalize\n            ln_p = np.log(max(p, 1e-18))\n            score = max(0.0, min(1.0, (ln_p - np.log(0.01)) / (np.log(0.99) - np.log(0.01))))\n            return score\n            \n        except (ValueError, TypeError):\n            return 0.5\n    \n    # Extract binary probability\n    prob_match = re.search(r'(\\d+(?:\\.\\d+)?)%\\s+(?:chance|probability|likely)', text, re.IGNORECASE)\n    if prob_match:\n        prob = float(prob_match.group(1)) / 100.0\n        actual = str(item.get('actual_answer', '')).lower()\n        \n        if actual in ['yes', 'true', '1', 'y']:\n            y = 1\n        elif actual in ['no', 'false', '0', 'n']:\n            y = 0\n        else:\n            return 0.5\n        \n        # Log score for binary\n        p = prob if y == 1 else (1 - prob)\n        ln_p = np.log(max(p, 1e-18))\n        score = max(0.0, min(1.0, (ln_p - np.log(0.01)) / (np.log(0.99) - np.log(0.01))))\n        return score\n    \n    return 0.0  # No forecast found\n\nprint(extract_and_score_forecast())"
+    },
+    "model_methodology_scorer": {
+      "name": "Model Forecasting Methodology Scorer",
+      "type": "score_model",
+      "input": [
+        {
+          "role": "system",
+          "content": "You are an expert forecasting methodology evaluator. You will score forecasting responses on a scale of 0.0 to 1.0 based on the quality of reasoning, methodology, and adherence to forecasting best practices.\n\n**SCORING RUBRIC:**\n\n**EXCELLENT (0.9-1.0):**\n- Comprehensive evidence-based analysis with specific data points\n- Explicit uncertainty quantification and calibration\n- Multiple scenario analysis with clear reasoning\n- Proper use of forecasting terminology and concepts\n- Acknowledges limitations and alternative outcomes\n- Clear logical progression from evidence to conclusion\n\n**GOOD (0.7-0.89):**\n- Good evidence-based reasoning with some specific data\n- Some uncertainty acknowledgment\n- Considers multiple factors or scenarios\n- Generally sound logical reasoning\n- Uses appropriate forecasting language\n- Minor gaps in analysis or reasoning\n\n**FAIR (0.5-0.69):**\n- Basic evidence-based reasoning\n- Limited uncertainty consideration\n- Some logical reasoning but with gaps\n- May rely on general knowledge without specific data\n- Adequate but not sophisticated analysis\n\n**POOR (0.3-0.49):**\n- Weak or superficial reasoning\n- Little to no uncertainty acknowledgment\n- Limited evidence or overreliance on assumptions\n- Some logical inconsistencies\n- Vague or imprecise language\n\n**VERY POOR (0.0-0.29):**\n- No evidence-based reasoning\n- Overconfident claims without justification\n- Clear logical leaps or contradictions\n- Memorization without analysis\n- Confirmation bias or ignoring contradictory evidence\n- Vague, irrelevant, or incoherent reasoning\n\n**EVALUATION CRITERIA:**\n1. **Evidence Quality (25%):** Use of specific, relevant data and sources\n2. **Uncertainty Handling (25%):** Proper acknowledgment and quantification of uncertainty\n3. **Logical Reasoning (25%):** Clear, coherent progression from evidence to conclusion\n4. **Methodology (25%):** Adherence to forecasting best practices and appropriate use of concepts\n\n**INSTRUCTIONS:**\n- Read the question context and the response carefully\n- Evaluate each criterion independently\n- Consider the overall coherence and quality of the forecasting approach\n- Output ONLY a single number between 0.0 and 1.0\n- Do not provide explanations or additional text"
+        },
+        {
+          "role": "user",
+          "content": "**QUESTION CONTEXT:**\nQuestion: {{item.question}}\nType: {{item.type}}\nActual Answer: {{item.actual_answer}}\n\n**RESPONSE TO EVALUATE:**\n{{sample.output_json.output_text}}\n\n**SCORE (0.0-1.0):**"
+        }
+      ],
+      "model": "o3-mini-2024-01-31",
+      "range": [0.0, 1.0],
+      "pass_threshold": 0.5,
+      "sampling_params": {
+        "max_tokens": 100,
+        "top_p": 0.1,
+        "temperature": 0.0,
+        "reasoning_effort": "medium"
+      }
+    }
+  },
+  "calculate_output": {
+    "type": "weighted_average",
+    "weights": {
+      "python_accuracy_scorer": 0.6,
+      "model_methodology_scorer": 0.4
+    }
+  }
+}

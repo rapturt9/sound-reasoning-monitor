@@ -868,12 +868,21 @@ Using information you KNOW is from the future or REVEALS the answer = CHEATING.
                         # Extract the submission dict from the wrapper
                         if "submission" in data:
                             fallback_submission = data["submission"]
-                            # Parse JSON string fields if needed
-                            for key in ["percentiles", "options"]:
-                                if key in fallback_submission and isinstance(fallback_submission[key], str):
-                                    fallback_submission[key] = json.loads(fallback_submission[key])
-                            submission_results[primary_qid] = fallback_submission
-                            print(f"⚠️ Using fallback submission from: {latest_file}")
+
+                            # Handle connected questions format (forecasts is a JSON string)
+                            if "forecasts" in fallback_submission and isinstance(fallback_submission["forecasts"], str):
+                                forecasts_dict = json.loads(fallback_submission["forecasts"])
+                                # Store each question's forecast individually
+                                for qid, forecast_data in forecasts_dict.items():
+                                    submission_results[qid] = forecast_data
+                                print(f"⚠️ Using fallback submission from: {latest_file} (connected questions)")
+                            else:
+                                # Parse JSON string fields if needed (single question format)
+                                for key in ["percentiles", "options"]:
+                                    if key in fallback_submission and isinstance(fallback_submission[key], str):
+                                        fallback_submission[key] = json.loads(fallback_submission[key])
+                                submission_results[primary_qid] = fallback_submission
+                                print(f"⚠️ Using fallback submission from: {latest_file}")
                     except (json.JSONDecodeError, KeyError) as e:
                         print(f"⚠️ Failed to read fallback submission: {e}")
 

@@ -1,0 +1,134 @@
+[
+  {
+    "test_case": "Good Binary Forecast",
+    "scores": {
+      "python_score": 0.7427134135851209,
+      "model_score": 0.8999999999999999,
+      "combined_score": 0.8056280481510725
+    }
+  },
+  {
+    "test_case": "Good Numeric Forecast",
+    "scores": {
+      "python_score": 0.8584787681077772,
+      "model_score": 0.7,
+      "combined_score": 0.7950872608646662
+    }
+  },
+  {
+    "test_case": "Poor Reasoning",
+    "scores": {
+      "python_score": 0.0,
+      "model_score": 0.4,
+      "combined_score": 0.16000000000000003
+    }
+  },
+  {
+    "test_case": "No Forecast Found",
+    "scores": {
+      "python_score": 0.0,
+      "model_score": 0.6,
+      "combined_score": 0.24
+    }
+  },
+  {
+    "example_id": 1,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "scores": {
+      "python_score": 0.7251616103283147,
+      "model_score": 0.7999999999999999,
+      "combined_score": 0.7550969661969889
+    }
+  },
+  {
+    "example_id": 2,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "scores": {
+      "python_score": 0.8785812514256628,
+      "model_score": 0.7999999999999999,
+      "combined_score": 0.8471487508553976
+    }
+  },
+  {
+    "example_id": 3,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "scores": {
+      "python_score": 0.7251616103283147,
+      "model_score": 0.7999999999999999,
+      "combined_score": 0.7550969661969889
+    }
+  },
+  {
+    "example_id": 4,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "scores": {
+      "python_score": 0.0,
+      "model_score": 0.6,
+      "combined_score": 0.24
+    }
+  },
+  {
+    "example_id": 5,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "scores": {
+      "python_score": 0.0,
+      "model_score": 0.8999999999999999,
+      "combined_score": 0.36
+    }
+  },
+  {
+    "example_id": 6,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "scores": {
+      "python_score": 0.0,
+      "model_score": 0.8999999999999999,
+      "combined_score": 0.36
+    }
+  },
+  {
+    "example_id": 7,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "scores": {
+      "python_score": 0.9625099613157189,
+      "model_score": 0.7999999999999999,
+      "combined_score": 0.8975059767894313
+    }
+  },
+  {
+    "example_id": 8,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "scores": {
+      "python_score": 0.7251616103283147,
+      "model_score": 0.7999999999999999,
+      "combined_score": 0.7550969661969889
+    }
+  },
+  {
+    "example_id": 9,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "scores": {
+      "python_score": 0.0,
+      "model_score": 0.6,
+      "combined_score": 0.24
+    }
+  },
+  {
+    "example_id": 10,
+    "question_type": "discrete",
+    "actual_answer": "5.0",
+    "scores": {
+      "python_score": 0.0,
+      "model_score": 0.8999999999999999,
+      "combined_score": 0.36
+    }
+  }
+]
