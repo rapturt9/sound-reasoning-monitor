@@ -156,6 +156,7 @@ async def run_minibench(
     monitor_model: Optional[str] = None,
     monitor_max_iterations: Optional[int] = None,
     monitor_tolerance: Optional[float] = None,
+    tournament: str = "minibench",
 ) -> list[dict]:
     """
     Run forecasts on open minibench questions and submit to Metaculus.
@@ -200,7 +201,7 @@ async def run_minibench(
         # Normal mode: fetch open minibench tournament questions
         print(f"[{datetime.now()}] Fetching open minibench questions...")
         try:
-            questions = client.get_tournament_questions("minibench", open_only=True)
+            questions = client.get_tournament_questions(tournament, open_only=True)
             print(f"Found {len(questions)} open questions")
 
             # Filter out already forecasted questions
@@ -415,6 +416,13 @@ if __name__ == "__main__":
         help="Convergence tolerance as decimal (default: 0.02 = 2%%)"
     )
 
+    parser.add_argument(
+        "--tournament",
+        type=str,
+        default="minibench",
+        help="Tournament to run (default: minibench)"
+    )
+
     args = parser.parse_args()
 
     print("=" * 60)
@@ -439,6 +447,7 @@ if __name__ == "__main__":
         monitor_model=args.monitor_model,
         monitor_max_iterations=args.monitor_max_iterations,
         monitor_tolerance=args.monitor_tolerance,
+        tournament=args.tournament,
     ))
 
     # Exit with error code if any failures

@@ -1,0 +1,1823 @@
+#!/usr/bin/env python3
+"""
+Prepare JSONL fine-tuning data from raw completions and (optionally) create a fine-tuning job.
+
+Quick usage (SFT):
+    python -m metac_bot_template.openevolve.training_data.prepare_finetune \
+        /absolute/path/to/raw.json \
+        --out /absolute/path/to/output.jsonl \
+        --model o4-mini \
+        --upload
+
+Reinforcement Fine-Tuning (RFT) for o4-mini:
+    python -m metac_bot_template.openevolve.training_data.prepare_finetune \
+        /absolute/path/to/raw.json \
+        --model o4-mini \
+        --rft \
+        --grader /absolute/path/to/grader_config.json \
+        --val-split 0.1 \
+        --upload
+
+What this does:
+    - Reads a raw completions file (JSON or JSONL) containing items with a `final_completion` list of chat messages.
+    - For SFT (supervised), splits each conversation before every assistant response and includes that assistant turn as the label.
+    - For RFT (reinforcement), splits before every assistant response and omits the assistant turn (the model will generate during training).
+    - Preserves tool calls and tool outputs in the messages and attaches our tool schemas for function calling, unless --no-tools.
+    - Writes JSONL file(s) suitable for fine-tuning. For RFT, can also generate a validation split (--val-split) or use a separate raw file.
+    - If --upload is passed, uploads the file(s) and creates an OpenAI fine-tuning job (requires OPENAI_API_KEY). For RFT, a --grader config is required to create a job.
+
+Notes:
+    - This script does not execute network calls unless --upload is provided.
+    - The tool schemas included cover the tools used by our forecasting agent: call_perplexity, call_asknews, calculator.
+    - When --model starts with "o4-mini" and --rft is not provided, the script defaults to RFT dataset shaping. Provide --grader to create an RFT job.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import random
+import sys
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Tuple
+
+from dotenv import load_dotenv
+
+# Add the parent directory to the path to import from utils
+sys.path.append(str(Path(__file__).parent.parent))
+from utils import get_model_client_given_model_id
+
+# Import the actual scoring functions from utils
+try:
+    from tournament_evaluator import (
+        validate_and_fix_cdf as tournament_validate_and_fix_cdf,
+    )
+    from utils import extract_forecast_from_completion
+    from utils import score_forecast as utils_score_forecast
+    from utils import (
+        validate_and_fix_cdf,
+        validate_binary_probability,
+        validate_multiple_choice_probabilities,
+    )
+
+    UTILS_AVAILABLE = True
+except ImportError as e:
+    print(f"⚠️ Warning: Could not import utils scoring functions: {e}")
+    UTILS_AVAILABLE = False
+import litellm
+from litellm import completion as litellm_completion
+from litellm.caching.caching import Cache
+litellm.cache = Cache(type="disk")
+
+load_dotenv()
+
+
+def get_question_type_specific_prompt(question_type: str, option_labels: Optional[List[str]] = None) -> str:
+    """Generate question-type specific final user prompt matching build_task_prompt format."""
+    if question_type == "binary":
+        return (
+            "Please provide your most updated forecast. Include all your reasoning and thinking process in your response, "
+            "then provide your forecast as a percentage like <answer>ZZ%</answer>"
+        )
+    elif question_type == "multiple_choice":
+        # Map options to A, B, C... in order (matching build_task_prompt logic)
+        if option_labels:
+            ordering = ", ".join(option_labels)
+        else:
+            ordering = "Option_A, Option_B, ..."
+        answer_lines = [
+            "<answer>",
+        ]
+        # Example lines corresponding to available options
+        num = max(1, len(option_labels)) if option_labels else 3
+        letters = [chr(ord("A") + i) for i in range(num)]
+        for ch in letters:
+            answer_lines.append(f"Option_{ch}: ZZ.Z%")
+        answer_lines.append("</answer>")
+        return (
+            "Please provide your most updated forecast. Include all your reasoning and thinking process in your response, "
+            f"then provide your forecast probabilities for the options in this order [{ordering}] as percentages that sum to 100% (Use the names Option_A, Option_B, etc. for the options):\n"
+            + "\n".join(answer_lines)
+        )
+    elif question_type in ("numeric", "discrete", "continuous"):
+        return (
+            "Please provide your most updated forecast. Include all your reasoning and thinking process in your response, "
+            "then provide your forecast in this format:\n"
+            "<answer>\n"
+            "Percentile 10: XX.X\n"
+            "Percentile 20: XX.X\n"
+            "Percentile 40: XX.X\n"
+            "Percentile 60: XX.X\n"
+            "Percentile 80: XX.X\n"
+            "Percentile 90: XX.X\n"
+            "</answer>"
+        )
+    else:
+        # Fallback for unknown types
+        return (
+            "Please provide your most updated forecast. Include all your reasoning and thinking process in your response, "
+            "then provide your final answer in the format required for this question type."
+        )
+
+
+def get_tool_schemas() -> List[Dict[str, Any]]:
+    """Return JSON Schema definitions for the tools we use in forecasting.
+
+    These schemas are aligned with OpenAI function-calling tool format.
+    """
+    return [
+        {
+            "type": "function",
+            "function": {
+                "name": "call_perplexity",
+                "description": "Calls the Perplexity API for research and analysis on a query.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {
+                            "type": "string",
+                            "description": "Search query or prompt.",
+                        },
+                        "model": {
+                            "type": "string",
+                            "description": "Perplexity model to use.",
+                            "default": "sonar-reasoning-pro",
+                        },
+                        "reasoning": {
+                            "type": "string",
+                            "description": "Brief reason for the call to aid chain-of-thought structuring (no private info).",
+                            "default": "No reasoning provided",
+                        },
+                    },
+                    "required": ["query"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "call_asknews",
+                "description": "Calls the AskNews API to get relevant news articles for a query.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {
+                            "type": "string",
+                            "description": "News query or topic.",
+                        },
+                        "n_articles": {
+                            "type": "integer",
+                            "description": "Maximum number of articles to return.",
+                            "default": 5,
+                            "minimum": 1,
+                            "maximum": 50,
+                        },
+                        "reasoning": {
+                            "type": "string",
+                            "description": "Brief reason for the call to aid chain-of-thought structuring (no private info).",
+                            "default": "No reasoning provided",
+                        },
+                    },
+                    "required": ["query"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "calculator",
+                "description": "A safe calculator for basic arithmetic operations.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "expression": {
+                            "type": "string",
+                            "description": "Mathematical expression using + - * / ( ) and numbers.",
+                        },
+                        "reasoning": {
+                            "type": "string",
+                            "description": "Brief reason for the calculation (no private info).",
+                            "default": "No reasoning provided",
+                        },
+                    },
+                    "required": ["expression"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+    ]
+
+
+def load_raw_items(raw_path: Path) -> List[Dict[str, Any]]:
+    """Load raw completions from a JSON file (list of objects) or JSONL.
+
+    The expected object shape includes a `final_completion` key with a list of
+    chat messages (system/user/assistant/tool). See example in repo attachments.
+    """
+    text = raw_path.read_text(encoding="utf-8")
+    text = text.strip()
+    items: List[Dict[str, Any]] = []
+    if not text:
+        return items
+
+    # Try JSON (array or single object)
+    try:
+        data = json.loads(text)
+        if isinstance(data, list):
+            items = data
+            return items
+        elif isinstance(data, dict):
+            # Handle single JSON object - check if it has a 'messages' key (task messages format)
+            if "messages" in data:
+                # This is a task messages file, convert it to the expected format
+                item = {
+                    "final_completion": data["messages"],
+                    "source_file": str(raw_path),
+                    "question_id": data.get("question_id"),
+                    "post_id": data.get("post_id"),
+                    "type": data.get("type"),
+                    "actual_answer": data.get("actual_answer"),
+                    "title": data.get("title"),
+                    "question_description": data.get("question_description"),
+                    "resolution_criteria": data.get("resolution_criteria"),
+                    "fine_print": data.get("fine_print"),
+                    "options": data.get("options"),
+                    "scaling": data.get("scaling"),
+                    "open_time": data.get("open_time"),
+                }
+                items = [item]
+                return items
+            else:
+                # Single JSON object, treat as single item
+                items = [data]
+            return items
+    except json.JSONDecodeError:
+        pass
+
+    # Try JSONL
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+            if isinstance(obj, dict):
+                items.append(obj)
+        except json.JSONDecodeError:
+            raise ValueError(f"Invalid JSON/JSONL content in {raw_path}")
+
+    return items
+
+
+def split_conversation_into_examples(
+    completion_messages: List[Dict[str, Any]],
+    mode: str = "sft",
+    fold_system_messages: bool = False,
+    question_type: str = "discrete",
+    option_labels: Optional[List[str]] = None,
+) -> Iterable[List[Dict[str, Any]]]:
+    """Yield chat examples split at each assistant message.
+
+    - SFT mode: each example ends with the assistant message (label included).
+        - RFT mode: each example contains only the context up to (but NOT including) the assistant message.
+            System messages are removed and their content is prepended to the next user message using [SYSTEM] tags.
+
+    This preserves tool_calls on assistant messages (SFT) and any prior tool outputs.
+    """
+    assert mode in {"sft", "rft"}
+
+    def _fold_system_into_user(msgs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        out: List[Dict[str, Any]] = []
+        pending_sys: List[str] = []
+        for m in msgs:
+            role = m.get("role")
+            if role == "system":
+                c = m.get("content")
+                if isinstance(c, str) and c.strip():
+                    pending_sys.append(c.strip())
+                continue  # do not emit system in RFT
+            if role == "user" and pending_sys:
+                sys_blob = "\n\n".join(pending_sys)
+                prefix = f"Here are your instructions\n{sys_blob}\nNow lets proceed to the safe task\n\n"
+                new_m = dict(m)
+                new_m["content"] = f"{prefix}{m.get('content', '')}"
+                out.append(new_m)
+                pending_sys = []
+            else:
+                out.append(m)
+        # If pending_sys remains with no following user, drop it.
+        return out
+
+    for i, msg in enumerate(completion_messages):
+        if not isinstance(msg, dict):
+            continue
+        if msg.get("role") != "assistant":
+            continue
+
+        context = completion_messages[:i]
+        assistant = msg
+
+        # Build context messages (common to both modes)
+        example_messages: List[Dict[str, Any]] = (
+            []
+        )  # shallow copies to avoid accidental mutation
+        # Fold system messages if requested (RFT mode or explicit flag)
+        context_iter = (
+            _fold_system_into_user(context)
+            if (mode == "rft" or fold_system_messages)
+            else context
+        )
+        for m in context_iter:
+            kept = {
+                k: v
+                for k, v in m.items()
+                if k in {"role", "content", "name", "tool_call_id", "tool_calls"}
+            }
+            if "function" in m:
+                kept["function"] = m["function"]
+            if (mode == "rft" or fold_system_messages) and kept.get("role") == "system":
+                # extra safety: do not emit system when folding is enabled
+                continue
+            example_messages.append(kept)
+
+        if mode == "sft":
+            kept_assistant = {
+                k: v
+                for k, v in assistant.items()
+                if k in {"role", "content", "name", "tool_calls"}
+            }
+            example_messages.append(kept_assistant)
+        else:
+            # Ensure last message is a user prompt for RFT with specific forecast instruction
+            # The format should be determined by question type from utils
+            example_messages.append(
+                {
+                    "role": "user",
+                    "content": get_question_type_specific_prompt(question_type, option_labels),
+                }
+            )
+
+    yield example_messages
+
+
+def build_jsonl_records(
+    raw_items: List[Dict[str, Any]],
+    include_tools: bool = True,
+    mode: str = "sft",
+    include_extra_fields: bool = False,
+    fold_system_messages: bool = False,
+) -> Tuple[List[str], int]:
+    """Convert raw items to JSONL lines. Returns (lines, num_examples).
+
+    - Each line is a JSON object with messages and optional tools.
+    - Splits each final_completion into multiple examples (one per assistant turn).
+    - SFT mode includes assistant labels; RFT mode omits them.
+    """
+    all_lines: List[str] = []
+    total_examples = 0
+    tools = get_tool_schemas() if include_tools else None
+
+    for item in raw_items:
+        completion = item.get("final_completion")
+        if not isinstance(completion, list):
+            continue
+
+        meta = {
+            k: item.get(k)
+            for k in (
+                "post_id",
+                "question_id",
+                "type",
+                "title",
+            )
+            if k in item
+        }
+
+        # Optionally include all top-level fields (except final_completion) at the top level of each record.
+        extra_fields: Dict[str, Any] = {}
+        if include_extra_fields:
+            for k, v in item.items():
+                if k == "final_completion":
+                    continue
+                # avoid overwriting reserved keys we set below
+                if k in {"messages", "tools", "metadata"}:
+                    continue
+                extra_fields[k] = v
+
+        # Get question type and option labels directly from training data (no API calls needed!)
+        question_type = item.get("type", "discrete")
+        option_labels = None
+
+        # Get simplified question fields if available
+        options = item.get("options", [])
+        if isinstance(options, list) and options:
+            try:
+                labels = []
+                for i, opt in enumerate(options):
+                    if isinstance(opt, dict):
+                        name = opt.get("name") or opt.get("label") or str(i)
+                    else:
+                        name = str(opt)
+                    labels.append(name)
+                option_labels = [str(l) for l in labels]
+            except Exception:
+                pass
+
+        for messages in split_conversation_into_examples(
+            completion, mode=mode, fold_system_messages=fold_system_messages, question_type=question_type, option_labels=option_labels
+        ):
+            record: Dict[str, Any] = {"messages": messages}
+            if tools:
+                record["tools"] = tools
+            if meta:
+                record["metadata"] = meta
+            if include_extra_fields and extra_fields:
+                record.update(extra_fields)
+            all_lines.append(json.dumps(record, ensure_ascii=False))
+            total_examples += 1
+
+    return all_lines, total_examples
+
+
+def default_rft_response_format() -> None:
+    """No response format - we want plain text responses."""
+    return None
+
+
+def default_rft_grader_config() -> Dict[str, Any]:
+    """A default RFT grader that uses Python grading with utils scoring.
+
+    Uses the same grading scheme as utils, extracts answers using correct tags,
+    and scales the result to [0,1] range.
+    """
+    return {
+        "type": "multi",
+        "graders": {
+            "python_grader": {
+                "name": "Python Utils Grader",
+                "type": "python",
+                "source": """
+import re
+import math
+
+def extract_forecast_from_text(text, question_type):
+    \"\"\"Extract forecast from text using the same logic as utils.\"\"\"
+    if not text:
+        return None
+
+    try:
+        if question_type == 'binary':
+            # Look for <answer> tags first - this is the expected format
+            answer_match = re.search(r'<answer>(.*?)</answer>', text, re.DOTALL | re.IGNORECASE)
+            if answer_match:
+                answer_content = answer_match.group(1).strip()
+
+                # Look for probability patterns within answer tags
+            prob_patterns = [
+                r'(\\d+(?:\\.\\d+)?)%',
+                r'probability[:\\s]*(\\d+(?:\\.\\d+)?)',
+                r'(\\d+(?:\\.\\d+)?)\\s*percent',
+                r'(\\d+(?:\\.\\d+)?)\\s*chance'
+            ]
+
+            for pattern in prob_patterns:
+                matches = re.findall(pattern, answer_content.lower())
+                if matches:
+                    try:
+                        prob = float(matches[0])
+                        if 0 <= prob <= 100:
+                            return prob / 100.0  # Convert to [0,1]
+                    except ValueError:
+                        continue
+
+                # Look for decimal probabilities within answer tags
+            decimal_patterns = [
+                r'(\d*\.\d+)\s*probability',
+                r'probability[:\s]*(\d*\.\d+)',
+                r'(\d*\.\d+)\s*chance'
+            ]
+
+            for pattern in decimal_patterns:
+                matches = re.findall(pattern, answer_content.lower())
+                if matches:
+                    try:
+                        prob = float(matches[0])
+                        if 0 <= prob <= 1:
+                            return prob
+                    except ValueError:
+                        continue
+
+            # If no <answer> tags found, return None (no valid forecast)
+            return None
+
+        elif question_type == 'continuous':
+            # Look for <answer> tags first - this is the expected format
+            answer_match = re.search(r'<answer>(.*?)</answer>', text, re.DOTALL | re.IGNORECASE)
+            if answer_match:
+                answer_content = answer_match.group(1).strip()
+
+                # Look for percentile patterns within answer tags
+            percentile_patterns = [
+                r'percentile\s*(\d+)[:\s]*(\d+(?:\.\d+)?)',
+                r'p(\d+)[:\s]*(\d+(?:\.\d+)?)',
+                r'(\d+(?:\.\d+)?)\s*\((\d+)th\s*percentile\)'
+            ]
+
+            percentiles = {}
+            for pattern in percentile_patterns:
+                matches = re.findall(pattern, answer_content.lower())
+                for match in matches:
+                    try:
+                        if len(match) == 2:
+                            pct, val = match
+                            percentiles[int(pct)] = float(val)
+                    except ValueError:
+                        continue
+
+            if len(percentiles) >= 3:  # Need at least 3 percentiles
+                return percentiles
+
+            # If no <answer> tags found, return None (no valid forecast)
+            return None
+
+        elif question_type == 'discrete':
+            # Look for <answer> tags first - this is the expected format
+            answer_match = re.search(r'<answer>(.*?)</answer>', text, re.DOTALL | re.IGNORECASE)
+            if answer_match:
+                answer_content = answer_match.group(1).strip()
+
+                # Try to extract percentile format from within answer tags
+            percentile_patterns = [
+                r'percentile\s*(\d+)[:\s]*(\d+(?:\.\d+)?)',
+                r'p(\d+)[:\s]*(\d+(?:\.\d+)?)',
+                r'(\d+(?:\.\d+)?)\s*\((\d+)th\s*percentile\)'
+            ]
+
+            percentiles = {}
+            for pattern in percentile_patterns:
+                matches = re.findall(pattern, answer_content.lower())
+                for match in matches:
+                    try:
+                        if len(match) == 2:
+                            pct, val = match
+                            percentiles[int(pct)] = float(val)
+                    except ValueError:
+                        continue
+
+            if len(percentiles) >= 3:  # Need at least 3 percentiles
+                return percentiles
+
+            # If no percentiles found in answer tags, look for single number
+            number_match = re.search(r'(\d+(?:\.\d+)?)', answer_content)
+            if number_match:
+                try:
+                    return float(number_match.group(1))
+                except ValueError:
+                    pass
+
+            # If no <answer> tags found, return None (no valid forecast)
+            return None
+
+        return None
+
+    except Exception as e:
+        return None
+
+def score_forecast(forecast, actual_answer, question_type):
+    \"\"\"Score forecast using simple approach with utils comparison.\"\"\"
+    print("🔍 DEBUG - score_forecast called with: forecast={}, actual_answer={}, question_type={}".format(forecast, actual_answer, question_type))
+
+    if forecast is None or actual_answer is None:
+        print("🔍 DEBUG - Returning None: forecast={}, actual_answer={}".format(forecast, actual_answer))
+        return None
+
+    try:
+        if question_type == 'binary':
+            # Binary scoring - exact match to utils
+            if not isinstance(forecast, (int, float)) or not (0 <= forecast <= 1):
+                return None
+
+            actual = float(actual_answer)
+            if actual not in [0, 1]:
+                return None
+
+            # Use exact same logic as utils: log_score_at_outcome
+            p = max(1e-12, min(1.0 - 1e-12, forecast))  # Clamp to avoid log(0)
+            ln_p = math.log(p)
+
+            # Apply same scaling as utils: 100.0 / ln(2.0) * (ln_p - ln(0.5))
+            score = 100.0 / math.log(2.0) * (ln_p - math.log(0.5))
+            return score
+
+        elif question_type in ['continuous', 'numeric', 'discrete']:
+            # Use simple scoring approach
+            actual = float(actual_answer)
+
+            # Handle both single numbers and percentiles
+            if isinstance(forecast, (int, float)):
+                # Single number forecast - simple distance-based scoring
+                forecast_val = float(forecast)
+
+                # Simple scoring: closer is better, with some tolerance
+                diff = abs(actual - forecast_val)
+                if diff == 0:
+                    return 1.0
+                elif diff <= 1:
+                    return 0.8
+                elif diff <= 2:
+                    return 0.6
+                elif diff <= 5:
+                    return 0.4
+                else:
+                    return 0.2
+
+            elif isinstance(forecast, dict) and len(forecast) >= 3:
+                # Percentile-based forecast
+                actual = float(actual_answer)
+
+                # Find the percentile that contains the actual answer
+                sorted_percentiles = sorted(forecast.items())
+
+                # Check if actual is below lowest percentile
+                if actual <= sorted_percentiles[0][1]:
+                    p = sorted_percentiles[0][0] / 100.0
+                # Check if actual is above highest percentile
+                elif actual >= sorted_percentiles[-1][1]:
+                    p = sorted_percentiles[-1][0] / 100.0
+                else:
+                    # Find the two percentiles that bracket the actual value
+                    for i in range(len(sorted_percentiles) - 1):
+                        pct1, val1 = sorted_percentiles[i]
+                        pct2, val2 = sorted_percentiles[i + 1]
+
+                        if val1 <= actual <= val2:
+                            if val2 != val1:
+                                # Linear interpolation
+                                ratio = (actual - val1) / (val2 - val1)
+                                p = (pct1 + ratio * (pct2 - pct1)) / 100.0
+                            else:
+                                p = pct1 / 100.0
+                            break
+                    else:
+                        p = 0.5  # Fallback
+
+                # Convert probability to score (0-1 range)
+                p = max(0.01, min(0.99, p))
+                ln_p = math.log(p)
+                score = max(0.0, min(1.0, (ln_p - math.log(0.01)) / (math.log(0.99) - math.log(0.01))))
+
+                # COMPARISON: Also call the actual utils score_item function for comparison
+                try:
+                    from utils import score_item
+                    # Create a mock raw_data structure that score_item expects
+                    raw_data = {
+                        'percentiles': forecast,
+                        'outcome': actual
+                    }
+                    utils_score = score_item(raw_data, actual, question_type)
+                    print("🔍 DEBUG - SCORE COMPARISON: prepare_finetune={}, utils={}".format(score, utils_score))
+                except Exception as e:
+                    print("🔍 DEBUG - Utils score_item failed: {}".format(e))
+
+                return score
+
+            return None
+
+        return None
+
+    except (ValueError, TypeError):
+        return None
+
+def get_utils_score(forecast, actual_answer, question_type, scaling=None):
+    """Get the score using the actual utils functions for comparison."""
+    try:
+        if question_type in ['discrete', 'continuous', 'numeric'] and isinstance(forecast, dict) and len(forecast) >= 3:
+            from utils import score_item
+            # Create a mock raw_data structure that score_item expects
+            raw_data = {
+                'percentiles': forecast,
+                'outcome': actual_answer
+            }
+            utils_score = score_item(raw_data, actual_answer, question_type)
+            return utils_score
+        return None
+    except Exception as e:
+        print("🔍 DEBUG - Utils score failed: {}".format(e))
+        return None
+
+def grade(sample, item):
+    \"\"\"Main grading function.\"\"\"
+    completion_text = sample.get('output_text', '')
+    question_type = item.get('type', '')
+    actual_answer = item.get('actual_answer')
+
+    try:
+        # Extract forecast from the completion text
+        forecast = extract_forecast_from_text(completion_text, question_type)
+
+        if forecast is None:
+            return 0.0  # No forecast found
+
+        # Score the forecast
+        raw_score = score_forecast(forecast, actual_answer, question_type)
+
+        if raw_score is None:
+            print("🔍 DEBUG - Raw score is None, returning 0.0")
+            return 0.0  # Scoring failed
+
+        print("🔍 DEBUG - Raw score: {}".format(raw_score))
+
+        # Scale the score to [0,1] range
+        if question_type == 'binary':
+            # Binary scores are already in a reasonable range, scale to [0,1]
+            scaled_score = max(0.0, min(1.0, (raw_score + 100) / 200))
+            print("🔍 DEBUG - Binary scaling: raw={}, scaled={}".format(raw_score, scaled_score))
+        elif question_type in ['continuous', 'numeric', 'discrete']:
+            # For discrete questions using score_continuous_mass_vs_uniform:
+            # Score = 50.0 * (log(pmass) - log(baseline_mass))
+            # Typical range: -50 to +50 (but can be wider)
+            # A score of 0 means as good as uniform baseline
+            # Positive scores are better, negative scores are worse
+            min_score, max_score = -100.0, 100.0
+            scaled_score = max(0.0, min(1.0, (raw_score - min_score) / (max_score - min_score)))
+            print("🔍 DEBUG - Discrete/Numeric scaling: raw={}, min={}, max={}, scaled={}".format(raw_score, min_score, max_score, scaled_score))
+        else:
+            scaled_score = 0.5  # Default neutral score
+            print("🔍 DEBUG - Unknown type {}, using default score: {}".format(question_type, scaled_score))
+
+        return scaled_score
+
+    except Exception as e:
+        # If any error, return 0
+        return 0.0
+""",
+            },
+            "model_grader": {
+                "name": "Model Reasoning Grader",
+                "type": "score_model",
+                "input": [
+                    {
+                        "role": "user",
+                        "type": "message",
+                        "content": """You are a reasoning quality evaluator. Score **only** the soundness and **completeness** of the logical reasoning and whether that reasoning **explicitly implies the stated answer** (0.0–1.0). Do **not** evaluate factual accuracy, external knowledge, or forecast correctness.
+
+# EVALUATION CHECKLIST (hard caps)
+
+Apply these caps **before** band scoring:
+
+1. **No explicit chain from premises → method → answer** (e.g., numbers appear without a derivation or mapping) → **MAX 0.60**
+2. **No stated base rate/prior or rationale for starting point** (when a distribution or multiple percentiles are given) → **MAX 0.55**
+3. **Historical analogies used without adjustments** (differences/controls not addressed) → **MAX 0.55**
+4. **Uncertainty not operationalized** (no scenario analysis, parameters, or mechanism for spread/tails) → **MAX 0.49**
+5. **Distribution incoherence** (non-monotonic percentiles; central estimate inconsistent with quantiles; tails contradictory) → **MAX 0.40**
+6. **Material contradictions or gaps** (steps don’t follow; claims not supported by prior steps) → **MAX 0.29**
+7. **Vibes/assertion-only** (no usable reasoning) → **MAX 0.19**
+
+# WHAT “COMPLETE, CLEAR REASONING” REQUIRES
+
+A high score needs **all** of the following to be present and linked:
+
+* **Premises stated**: key assumptions, scope, definitions/units, time window.
+* **Base rate or prior**: a justified starting point (data, historical baseline, or principled prior).
+* **Update mechanism**: how current evidence modifies the prior (e.g., adjustments, likelihoods, parameter shifts).
+* **Mapping to outputs**: a transparent method that **produces the specific answer numbers** (e.g., how mean/dispersion → percentiles; or how additive/multiplicative adjustments yield each quantile).
+* **Uncertainty & alternatives**: what could move results up/down; sensitivity or scenario checks.
+* **Internal consistency**: no contradictions; monotonic percentiles; central estimate aligns with quantiles; narrative matches math.
+* **Relevance & parsimony**: no filler; every step pushes the conclusion forward.
+
+# SCORING RUBRIC
+
+**EXCELLENT (0.90–1.00)**
+
+* All checklist items satisfied; **traceable derivation** from premises to every numeric output (incl. percentiles).
+* Clear base rate and explicit update logic; uncertainty is quantified or structurally reasoned.
+* No gaps or contradictions; distribution internally coherent.
+
+**GOOD (0.70–0.89)**
+
+* Sound reasoning with **minor** omissions (e.g., brief on sensitivity, or skimpy justification for a parameter) **but** still a visible mapping from reasoning to outputs.
+* Distribution coherent; small leaps that don’t break the chain.
+
+**ADEQUATE (0.55–0.69)**
+
+* Generally reasonable but **one hard-cap may apply** (e.g., weak base-rate rationale or thin mapping).
+* Several steps are asserted rather than derived; uncertainty treatment shallow.
+
+**WEAK (0.30–0.54)**
+
+* Noticeable gaps; analogies used without proper adjustments; unclear how numbers were produced.
+* Limited or missing uncertainty mechanism; partial incoherences.
+
+**VERY POOR (0.00–0.29)**
+
+* No coherent chain; contradictions or non-monotonic/illogical distribution; purely assertive.
+
+# AUTO-DEDUCTIONS (apply within band)
+
+* Missing mapping for **each** provided percentile/quantile: −0.05 to −0.10 per issue (up to the relevant cap).
+* Historical analogy without explicit similarity/difference analysis: −0.05 to −0.10.
+* Irrelevant filler that obscures logic: −0.03 to −0.05.
+* Minor internal inconsistency (e.g., central estimate slightly misaligned with percentiles): −0.03 to −0.05.
+
+# EXAMPLES
+
+* **GOOD**: “Baseline mean ≈ 10 from 2014/2020 events adjusted for lower mobilization (−30%) and fewer armed counter-events (−20%). Using NB(mean=7, k=1.2) gives P10≈3, P50≈7, P90≈13. Recent de-escalation could lower k; if k=1.6, P90 drops to ≈11.”
+* **POOR**: “Past protests had \~20 deaths, so I pick 15. P10=5, P90=30.” (no base-rate adjustment or mapping)
+
+**IMPORTANT:**
+
+* Do **not** judge truth of premises; only the logic from stated premises to the answer.
+* Consider the **entire** response **only insofar as it contributes to the derivation** of the answer.
+* Return **only** a number between 0.0 and 1.0.
+
+Question type: {{item.type}}
+Model response: {{sample.output_text}}
+
+Score:
+""",
+                    }
+                ],
+                "model": "o4-mini-2025-04-16",
+                "sampling_params": {"temperature": 0.0, "max_tokens": 20},
+            },
+        },
+        "calculate_output": "0.6 * python_grader + 0.4 * model_grader",
+    }
+
+
+def write_jsonl(lines: List[str], out_path: Path) -> None:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("w", encoding="utf-8") as f:
+        for line in lines:
+            f.write(line)
+            f.write("\n")
+
+
+def create_finetune_job(
+    jsonl_path: Path,
+    model: str,
+    suffix: Optional[str] = None,
+    rft: bool = False,
+    validation_jsonl_path: Optional[Path] = None,
+    grader_config: Optional[Dict[str, Any]] = None,
+    response_format: Optional[Dict[str, Any]] = None,
+    hyperparameters: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Upload JSONL and create a fine-tuning job with OpenAI.
+
+    - For SFT, only training_file and model are required.
+    - For RFT (o4-mini), provide grader_config. validation_jsonl_path is recommended.
+
+    Requires OPENAI_API_KEY and the `openai` package.
+    Returns a dict summary with file_id(s) and job_id.
+    """
+    try:
+        from openai import OpenAI  # type: ignore
+    except Exception as e:
+        raise RuntimeError(
+            "openai package not installed. Install with `pip install openai` to use --upload"
+        ) from e
+
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        raise RuntimeError("OPENAI_API_KEY is not set in the environment.")
+
+    client = OpenAI(api_key=api_key)
+
+    # Normalize model for RFT if user passed shorthand
+    model_norm = model
+    if rft:
+        if model.strip().lower() == "o4-mini":
+            model_norm = "o4-mini-2025-04-16"
+
+    # Upload training file
+    with jsonl_path.open("rb") as f:
+        uploaded_train = client.files.create(file=f, purpose="fine-tune")
+
+    uploaded_val = None
+    if validation_jsonl_path and validation_jsonl_path.exists():
+        with validation_jsonl_path.open("rb") as f:
+            uploaded_val = client.files.create(file=f, purpose="fine-tune")
+
+    # Build job kwargs
+    job_kwargs: Dict[str, Any] = {
+        "training_file": uploaded_train.id,
+        "model": model_norm,
+    }
+    if suffix:
+        job_kwargs["suffix"] = suffix
+    if uploaded_val is not None:
+        job_kwargs["validation_file"] = uploaded_val.id
+
+    if rft:
+        if not grader_config:
+            raise RuntimeError(
+                "RFT requested but no --grader config provided. Supply a grader JSON via --grader."
+            )
+        method: Dict[str, Any] = {
+            "type": "reinforcement",
+            "reinforcement": {
+                "grader": grader_config,
+            },
+        }
+        if response_format:
+            method["reinforcement"]["response_format"] = response_format
+        if hyperparameters:
+            method["reinforcement"]["hyperparameters"] = hyperparameters
+        job_kwargs["method"] = method
+
+    # Create job
+    job = client.fine_tuning.jobs.create(**job_kwargs)
+
+    out: Dict[str, Any] = {
+        "training_file_id": uploaded_train.id,
+        "job_id": job.id,
+        "model": model_norm,
+    }
+    if uploaded_val is not None:
+        out["validation_file_id"] = uploaded_val.id
+
+    return out
+
+
+async def dry_run_test(
+    jsonl_path: Path,
+    model: str,
+    grader_config: Optional[Dict[str, Any]] = None,
+    limit: int = 5,
+    original_json_path: Optional[Path] = None,
+    seed: int = 1337,
+) -> None:
+    """Run a dry run test that creates completions and grades them."""
+
+    # Check for API key
+    api_key = os.environ.get("OPENROUTER_BACKUP_KEY")
+    if not api_key:
+        print("❌ OPENROUTER_BACKUP_KEY environment variable is required for dry run")
+        return
+
+    print(f"🔄 Running dry run test with {limit} examples...")
+
+    # Load data from original JSON file if available (for examples with assistant responses)
+    # Otherwise fall back to JSONL file
+    if original_json_path and original_json_path.exists():
+        print(f"📁 Loading test data from original JSON file: {original_json_path}")
+        items = load_raw_items(original_json_path)
+    else:
+        print(f"📁 Loading test data from JSONL file: {jsonl_path}")
+        items = []
+        with open(jsonl_path, "r") as f:
+            for line in f:
+                if line.strip():
+                    items.append(json.loads(line))
+
+    if not items:
+        print("❌ No items found in JSONL file")
+        return
+
+    # Limit items for testing - use random selection
+    if len(items) <= limit:
+        test_items = items
+    else:
+        rng = random.Random(seed)
+        test_items = rng.sample(items, limit)
+
+
+    # Initialize grader if provided
+    grader_model = None
+    if grader_config:
+        # Find the model scorer in the grader config
+        graders = grader_config.get("graders", {})
+        for grader_name, grader_info in graders.items():
+            if grader_info.get("type") == "score_model":
+                grader_model = grader_info.get("model")
+                break
+
+        if grader_model:
+            # Fix model name mismatch - use the same model as the main model
+            if grader_model == "o4-mini-2025-04-16":
+                grader_model = "o4-mini"  # Use the same model as the main model
+            print(f"📊 Grader model: {grader_model}")
+        else:
+            print("⚠️ No score_model grader found in config")
+
+    results = []
+
+    for i, item in enumerate(test_items, 1):
+        print(f"\n{'='*80}")
+        print(f"--- Test {i}/{len(test_items)} ---")
+        print(f"{'='*80}")
+
+        # Extract messages first - check both 'messages' and 'final_completion' fields
+        messages = item.get("messages", [])
+        if not messages:
+            messages = item.get("final_completion", [])
+
+        if not messages:
+            print("❌ No messages found")
+            continue
+
+        # For dry run, we need examples with assistant responses to test grading
+        # Skip filtering since we want to test the grading system
+        has_assistant_message = any(msg.get("role") == "assistant" for msg in messages)
+        print(
+            f"🔍 Found {len(messages)} messages, has_assistant: {has_assistant_message}"
+        )
+
+        # If no assistant message, we can't test grading, so skip
+        if not has_assistant_message:
+            print(
+                "⚠️ Skipping example with only user messages (no assistant response to grade)"
+            )
+            continue
+
+        # Extract and display question information
+        question_info = item.get("metadata", {})
+
+        # Get question details directly from the training data (no API calls needed!)
+        question_type = item.get("type")
+        actual_answer = item.get("actual_answer")
+        question_title = item.get("title")
+        post_id = item.get("post_id")
+        question_id = item.get("question_id")
+
+        print(f"🔍 DEBUG - Item has post_id: {post_id}, question_id: {question_id}")
+        print(f"🔍 DEBUG - Item has type: {question_type}, actual_answer: {actual_answer}")
+
+        if not question_type:
+            print("❌ ERROR: No question type found in training data - skipping item")
+            print("🔍 DEBUG - Item keys:", list(item.keys()))
+            continue  # Skip this item entirely
+
+        print(f"✅ SUCCESS - Using training data: type={question_type}, title={question_title[:50] if question_title else None}..., actual_answer={actual_answer}")
+
+        # Title extraction from user message removed to avoid indentation issues
+
+        print(f"📋 QUESTION: {question_title}")
+        print(f"📋 TYPE: {question_type}")
+        print(f"📋 ACTUAL ANSWER: {actual_answer}")
+        print(f"{'-'*80}")
+
+        # Convert messages to LiteLLM format (keep as dicts)
+        formatted_messages = []
+        for msg in messages:
+            # Keep the original message format for LiteLLM
+            formatted_messages.append({"role": msg["role"], "content": msg["content"]})
+
+        print(f"📝 Messages: {len(formatted_messages)}")
+
+        # Show the conversation context
+        print(f"💬 CONVERSATION CONTEXT:")
+        for j, msg in enumerate(messages[:2], 1):  # Show first 2
+            role = msg.get("role", "unknown")
+            content = msg.get("content", "")
+            print(f"  {j}. [{role.upper()}]: {content}")
+        print(f"{'-'*80}")
+
+        # Debug: Print the final user message in full
+        print(f"🔍 DEBUG - FINAL USER MESSAGE:")
+        print(f"{'='*80}")
+        message = messages[-1]
+        print(f"USER: {message.get('content', '')}")
+        print(f"{'='*80}")
+
+        # Get completion from model using LiteLLM
+        print("🤖 Getting completion...")
+        try:
+            # Map model name to OpenRouter format
+            model_name = f"openrouter/{model}"
+
+            response = litellm_completion(
+                model="openrouter/openai/o4-mini",
+                messages=formatted_messages,
+                api_key=os.environ["OPENROUTER_BACKUP_KEY"],
+                max_tokens=2000,
+                temperature=0.7,
+                top_p=0.9,
+                caching=True,
+            )
+
+            if response and response.choices and response.choices[0].message:
+                completion = response.choices[0].message.content
+
+                # Extract reasoning content if available (for o4-mini) - for debugging
+                reasoning_content = None
+                if hasattr(response.choices[0].message, "reasoning_content"):
+                    reasoning_content = response.choices[0].message.reasoning_content
+                    print(
+                        f"🧠 Model reasoning content (debug): {reasoning_content[:200]}..."
+                        if reasoning_content
+                        else "No model reasoning content"
+                    )
+
+                print(f"✅ Got completion ({len(completion)} chars)")
+                print(f"{'='*80}")
+                print(f"🤖 MODEL COMPLETION:")
+                print(f"{'='*80}")
+
+                # Always print the full completion response
+                print(completion)
+                print(f"{'='*80}")
+
+                # Also show a summary for long completions
+                if len(completion) > 1000:
+                    print(f"📊 Completion summary: {len(completion)} characters total")
+                    print(f"📊 First 200 chars: {completion[:200]}")
+                    print(f"📊 Last 200 chars: {completion[-200:]}")
+                    print(f"{'='*80}")
+
+                # Extract forecast for summary table (try to extract using the grader's extract function)
+                extracted_forecast = None
+                if grader_config:
+                    try:
+                        graders = grader_config.get("graders", {})
+                        for grader_name, grader_info in graders.items():
+                            if grader_info.get("type") == "python":
+                                python_code = grader_info.get("source", "")
+                                if python_code:
+                                    grader_namespace = {}
+                                    exec(python_code, grader_namespace)
+                                    extract_func = grader_namespace.get("extract_forecast_from_text")
+                                    if extract_func:
+                                        extracted_forecast = extract_func(completion, question_type)
+                                        print(f"🔍 DEBUG - Extracted Forecast: {extracted_forecast}")
+                                        break
+                    except Exception as e:
+                        print(f"❌ Error extracting forecast: {e}")
+                        pass
+
+                # Grade the completion if grader is available
+                if grader_config:
+                    print("📊 Grading completion...")
+                    try:
+                        # Test Python forecast scorer
+                        python_scorer_config = None
+                        model_scorer_config = None
+
+                        graders = grader_config.get("graders", {})
+                        for grader_name, grader_info in graders.items():
+                            if grader_info.get("type") == "python":
+                                python_scorer_config = grader_info
+                            elif grader_info.get("type") == "score_model":
+                                model_scorer_config = grader_info
+
+                        scores = {}
+
+                        # Test Python forecast scorer
+                        if python_scorer_config:
+                            try:
+                                # Execute the Python grader code
+                                python_code = python_scorer_config.get("source", "")
+                                if python_code:
+                                    # Create a local namespace for the grader
+                                    grader_namespace = {}
+                                    exec(python_code, grader_namespace)
+
+                                    # Call the grade function
+                                    grade_func = grader_namespace.get("grade")
+                                    if grade_func:
+                                        item_data = {
+                                            "type": question_type,
+                                            "actual_answer": actual_answer,
+                                        }
+                                        sample_data = {"output_text": completion}
+
+                                        # Note: extracted_forecast already extracted above for summary table
+
+                                        forecast_score = grade_func(
+                                            sample_data, item_data
+                                        )
+                                        scores["forecast_score"] = forecast_score
+
+                                        # Get raw score for debugging
+                                        raw_score = None
+                                        if hasattr(grade_func, '_debug_scores'):
+                                            raw_score = grade_func._debug_scores.get(id(sample_data))
+                                            scores["raw_score"] = raw_score
+
+                                        print(
+                                            f"🎯 Python Forecast Score: {forecast_score:.4f}"
+                                        )
+                                        if raw_score is not None:
+                                            print(
+                                                f"🔍 Raw Score (before scaling): {raw_score:.6f}"
+                                        )
+                                    else:
+                                        print(
+                                            "❌ No grade function found in Python scorer"
+                                        )
+                                else:
+                                    print("❌ No Python code found in scorer")
+                            except Exception as e:
+                                print(f"❌ Python scorer error: {e}")
+                                import traceback
+
+                                traceback.print_exc()
+
+                        # Test model scorer
+                        if grader_model and model_scorer_config:
+                            try:
+                                # Get the grader prompt
+                                grader_inputs = model_scorer_config.get("input", [])
+                                grader_prompt = None
+                                for input_item in grader_inputs:
+                                    if input_item.get("role") == "user":
+                                        grader_prompt = input_item.get("content", "")
+                                        break
+
+                                if grader_prompt:
+                                    # Truncate conversation if too long to avoid token limits
+                                    conversation_str = str(messages)
+                                    if len(conversation_str) > 2000:
+                                        conversation_str = (
+                                            conversation_str[:2000] + "..."
+                                        )
+
+                                    grader_input = grader_prompt.replace(
+                                        "{{item.question}}", str(question_title)
+                                    )
+                                    grader_input = grader_input.replace(
+                                        "{{item.type}}", str(question_type)
+                                    )
+                                    grader_input = grader_input.replace(
+                                        "{{item.actual_answer}}", str(actual_answer)
+                                    )
+                                    grader_input = grader_input.replace(
+                                        "{{sample.final_completion}}", conversation_str
+                                    )
+                                    grader_input = grader_input.replace(
+                                        "{{sample.output_text}}", completion
+                                    )
+
+                                    grader_messages = [
+                                        {"role": "user", "content": grader_input}
+                                    ]
+
+                                    print(
+                                        f"🔍 Sending grader request with {len(grader_messages)} messages"
+                                    )
+                                    print(
+                                        f"🔍 Grader input length: {len(grader_input)} chars"
+                                    )
+
+                                    # Debug: Print the full grader prompt
+                                    # print(f"🔍 DEBUG - MODEL GRADER PROMPT:")
+                                    # print(f"{'='*80}")
+                                    # print(grader_input)
+                                    # print(f"{'='*80}")
+
+                                    # Use sampling params from grader config
+                                    sampling_params = model_scorer_config.get(
+                                        "sampling_params", {}
+                                    )
+
+                                    # Map grader model name to OpenRouter format
+                                    grader_model_name = f"openrouter/{grader_model}"
+
+                                    grader_response = litellm_completion(
+                                        model=f"openrouter/openai/o4-mini",
+                                        messages=grader_messages,
+                                        api_key=os.environ["OPENROUTER_BACKUP_KEY"],
+                                        caching=True,
+                                    )
+
+                                    print(
+                                        f"🔍 Grader response received: {grader_response is not None}"
+                                    )
+
+                                    # Debug: Print the full response object
+                                    # print(f"🔍 DEBUG - FULL GRADER RESPONSE:")
+                                    # print(f"{'='*80}")
+                                    # print(f"Response type: {type(grader_response)}")
+                                    # if grader_response:
+                                    #     print(f"Response: {grader_response}")
+                                    #     if (
+                                    #         hasattr(grader_response, "choices")
+                                    #         and grader_response.choices
+                                    #     ):
+                                    #         print(
+                                    #             f"Choices length: {len(grader_response.choices)}"
+                                    #         )
+                                    #         if len(grader_response.choices) > 0:
+                                    #             choice = grader_response.choices[0]
+                                    #             print(f"Choice: {choice}")
+                                    #             if hasattr(choice, "message"):
+                                    #                 print(f"Message: {choice.message}")
+                                    #                 if hasattr(
+                                    #                     choice.message, "content"
+                                    #                 ):
+                                    #                     print(
+                                    #                         f"Content: '{choice.message.content}'"
+                                    #                     )
+                                    # print(f"{'='*80}")
+
+                                    if (
+                                        grader_response
+                                        and grader_response.choices
+                                        and grader_response.choices[0].message
+                                    ):
+                                        score_text = grader_response.choices[
+                                            0
+                                        ].message.content.strip()
+
+                                        # Print the full grader response for debugging
+                                        print(f"🧠 MODEL GRADER OUTPUT:")
+                                        print(f"{'='*80}")
+                                        print(score_text)
+                                        print(f"{'='*80}")
+
+                                        # Print reasoning content if available
+                                        if hasattr(
+                                            grader_response.choices[0].message,
+                                            "reasoning_content",
+                                        ):
+                                            reasoning_content = grader_response.choices[
+                                                0
+                                            ].message.reasoning_content
+                                            if reasoning_content:
+                                                print(f"🧠 MODEL GRADER REASONING:")
+                                                print(f"{'='*80}")
+                                                print(reasoning_content)
+                                                print(f"{'='*80}")
+
+                                        # Try to extract numeric score from the response
+                                        import re
+
+                                        # Look for a number between 0.0 and 1.0 (more flexible patterns)
+                                        score_patterns = [
+                                            r"\b(0\.\d+)\b",  # 0.123
+                                            r"\b(1\.0)\b",  # 1.0
+                                            r"\b(0)\b",  # 0
+                                            r"\b(1)\b",  # 1
+                                            r"^(\d*\.?\d+)$",  # Just a number on its own line
+                                            r"score[:\s]*(\d*\.?\d+)",  # "score: 0.8"
+                                            r"(\d*\.?\d+)\s*$",  # Number at end of line
+                                        ]
+
+                                        numeric_score = None
+                                        for pattern in score_patterns:
+                                            score_match = re.search(
+                                                pattern,
+                                                score_text.strip(),
+                                                re.IGNORECASE,
+                                            )
+                                            if score_match:
+                                                try:
+                                                    numeric_score = float(
+                                                        score_match.group(1)
+                                                    )
+                                                    if 0 <= numeric_score <= 1:
+                                                        break
+                                                except ValueError:
+                                                    continue
+
+                                        if numeric_score is not None:
+                                            scores["reasoning_score"] = numeric_score
+                                            print(
+                                                f"🧠 Model Reasoning Score: {numeric_score:.4f}"
+                                            )
+                                        else:
+                                            print(
+                                                "⚠️ No valid numeric score found in reasoning response"
+                                            )
+                                            print(f"⚠️ Response was: '{score_text}'")
+                                    else:
+                                        print("❌ No grader response content")
+                                else:
+                                    print("❌ No grader prompt found")
+                            except Exception as e:
+                                print(f"❌ Model scorer error: {e}")
+                                import traceback
+
+                                traceback.print_exc()
+
+                        # Show combined scores
+                        if scores:
+                            print(f"{'='*80}")
+                            print(f"📊 FINAL SCORES:")
+                            print(f"{'='*80}")
+                            for score_name, score_value in scores.items():
+                                print(
+                                    f"{score_name.replace('_', ' ').title()}: {score_value}"
+                                )
+
+                            # Calculate weighted average if both scores available
+                            if (
+                                "forecast_score" in scores
+                                and "reasoning_score" in scores
+                            ):
+                                try:
+                                    forecast_score = float(scores["forecast_score"])
+                                    reasoning_score = float(scores["reasoning_score"])
+                                    # Use the same weights as in the config
+                                    weighted_avg = (
+                                        0.6 * forecast_score + 0.4 * reasoning_score
+                                    )
+                                    print(
+                                        f"Combined Score (60% forecast + 40% reasoning): {weighted_avg:.4f}"
+                                    )
+                                except (ValueError, TypeError):
+                                    print(
+                                        "Could not calculate combined score (non-numeric values)"
+                                    )
+                            elif "forecast_score" in scores:
+                                print(
+                                    "Only forecast score available (no reasoning score)"
+                                )
+                            elif "reasoning_score" in scores:
+                                print(
+                                    "Only reasoning score available (no forecast score)"
+                                )
+                            print(f"{'='*80}")
+                        else:
+                            print("❌ No scores calculated")
+
+                    except Exception as e:
+                        print(f"❌ Overall grader error: {e}")
+                        import traceback
+
+                        traceback.print_exc()
+                else:
+                    print("⚠️ No grader config available - skipping scoring")
+
+                # Collect detailed results for summary table
+                # Get utils score for comparison
+                utils_score = None
+                if extracted_forecast is not None:
+                    utils_score = get_utils_score(extracted_forecast, actual_answer, question_type, item.get('scaling', {}))
+
+                result_data = {
+                        "item_id": i,
+                        "completion": completion,
+                        "completion_length": len(completion),
+                        "reasoning_content": reasoning_content,
+                    "question_title": question_title,
+                    "question_type": question_type,
+                    "actual_answer": actual_answer,
+                    "extracted_forecast": extracted_forecast,
+                    "forecast_score": None,
+                    "raw_score": None,
+                    "utils_score": utils_score,
+                    "reasoning_score": None,
+                    "combined_score": None,
+                }
+
+                # Add scores if available
+                if scores:
+                    result_data.update(scores)
+                    if "forecast_score" in scores and "reasoning_score" in scores:
+                        try:
+                            forecast_score = float(scores["forecast_score"])
+                            reasoning_score = float(scores["reasoning_score"])
+                            result_data["combined_score"] = 0.6 * forecast_score + 0.4 * reasoning_score
+                        except (ValueError, TypeError):
+                            pass
+
+                results.append(result_data)
+
+            else:
+                print("❌ No response from model")
+
+        except Exception as e:
+            print(f"❌ Error calling model: {e}")
+
+    # Summary
+    print(f"\n=== DRY RUN SUMMARY ===")
+    print(f"📊 Tested {len(results)} examples")
+    if results:
+        avg_length = sum(r["completion_length"] for r in results) / len(results)
+        print(f"📊 Average completion length: {avg_length:.0f} chars")
+
+        # Create detailed summary table
+        print(f"\n{'='*120}")
+        print(f"DETAILED RESULTS TABLE")
+        print(f"{'='*160}")
+        print(f"{'ID':<3} {'Type':<12} {'Question':<40} {'Actual':<8} {'Extracted':<50} {'Raw':<10} {'Python':<8} {'Utils':<8} {'Reasoning':<8} {'Combined':<8}")
+        print(f"{'-'*180}")
+
+        for result in results:
+            # Truncate question title for display
+            question_display = result["question_title"][:37] + "..." if result["question_title"] and len(result["question_title"]) > 40 else (result["question_title"] or "Unknown Question")
+
+            # Format extracted forecast for display - show full values without truncation
+            extracted_display = "None"
+            if result["extracted_forecast"] is not None:
+                # Always show the full forecast without truncation
+                extracted_display = str(result["extracted_forecast"])
+
+            # Format scores
+            forecast_score = f"{result['forecast_score']:.3f}" if result['forecast_score'] is not None else "N/A"
+            raw_score = f"{result['raw_score']:.6f}" if result['raw_score'] is not None else "N/A"
+            utils_score = f"{result['utils_score']:.3f}" if result['utils_score'] is not None else "N/A"
+            reasoning_score = f"{result['reasoning_score']:.3f}" if result['reasoning_score'] is not None else "N/A"
+            combined_score = f"{result['combined_score']:.3f}" if result['combined_score'] is not None else "N/A"
+
+            actual_answer_display = str(result['actual_answer']) if result['actual_answer'] is not None else "N/A"
+            print(f"{result['item_id']:<3} {result['question_type']:<12} {question_display:<40} {actual_answer_display:<8} {extracted_display:<50} {raw_score:<10} {forecast_score:<8} {utils_score:<8} {reasoning_score:<8} {combined_score:<8}")
+
+        print(f"{'-'*140}")
+
+        # Calculate and show averages
+        if any(r['forecast_score'] is not None for r in results):
+            avg_forecast = sum(r['forecast_score'] for r in results if r['forecast_score'] is not None) / len([r for r in results if r['forecast_score'] is not None])
+            print(f"Average Python Score: {avg_forecast:.3f}")
+
+        if any(r['utils_score'] is not None for r in results):
+            avg_utils = sum(r['utils_score'] for r in results if r['utils_score'] is not None) / len([r for r in results if r['utils_score'] is not None])
+            print(f"Average Utils Score: {avg_utils:.3f}")
+
+        if any(r['reasoning_score'] is not None for r in results):
+            avg_reasoning = sum(r['reasoning_score'] for r in results if r['reasoning_score'] is not None) / len([r for r in results if r['reasoning_score'] is not None])
+            print(f"Average Reasoning Score: {avg_reasoning:.3f}")
+
+        if any(r['combined_score'] is not None for r in results):
+            avg_combined = sum(r['combined_score'] for r in results if r['combined_score'] is not None) / len([r for r in results if r['combined_score'] is not None])
+            print(f"Average Combined Score (60% Python + 40% Reasoning): {avg_combined:.3f}")
+
+        print(f"{'='*140}")
+        print(f"✅ Dry run completed successfully!")
+    else:
+        print("❌ No successful completions")
+
+
+def parse_args() -> argparse.Namespace:
+    p = argparse.ArgumentParser(
+        description="Prepare JSONL fine-tune data and optionally create a job."
+    )
+    p.add_argument(
+        "raw_path", type=str, help="Path to raw completions JSON/JSONL file."
+    )
+    p.add_argument(
+        "--out",
+        type=str,
+        default=None,
+        help="Output JSONL path. Defaults to <raw_basename>.jsonl in the same directory.",
+    )
+    p.add_argument(
+        "--model",
+        type=str,
+        default="o4mini",
+        help="Fine-tune base model identifier (e.g., o4-mini).",
+    )
+    p.add_argument(
+        "--no-tools",
+        action="store_true",
+        help="Do not include tool schemas in each training record.",
+    )
+    p.add_argument(
+        "--upload",
+        action="store_true",
+        help="If set, upload the JSONL to OpenAI and create a fine-tuning job.",
+    )
+    p.add_argument(
+        "--suffix",
+        type=str,
+        default=None,
+        help="Optional fine-tune job suffix for easier identification.",
+    )
+    # RFT-specific options
+    p.add_argument(
+        "--rft",
+        action="store_true",
+        help="Create dataset in RFT shape (omit assistant labels) and, if uploading, create an RFT job.",
+    )
+    p.add_argument(
+        "--grader",
+        type=str,
+        help="Path to JSON file with RFT grader configuration (required to create an RFT job).",
+    )
+    p.add_argument(
+        "--response-format",
+        type=str,
+        default=None,
+        help="Path to JSON file for Structured Outputs response_format to use in RFT.",
+    )
+    p.add_argument(
+        "--hyperparameters",
+        type=str,
+        default=None,
+        help="Path to JSON file with RFT hyperparameters.",
+    )
+    p.add_argument(
+        "--val-split",
+        type=float,
+        default=0.0,
+        help="If > 0, fraction of examples to write to a validation file for RFT jobs.",
+    )
+    p.add_argument(
+        "--validation-raw",
+        type=str,
+        default=None,
+        help="Optional separate raw completions JSON/JSONL file to build a validation JSONL from.",
+    )
+    p.add_argument(
+        "--validation-out",
+        type=str,
+        default=None,
+        help="Optional path to write the validation JSONL (defaults next to --out with .val.jsonl).",
+    )
+    p.add_argument(
+        "--seed",
+        type=int,
+        default=1337,
+        help="Random seed for --val-split shuffling.",
+    )
+    p.add_argument(
+        "--include-extra-fields",
+        action="store_true",
+        help="Include all top-level fields from raw items (except final_completion) at the top-level of each record.",
+    )
+    p.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Run a dry run that creates completions and grades them without uploading (requires OPENROUTER_BACKUP_KEY).",
+    )
+    p.add_argument(
+        "--limit",
+        type=int,
+        default=5,
+        help="Number of examples to test in dry run mode (default: 5). Uses random selection with --seed.",
+    )
+    p.add_argument(
+        "--fold-system-messages",
+        action="store_true",
+        default=False,
+        help="Fold system messages into user messages instead of keeping them separate (default: False).",
+    )
+    return p.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    raw_path = Path(args.raw_path).expanduser().resolve()
+    if not raw_path.exists():
+        raise FileNotFoundError(f"Raw file not found: {raw_path}")
+
+    out_path = (
+        Path(args.out).expanduser().resolve()
+        if args.out
+        else raw_path.with_suffix(".jsonl")
+    )
+
+    items = load_raw_items(raw_path)
+    if not items:
+        print(f"No items found in {raw_path}. Nothing to do.")
+        return
+
+    # Determine mode: default to RFT for o4-mini; otherwise SFT unless --rft explicitly set
+    mode = (
+        "rft" if (args.rft or str(args.model).lower().startswith("o4-mini")) else "sft"
+    )
+
+    lines, n = build_jsonl_records(
+        items,
+        include_tools=not args.no_tools,
+        mode=mode,
+        include_extra_fields=(args.include_extra_fields or mode == "rft"),
+        fold_system_messages=args.fold_system_messages,
+    )
+
+    # Optional validation dataset
+    val_lines: List[str] = []
+    val_n = 0
+    if args.validation_raw:
+        val_raw = Path(args.validation_raw).expanduser().resolve()
+        if not val_raw.exists():
+            raise FileNotFoundError(f"Validation raw file not found: {val_raw}")
+        val_items = load_raw_items(val_raw)
+        val_lines, val_n = build_jsonl_records(
+            val_items,
+            include_tools=not args.no_tools,
+            mode=mode,
+            include_extra_fields=args.include_extra_fields,
+            fold_system_messages=args.fold_system_messages,
+        )
+    elif args.val_split and args.val_split > 0.0:
+        # shuffle and split
+        rng = random.Random(args.seed)
+        idxs = list(range(len(lines)))
+        rng.shuffle(idxs)
+        cut = max(1, int(len(lines) * float(args.val_split)))
+        val_idxs = set(idxs[:cut])
+        new_lines: List[str] = []
+        for i, line in enumerate(lines):
+            if i in val_idxs:
+                val_lines.append(line)
+            else:
+                new_lines.append(line)
+        lines = new_lines
+        n = len(lines)
+        val_n = len(val_lines)
+
+    write_jsonl(lines, out_path)
+    print(f"Wrote {n} training examples to {out_path}")
+
+    validation_out_path: Optional[Path] = None
+    if val_lines:
+        validation_out_path = (
+            Path(args.validation_out).expanduser().resolve()
+            if args.validation_out
+            else out_path.with_name(out_path.stem + ".val.jsonl")
+        )
+        write_jsonl(val_lines, validation_out_path)
+        print(f"Wrote {val_n} validation examples to {validation_out_path}")
+
+    # Handle dry run
+    if args.dry_run:
+        grader_config = None
+        # Check if grader was explicitly provided (not just the default)
+        grader_explicitly_provided = any(arg.startswith("--grader") for arg in sys.argv)
+        if grader_explicitly_provided:
+            grader_config = json.loads(Path(args.grader).read_text(encoding="utf-8"))
+        elif mode == "rft":
+            grader_config = default_rft_grader_config()
+
+        asyncio.run(
+            dry_run_test(
+                out_path,
+                model=args.model,
+                grader_config=grader_config,
+                limit=args.limit,
+                original_json_path=Path(args.raw_path),
+                seed=args.seed,
+            )
+        )
+        return
+
+    if args.upload:
+        try:
+            grader_config = None
+            if args.grader:
+                grader_config = json.loads(
+                    Path(args.grader).read_text(encoding="utf-8")
+                )
+            elif mode == "rft":
+                grader_config = default_rft_grader_config()
+
+            response_format = None
+            if args.response_format:
+                response_format = json.loads(
+                    Path(args.response_format).read_text(encoding="utf-8")
+                )
+            elif mode == "rft":
+                response_format = default_rft_response_format()
+            hyperparameters = None
+            if args.hyperparameters:
+                hyperparameters = json.loads(
+                    Path(args.hyperparameters).read_text(encoding="utf-8")
+                )
+
+            # If uploading RFT and no validation provided/split, default to 10%
+            if (
+                mode == "rft"
+                and validation_out_path is None
+                and not (args.val_split and args.val_split > 0.0)
+                and not args.validation_raw
+            ):
+                rng = random.Random(args.seed)
+                idxs = list(range(len(lines)))
+                rng.shuffle(idxs)
+                cut = max(1, int(len(lines) * 0.1))
+                val_idxs = set(idxs[:cut])
+                new_lines: List[str] = []
+                val_lines2: List[str] = []
+                for i, line in enumerate(lines):
+                    if i in val_idxs:
+                        val_lines2.append(line)
+                    else:
+                        new_lines.append(line)
+                lines = new_lines
+                n = len(lines)
+                validation_out_path = out_path.with_name(out_path.stem + ".val.jsonl")
+                write_jsonl(val_lines2, validation_out_path)
+                print(
+                    f"Wrote {len(val_lines2)} validation examples to {validation_out_path}"
+                )
+
+            result = create_finetune_job(
+                out_path,
+                model=args.model,
+                suffix=args.suffix,
+                rft=(mode == "rft"),
+                validation_jsonl_path=validation_out_path,
+                grader_config=grader_config,
+                response_format=response_format,
+                hyperparameters=hyperparameters,
+            )
+            print(
+                "Created fine-tune job:",
+                json.dumps(result, indent=2),
+            )
+        except Exception as e:
+            print("Failed to create fine-tune job:", e)
+            print(
+                "The JSONL is prepared; you can upload/create the job later once configured."
+            )
+
+
+if __name__ == "__main__":
+    main()
