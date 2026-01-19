@@ -1,9 +1,0 @@
-{
-  "question_type": "binary",
-  "reasoning_summary": "D stock peaked at $62.63 on Nov 26 then declined to $58.85 by Dec 5 (ex-dividend date). For Dec 6 close to exceed Nov 25 close ($61.54), stock would need to rally ~4.6% on a single day\u2014unlikely given the downward trend, low volatility (beta 0.25-0.68), ex-dividend adjustment, and no positive catalysts.",
-  "confidence": "high",
-  "timestamp": "2025-12-08T15:35:43.480842",
-  "question_id": 40484,
-  "question_url": "https://www.metaculus.com/questions/40825",
-  "probability": 0.15
-}
