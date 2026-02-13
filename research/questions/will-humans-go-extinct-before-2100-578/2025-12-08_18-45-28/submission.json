@@ -1,9 +1,0 @@
-{
-  "question_type": "binary",
-  "reasoning_summary": "After thorough analysis: (1) The 19% expert estimate has ~6x combined bias (3x selection, 2x complete vs. partial extinction), yielding 3.2%; (2) Bottom-up speculative analysis of AI/biotech/nuclear risks totals ~3.5%; (3) Community at 1% may underweight expert mechanisms. Forecasting 2% balances these approaches - respects expert opinion while recognizing extreme difficulty of 100% extinction given 7.5B+ geographically distributed humans. Wide uncertainty (0.5-5% plausible), reflecting limited evidence and deep uncertainty about 83-year technological development.",
-  "confidence": "medium",
-  "timestamp": "2025-12-08T18:56:17.647024",
-  "question_id": 578,
-  "question_url": "https://www.metaculus.com/questions/578",
-  "probability": 0.02
-}
