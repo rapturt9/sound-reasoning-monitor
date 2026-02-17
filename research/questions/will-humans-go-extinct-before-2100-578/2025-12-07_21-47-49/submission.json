@@ -1,9 +1,0 @@
-{
-  "question_type": "binary",
-  "reasoning_summary": "Expert assessments cluster at 5-19% for existential catastrophe, but the question requires complete extinction (zero humans), which is far more restrictive. After adjusting for selection bias in expert surveys (~40%) and the distinction between existential catastrophe versus literal extinction (~55% adjustment), the probability is approximately 1.2%, slightly above the 1.0% community prediction.",
-  "confidence": "medium",
-  "timestamp": "2025-12-07T21:49:38.115968",
-  "question_id": 578,
-  "question_url": "https://www.metaculus.com/questions/578",
-  "probability": 0.012
-}
