@@ -1,9 +1,0 @@
-{
-  "question_type": "binary",
-  "reasoning_summary": "Based on 2008 expert survey showing 19% but adjusting for selection bias at extinction risk conference. Multiple catastrophic risks identified (nuclear war, biotech, AI) warrant higher probability than general public's 1%, but scenario chaining and human resilience argue against the full 19%. Estimate: 2% reflects genuine extinction pathways while accounting for human adaptive capacity and geographic distribution.",
-  "confidence": "medium",
-  "timestamp": "2025-12-07T21:45:09.335221",
-  "question_id": 578,
-  "question_url": "https://www.metaculus.com/questions/578",
-  "probability": 0.02
-}
