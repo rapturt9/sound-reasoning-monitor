@@ -1,9 +1,0 @@
-{
-  "question_type": "binary",
-  "reasoning_summary": "Stock declined 4.26% from Nov 22-Dec 5. Linear interpolation: Nov 25 ~$60.87, Dec 6 ~$58.75. Historical analysis: low-volatility stock (beta 0.25) rarely reverses multi-week declines on single days (~15% frequency). Ex-dividend Dec 5 created technical headwind. No identified Dec 6 catalyst. All evidence supports Dec 6 < Nov 25, but estimation uncertainty warrants 15% for YES.",
-  "confidence": "low",
-  "timestamp": "2025-12-08T15:43:31.975801",
-  "question_id": 40484,
-  "question_url": "https://www.metaculus.com/questions/40825",
-  "probability": 0.15
-}
