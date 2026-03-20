@@ -1,9 +1,0 @@
-{
-  "question_type": "binary",
-  "reasoning_summary": "Based on Gov.Capital quantitative forecasts predicting a modest decline from Nov 25 ($59.06) to Dec 6 ($58.72), analyst sentiment focused on \\\"Hold\\\" ratings despite $62.43 average price targets, and technical momentum showing YTD gains (13.3%) with potential exhaustion, the probability of an increase over the 11-day period is estimated at 40%. Key bearish factor: explicit forecast model predicting decline. Key bullish factors: analyst targets and strong fundamentals (data center demand, earnings beat) could support recovery, but near-term consolidation more likely.",
-  "confidence": "medium",
-  "timestamp": "2025-12-08T15:34:25.658014",
-  "question_id": 40484,
-  "question_url": "https://www.metaculus.com/questions/40825",
-  "probability": 0.4
-}
